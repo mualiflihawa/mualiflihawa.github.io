@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mumuTrader — Interactive Chart</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tesseract.js v5 for Automatic Price Axis, Pair & Timeframe OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <!-- Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Full Application Light Theme Overrides */
+    body.light-mode {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    body.light-mode #topBar,
+    body.light-mode #leftToolbar,
+    body.light-mode #analisaPanel {
+      background-color: #ffffff;
+      border-color: #e2e8f0;
+      color: #0f172a;
+    }
+    body.light-mode #analisaPanel > div:first-child {
+      border-color: #e2e8f0;
+    }
+    body.light-mode #topBar .text-white,
+    body.light-mode #analisaPanel .text-slate-200,
+    body.light-mode #emptyStateOverlay .text-white,
+    body.light-mode #ohlcLegend .text-white,
+    body.light-mode #drawListPopup .text-white,
+    body.light-mode #calibrateModal .text-white,
+    body.light-mode #fiboModal .text-white,
+    body.light-mode #tvWarningModal .text-white,
+    body.light-mode #loadingOverlay .text-white {
+      color: #0f172a;
+    }
+    body.light-mode #emptyStateOverlay .text-slate-400,
+    body.light-mode #drawListPopup .text-slate-400,
+    body.light-mode #calibrateModal .text-slate-400,
+    body.light-mode #fiboModal .text-slate-400,
+    body.light-mode #tvWarningModal .text-slate-300,
+    body.light-mode #loadingOverlay .text-slate-400 {
+      color: #475569;
+    }
+    body.light-mode #headerTfBadge,
+    body.light-mode #legendTf,
+    body.light-mode #drawListHeaderCount,
+    body.light-mode #emptyStateOverlay kbd {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    body.light-mode #pairTfWrapper {
+      border-color: #cbd5e1;
+    }
+    body.light-mode #traceBtn {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    body.light-mode #traceBtn:hover {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+    body.light-mode #calibrateBtn {
+      background-color: #fffbeb;
+      border-color: #fcd34d;
+      color: #b45309;
+    }
+    body.light-mode #calibrateBtn:hover {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    body.light-mode #themeToggleBtn,
+    body.light-mode #clearChartBtn,
+    body.light-mode #cancelCalibrateBtn,
+    body.light-mode .fib-preset-btn {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    body.light-mode #themeToggleBtn:hover,
+    body.light-mode #cancelCalibrateBtn:hover,
+    body.light-mode .fib-preset-btn:hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+    body.light-mode #leftToolbar .h-px {
+      background-color: #e2e8f0;
+    }
+    body.light-mode .tool-btn:not(.bg-blue-600),
+    body.light-mode #undoDrawBtn,
+    body.light-mode #deleteSelectedBtn,
+    body.light-mode #toggleDrawListBtn,
+    body.light-mode #minimizeAnalisaBtn {
+      color: #475569;
+    }
+    body.light-mode .tool-btn:not(.bg-blue-600):hover,
+    body.light-mode #undoDrawBtn:hover,
+    body.light-mode #toggleDrawListBtn:hover,
+    body.light-mode #minimizeAnalisaBtn:hover,
+    body.light-mode #expandAnalisaIconBtn:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    body.light-mode #expandAnalisaIconBtn {
+      color: #2563eb;
+    }
+    body.light-mode #emptyStateOverlay > div,
+    body.light-mode #ohlcLegend,
+    body.light-mode #drawPropsBar,
+    body.light-mode #drawListPopup,
+    body.light-mode #calibrateModal > div,
+    body.light-mode #fiboModal > div,
+    body.light-mode #tvWarningModal > div,
+    body.light-mode #loadingOverlay > div,
+    body.light-mode #toastBanner {
+      background-color: rgba(255, 255, 255, 0.96);
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body.light-mode #chartWrapper .pointer-events-auto.rounded-lg {
+      background-color: rgba(255, 255, 255, 0.94);
+      border-color: #cbd5e1;
+    }
+    body.light-mode #zoomInBtn,
+    body.light-mode #zoomOutBtn,
+    body.light-mode #fitBtn {
+      color: #334155;
+    }
+    body.light-mode #zoomInBtn:hover,
+    body.light-mode #zoomOutBtn:hover,
+    body.light-mode #fitBtn:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    body.light-mode #scaleAutoBtn:not(.bg-blue-600),
+    body.light-mode #scaleFreeBtn:not(.bg-blue-600) {
+      color: #475569;
+    }
+    body.light-mode #scaleAutoBtn:not(.bg-blue-600):hover,
+    body.light-mode #scaleFreeBtn:not(.bg-blue-600):hover {
+      color: #0f172a;
+    }
+    body.light-mode #drawPropsBar input[type="text"],
+    body.light-mode #drawPropsBar select,
+    body.light-mode #drawPropsBar .bg-slate-900,
+    body.light-mode #calibrateModal input,
+    body.light-mode #fiboModal input[type="number"],
+    body.light-mode #fiboModal select,
+    body.light-mode #fiboModal label,
+    body.light-mode #fiboModal .bg-slate-900\/90,
+    body.light-mode #fibLevelsGrid label,
+    body.light-mode #drawListContainer > div:not(.bg-blue-600\/20) {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    body.light-mode #fiboModal select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    body.light-mode #fiboModal,
+    body.light-mode #calibrateModal,
+    body.light-mode #tvWarningModal {
+      background-color: rgba(15, 23, 42, 0.45);
+    }
+    body.light-mode #closeFiboBtn:hover,
+    body.light-mode #closeCalibrateBtn:hover,
+    body.light-mode #closeDrawListBtn:hover,
+    body.light-mode #closeEmptyOverlayBtn:hover {
+      color: #0f172a;
+    }
+    body.light-mode #drawListContainer > div.bg-blue-600\/20 {
+      background-color: #eff6ff;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+    }
+    body.light-mode #fiboModal label span,
+    body.light-mode #fibLevelsGrid span,
+    body.light-mode #calibrateModal label,
+    body.light-mode #fiboModal .text-slate-200,
+    body.light-mode #fiboModal .text-slate-300 {
+      color: #334155;
+    }
+    body.light-mode .halign-btn:not(.bg-blue-600),
+    body.light-mode .valign-btn:not(.bg-blue-600) {
+      color: #475569;
+    }
+    body.light-mode .halign-btn:not(.bg-blue-600):hover,
+    body.light-mode .valign-btn:not(.bg-blue-600):hover {
+      color: #0f172a;
+    }
+    body.light-mode #drawListPopup > div:first-child,
+    body.light-mode #drawListPopup > div:last-child,
+    body.light-mode #fiboModal > div > div:first-child,
+    body.light-mode #fiboModal > div > div:last-child {
+      border-color: #e2e8f0;
+      background-color: #f8fafc;
+    }
+    body.light-mode #drawTypeBadge {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    body.light-mode #openFiboSettingsBtn {
+      background-color: #eef2ff;
+      border-color: #a5b4fc;
+      color: #4338ca;
+    }
+    body.light-mode #openFiboSettingsBtn:hover {
+      background-color: #e0e7ff;
+      color: #3730a3;
+    }
+    body.light-mode #barDeleteBtn,
+    body.light-mode #deleteAllDrawsBtn {
+      background-color: #fff1f2;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+    /* Preserve white text on solid primary/accent buttons in light mode */
+    body.light-mode .bg-blue-600,
+    body.light-mode .bg-blue-600 *,
+    body.light-mode .bg-rose-600,
+    body.light-mode .bg-emerald-600 {
+      color: #ffffff !important;
+    }
+  </style>
+</head>
+<body class="bg-[#0b0e14] text-slate-100 flex flex-col h-screen w-screen overflow-hidden">
+
+  <!-- Hidden File Input for Screenshot Upload -->
+  <input type="file" id="screenshotFileInput" accept="image/*" class="hidden" />
+
+  <!-- Top Navigation & Toolbar -->
+  <header id="topBar" class="h-12 px-3 border-b border-slate-800/90 bg-[#11151f] flex items-center justify-between gap-2 shrink-0 z-20">
+    <!-- Left: App Brand + Detected Pair & Timeframe -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-white text-xs shadow-md shadow-blue-500/20">
+          MT
+        </div>
+        <span class="font-bold tracking-tight text-sm sm:text-base text-white">mumuTrader</span>
+      </div>
+
+      <!-- Pair & Timeframe Pill (Hidden until screenshot data is loaded) -->
+      <div id="pairTfWrapper" class="hidden items-center gap-1.5 pl-2.5 border-l border-slate-700/80">
+        <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+        <span id="headerSymbolText" class="font-semibold text-xs sm:text-sm text-white tracking-wide">PAIR</span>
+        <span id="headerTfBadge" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-[11px] font-medium">1H</span>
+      </div>
+    </div>
+
+    <!-- Center: Primary Actions -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="traceBtn" title="Upload atau Paste (Ctrl+V) Screenshot TradingView"
+        class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/50 text-blue-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <span>Trace Screenshot</span>
+      </button>
+
+      <button id="calibrateBtn" title="Kalibrasi Manual Harga Atas & Bawah"
+        class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 hover:text-amber-200 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <span class="font-mono-num font-bold">#</span>
+        <span class="hidden md:inline">Kalibrasi Harga</span>
+      </button>
+
+      <button id="compareOverlayBtn" title="Tampilkan bayangan screenshot asli di belakang candle untuk verifikasi 1:1"
+        class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-medium items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span class="hidden sm:inline">Cek Presisi</span>
+      </button>
+    </div>
+
+    <!-- Right: Theme, Fit, Reset -->
+    <div class="flex items-center gap-1.5">
+      <button id="themeToggleBtn" title="Ganti Tema Gelap / Terang"
+        class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 text-slate-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <span id="themeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="themeLabel" class="hidden sm:inline">Dark</span>
+      </button>
+
+      <button id="clearChartBtn" title="Bersihkan Chart & Gambar"
+        class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-rose-500/20 border border-slate-700/80 hover:border-rose-500/40 text-slate-400 hover:text-rose-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span class="hidden md:inline">Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Left Drawing Toolbar + Center Chart + Right Permanent "Analisa" Panel -->
+  <div class="flex-1 flex min-h-0 overflow-hidden relative">
+
+    <!-- Left Drawing Toolbar -->
+    <aside id="leftToolbar" class="w-12 border-r border-slate-800/90 bg-[#11151f] flex flex-col items-center py-3 gap-2 shrink-0 z-10">
+      <button data-tool="cursor" title="Kursor / Pilih & Geser Objek (V)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center bg-blue-600 text-white shadow-sm transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+        </svg>
+      </button>
+
+      <button data-tool="trendline" title="Garis Trendline (T)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="5" cy="19" r="2" />
+          <circle cx="19" cy="5" r="2" />
+          <line x1="6.5" y1="17.5" x2="17.5" y2="6.5" />
+        </svg>
+      </button>
+
+      <button data-tool="arrow" title="Garis Panah / Arrow (A)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="5" y1="19" x2="19" y2="5" />
+          <polyline points="10 5 19 5 19 14" />
+        </svg>
+      </button>
+
+      <button data-tool="hline" title="Garis Horizontal / Support & Resistance (H)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <circle cx="12" cy="12" r="2" />
+        </svg>
+      </button>
+
+      <button data-tool="fib" title="Fibonacci Retracement (F)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="3" y1="5" x2="21" y2="5" />
+          <line x1="3" y1="10" x2="21" y2="10" stroke-dasharray="2 2" />
+          <line x1="3" y1="15" x2="21" y2="15" stroke-dasharray="2 2" />
+          <line x1="3" y1="20" x2="21" y2="20" />
+        </svg>
+      </button>
+
+      <button data-tool="rect" title="Zona Kotak / Supply & Demand Box (R)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="4" y="5" width="16" height="14" rx="2" />
+        </svg>
+      </button>
+
+      <button data-tool="text" title="Draw Teks / Catatan (X)"
+        class="tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="4 7 4 4 20 4 20 7" />
+          <line x1="9" y1="20" x2="15" y2="20" />
+          <line x1="12" y1="4" x2="12" y2="20" />
+        </svg>
+      </button>
+
+      <div class="w-6 h-px bg-slate-800 my-1"></div>
+
+      <button id="undoDrawBtn" title="Undo Gambar Terakhir (Ctrl+Z)"
+        class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+        </svg>
+      </button>
+
+      <button id="deleteSelectedBtn" title="Hapus Objek Terpilih (Delete)"
+        class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+        </svg>
+      </button>
+
+      <button id="toggleDrawListBtn" title="Daftar Draw & Shape dalam Chart"
+        class="relative w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-blue-400 hover:bg-slate-800 transition cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+        <span id="drawCountBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-[9px] font-bold text-white flex items-center justify-center">0</span>
+      </button>
+    </aside>
+
+    <!-- Floating Pop-up: Daftar Draw & Shape dalam Chart -->
+    <div id="drawListPopup" class="hidden absolute left-14 bottom-12 z-30 w-72 rounded-2xl bg-[#11151f]/95 backdrop-blur-md border border-slate-700/90 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span class="text-xs font-bold text-white">Daftar Draw & Shape</span>
+          <span id="drawListHeaderCount" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono-num text-[10px]">0</span>
+        </div>
+        <button id="closeDrawListBtn" class="text-slate-400 hover:text-white text-xs px-1 cursor-pointer">✕</button>
+      </div>
+
+      <div id="drawListContainer" class="max-h-60 overflow-y-auto p-2 space-y-1.5 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="p-2.5 border-t border-slate-800 bg-slate-900/50">
+        <button id="deleteAllDrawsBtn"
+          class="w-full py-1.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-300 hover:text-rose-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          </svg>
+          <span>Hapus Semua Draw / Shape</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Interactive Chart Container -->
+    <main id="chartWrapper" class="flex-1 relative min-w-0 h-full overflow-hidden">
+      <canvas id="chartCanvas" class="block w-full h-full cursor-crosshair"></canvas>
+
+      <!-- Floating OHLC Legend (Hidden until screenshot data is loaded) -->
+      <div id="ohlcLegend" class="hidden pointer-events-none absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-[#11151f]/85 backdrop-blur-md border border-slate-800/90 flex-wrap items-center gap-2.5 text-xs shadow-lg">
+        <div class="flex items-center gap-1.5">
+          <span id="legendSymbol" class="font-bold text-white">PAIR</span>
+          <span id="legendTf" class="text-[11px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-medium">1H</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono-num text-[11px]">
+          <span>O <strong id="legO" class="font-semibold text-emerald-400">-</strong></span>
+          <span>H <strong id="legH" class="font-semibold text-emerald-400">-</strong></span>
+          <span>L <strong id="legL" class="font-semibold text-emerald-400">-</strong></span>
+          <span>C <strong id="legC" class="font-semibold text-emerald-400">-</strong></span>
+          <span id="legChg" class="font-semibold text-emerald-400">-</span>
+        </div>
+      </div>
+
+      <!-- Empty State Guide Overlay (Shown before data is pasted, dismissible via X) -->
+      <div id="emptyStateOverlay" class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+        <div class="relative pointer-events-auto max-w-md w-full rounded-2xl bg-[#11151f]/90 backdrop-blur-md border border-slate-800 p-6 text-center shadow-2xl">
+          <button id="closeEmptyOverlayBtn" title="Tutup Panel Ini"
+            class="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/80 transition cursor-pointer">
+            ✕
+          </button>
+          <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center mx-auto mb-3.5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+          </div>
+          <h2 class="text-base font-semibold text-white mb-1">Salin Chart dari Screenshot TradingView</h2>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">
+            Tekan <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono-num">Ctrl + V</kbd> (atau <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-mono-num">Cmd + V</kbd>) di mana saja pada halaman ini, atau klik tombol di bawah untuk mengunggah screenshot TradingView.
+          </p>
+          <button id="emptyUploadBtn"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg shadow-blue-600/25 transition cursor-pointer">
+            Pilih / Upload Screenshot TradingView
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Drawing Properties Floating Bar (Label, Alignment, Color, Fibo Settings) -->
+      <div id="drawPropsBar" class="hidden absolute top-12 left-3 z-20 px-3 py-2 rounded-xl bg-[#11151f]/95 backdrop-blur-md border border-slate-700/90 shadow-2xl flex flex-wrap items-center gap-2 text-xs">
+        <span id="drawTypeBadge" class="px-2 py-0.5 rounded bg-blue-600/20 border border-blue-500/40 text-blue-300 font-semibold text-[11px]">
+          Objek
+        </span>
+
+        <!-- Label Text Input -->
+        <input id="drawLabelInput" type="text" placeholder="Ketik teks label..."
+          class="w-36 sm:w-44 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-blue-500" />
+
+        <!-- Horizontal Alignment -->
+        <div class="flex items-center rounded-lg bg-slate-900 border border-slate-700 p-0.5" title="Perataan Horizontal Label">
+          <button data-halign="left" class="halign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Kiri</button>
+          <button data-halign="center" class="halign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Tengah</button>
+          <button data-halign="right" class="halign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Kanan</button>
+        </div>
+
+        <!-- Vertical Position -->
+        <div class="flex items-center rounded-lg bg-slate-900 border border-slate-700 p-0.5" title="Posisi Vertikal Label">
+          <button data-valign="top" class="valign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Atas</button>
+          <button data-valign="middle" class="valign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Tengah</button>
+          <button data-valign="bottom" class="valign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">Bawah</button>
+        </div>
+
+        <!-- Color Picker -->
+        <input id="drawColorInput" type="color" value="#3b82f6" title="Warna Objek"
+          class="w-7 h-7 rounded cursor-pointer bg-transparent border border-slate-700 p-0.5" />
+
+        <!-- Line Width -->
+        <select id="drawWidthSelect" title="Ketebalan Garis"
+          class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none">
+          <option value="1">1px</option>
+          <option value="2" selected>2px</option>
+          <option value="3">3px</option>
+          <option value="4">4px</option>
+        </select>
+
+        <!-- Font Size (Shown for Draw Text) -->
+        <select id="drawFontSizeSelect" title="Ukuran Huruf Teks"
+          class="hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none">
+          <option value="11">11px</option>
+          <option value="13" selected>13px</option>
+          <option value="16">16px</option>
+          <option value="20">20px</option>
+          <option value="24">24px</option>
+        </select>
+
+        <!-- Fibonacci Settings Button (Only shown when Fibonacci is selected) -->
+        <button id="openFiboSettingsBtn"
+          class="hidden px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/50 text-indigo-300 font-medium text-xs items-center gap-1 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Setting Fibo</span>
+        </button>
+
+        <!-- Delete Selected Object -->
+        <button id="barDeleteBtn" title="Hapus Objek Terpilih"
+          class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-medium cursor-pointer">
+          Hapus
+        </button>
+      </div>
+
+      <!-- Bottom Floating Controls: Zoom & Scale Mode (Auto, Free, Fit) -->
+      <div class="absolute bottom-8 left-3 right-[94px] flex items-center justify-between pointer-events-none z-10">
+        <div class="pointer-events-auto flex items-center gap-1 rounded-lg bg-[#11151f]/90 backdrop-blur-md border border-slate-800/90 p-1 shadow-lg">
+          <button id="zoomOutBtn" title="Perkecil (Zoom Out)" class="w-7 h-7 rounded-md hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-sm transition cursor-pointer">−</button>
+          <button id="zoomInBtn" title="Perbesar (Zoom In)" class="w-7 h-7 rounded-md hover:bg-slate-800 text-slate-300 hover:text-white font-bold text-sm transition cursor-pointer">+</button>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-1 rounded-lg bg-[#11151f]/90 backdrop-blur-md border border-slate-800/90 p-1 shadow-lg text-[11px]">
+          <button id="scaleAutoBtn" class="px-2.5 py-1 rounded-md bg-blue-600 text-white font-medium transition cursor-pointer">Auto</button>
+          <button id="scaleFreeBtn" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white font-medium transition cursor-pointer">Free</button>
+          <span class="w-px h-3.5 bg-slate-700/80 mx-0.5"></span>
+          <button id="fitBtn" title="Sesuaikan Chart ke Layar"
+            class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 font-medium flex items-center gap-1 transition cursor-pointer">
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+            <span>Fit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Processing / OCR Loading Spinner Overlay -->
+      <div id="loadingOverlay" class="hidden absolute inset-0 bg-[#0b0e14]/75 backdrop-blur-sm z-30 flex items-center justify-center p-4">
+        <div class="rounded-2xl bg-[#11151f] border border-slate-700 px-6 py-5 flex items-center gap-3.5 shadow-2xl">
+          <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+          <div>
+            <div id="loadingTitle" class="text-sm font-semibold text-white">Menyalin Chart TradingView...</div>
+            <div id="loadingSub" class="text-xs text-slate-400">Membaca candlestick, sumbu/ekor, pair, timeframe & skala harga</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel: "Analisa" (Minimizable to Slim Icon Bar like Left Draw Panel) -->
+    <aside id="analisaPanel" class="w-64 sm:w-72 md:w-80 border-l border-slate-800/90 bg-[#11151f] flex flex-col shrink-0 z-10">
+      <!-- Expanded Header -->
+      <div id="analisaExpandedHeader" class="h-10 px-3.5 border-b border-slate-800/90 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.65)] shrink-0"></span>
+          <span class="text-xs font-semibold tracking-wide text-slate-200">Analisa</span>
+        </div>
+        <button id="minimizeAnalisaBtn" title="Minimize Panel Analisa"
+          class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Expanded Body (Empty as requested) -->
+      <div id="analisaPanelBody" class="flex-1 p-4 overflow-y-auto">
+        <!-- Empty as requested -->
+      </div>
+
+      <!-- Minimized Slim Bar (Shows Only Analisa Icon) -->
+      <div id="analisaMinimizedBar" class="hidden flex-col items-center py-3 gap-2 w-full">
+        <button id="expandAnalisaIconBtn" title="Buka Panel Analisa"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-blue-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Manual Price Calibration Modal -->
+  <div id="calibrateModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#11151f] border border-slate-700 p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">Kalibrasi Skala Harga</h3>
+        <button id="closeCalibrateBtn" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        Sesuaikan batas harga atas dan bawah jika ingin mencocokkan angka sumbu kanan secara manual.
+      </p>
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-300 mb-1">Harga Atas (Top Axis)</label>
+          <input id="calTopInput" type="number" step="any"
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-num text-xs focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-300 mb-1">Harga Bawah (Bottom Axis)</label>
+          <input id="calBottomInput" type="number" step="any"
+            class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-num text-xs focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelCalibrateBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer">Batal</button>
+        <button id="applyCalibrateBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">Terapkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete Fibonacci Retracement Settings Modal -->
+  <div id="fiboModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#11151f] border border-slate-700 p-5 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+        <h3 class="text-sm font-bold text-white">Pengaturan Fibonacci Retracement</h3>
+        <button id="closeFiboBtn" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="py-3.5 overflow-y-auto space-y-4 text-xs">
+        <!-- Quick Presets -->
+        <div>
+          <div class="text-[11px] font-medium text-slate-400 mb-1.5">Preset Cepat</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-fibpreset="standard" class="fib-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Standar</button>
+            <button data-fibpreset="ict" class="fib-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">ICT OTE (0.618 - 0.786)</button>
+            <button data-fibpreset="all" class="fib-preset-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 cursor-pointer">Semua Level</button>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibReverseChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Balik Arah (0 ↔ 1)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibMultiColorChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Warna-Warni Level</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibExtendLeftChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Extend Kiri</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibExtendRightChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Extend Kanan</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibShowPriceChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Tampilkan Harga</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer">
+            <input id="fibAsPercentChk" type="checkbox" class="accent-blue-500" />
+            <span class="text-slate-200">Format Persen (%)</span>
+          </label>
+        </div>
+
+        <!-- Level Text Horizontal Position -->
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <span class="text-slate-300">Posisi Teks Level</span>
+          <select id="fibLabelPosSelect" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs">
+            <option value="left">Kiri</option>
+            <option value="center">Tengah</option>
+            <option value="right">Kanan</option>
+          </select>
+        </div>
+
+        <!-- Level Checklist -->
+        <div>
+          <div class="text-[11px] font-medium text-slate-400 mb-1.5">Daftar Level Fibonacci</div>
+          <div id="fibLevelsGrid" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- Add Custom Level -->
+        <div class="flex items-center gap-2 pt-1">
+          <input id="fibCustomLevelInput" type="number" step="0.001" placeholder="Tambah level (mis. 0.886)"
+            class="flex-1 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono-num text-xs focus:outline-none focus:border-blue-500" />
+          <button id="fibAddCustomLevelBtn" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold cursor-pointer">
+            + Tambah
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-800 flex justify-end shrink-0">
+        <button id="doneFiboBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-slate-700 text-xs font-medium text-white shadow-2xl transition-opacity">
+  </div>
+
+  <!-- Non-TradingView Screenshot Warning Modal -->
+  <div id="tvWarningModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#11151f] border border-rose-500/60 p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <h3 class="text-sm font-bold text-white mb-1.5">Bukan Screenshot TradingView!</h3>
+      <p id="tvWarningText" class="text-xs text-slate-300 leading-relaxed mb-4">
+        Peringatan: Gambar yang dimasukkan atau di-paste harus berasal dari screenshot chart TradingView. Gambar selain TradingView tidak akan diproses.
+      </p>
+      <button id="closeTvWarningBtn"
+        class="w-full py-2 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition cursor-pointer">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. APPLICATION STATE & DEFAULT FIBONACCI LEVELS
+      // =========================================================================
+      const DEFAULT_FIB_LEVELS = [
+        { ratio: 0, enabled: true, color: '#94a3b8' },
+        { ratio: 0.236, enabled: true, color: '#f43f5e' },
+        { ratio: 0.382, enabled: true, color: '#f59e0b' },
+        { ratio: 0.5, enabled: true, color: '#10b981' },
+        { ratio: 0.618, enabled: true, color: '#06b6d4' },
+        { ratio: 0.705, enabled: false, color: '#8b5cf6' },
+        { ratio: 0.786, enabled: true, color: '#3b82f6' },
+        { ratio: 1, enabled: true, color: '#94a3b8' },
+        { ratio: 1.272, enabled: false, color: '#ec4899' },
+        { ratio: 1.618, enabled: false, color: '#eab308' }
+      ];
+
+      const state = {
+        theme: 'dark',
+        hasData: false,
+        symbol: '',
+        timeframe: '',
+        decimals: 3,
+        candles: [],
+        // Viewport X (candle index range) & Y (price range)
+        viewStartIdx: 0,
+        viewEndIdx: 120,
+        viewPriceTop: 3900,
+        viewPriceBottom: 3500,
+        autoScaleY: true,
+        // Pointer & interaction
+        mouseX: -1,
+        mouseY: -1,
+        isPanning: false,
+        panStartX: 0,
+        panStartY: 0,
+        panInitStartIdx: 0,
+        panInitEndIdx: 0,
+        panInitPriceTop: 0,
+        panInitPriceBottom: 0,
+        // Drawing tools
+        activeTool: 'cursor', // 'cursor' | 'trendline' | 'arrow' | 'hline' | 'fib' | 'rect' | 'text'
+        drawings: [],
+        pendingDraw: null,
+        selectedDrawId: null,
+        draggingDrawInfo: null, // { id, mode: 'move' | 'p1' | 'p2', startX, startY, origP1, origP2 }
+        // Screenshot verification overlay
+        overlayImg: null,
+        overlayPlotRect: null,
+        showOverlayCompare: false
+      };
+
+      // =========================================================================
+      // 2. DOM REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('chartCanvas');
+      const ctx = canvas.getContext('2d');
+      const chartWrapper = document.getElementById('chartWrapper');
+      const screenshotFileInput = document.getElementById('screenshotFileInput');
+      const emptyStateOverlay = document.getElementById('emptyStateOverlay');
+      const pairTfWrapper = document.getElementById('pairTfWrapper');
+      const headerSymbolText = document.getElementById('headerSymbolText');
+      const headerTfBadge = document.getElementById('headerTfBadge');
+      const ohlcLegend = document.getElementById('ohlcLegend');
+      const legendSymbol = document.getElementById('legendSymbol');
+      const legendTf = document.getElementById('legendTf');
+      const legO = document.getElementById('legO');
+      const legH = document.getElementById('legH');
+      const legL = document.getElementById('legL');
+      const legC = document.getElementById('legC');
+      const legChg = document.getElementById('legChg');
+      const compareOverlayBtn = document.getElementById('compareOverlayBtn');
+      const loadingOverlay = document.getElementById('loadingOverlay');
+      const loadingTitle = document.getElementById('loadingTitle');
+      const loadingSub = document.getElementById('loadingSub');
+      const toastBanner = document.getElementById('toastBanner');
+
+      // Drawing properties bar elements
+      const drawPropsBar = document.getElementById('drawPropsBar');
+      const drawTypeBadge = document.getElementById('drawTypeBadge');
+      const drawLabelInput = document.getElementById('drawLabelInput');
+      const drawColorInput = document.getElementById('drawColorInput');
+      const drawWidthSelect = document.getElementById('drawWidthSelect');
+      const drawFontSizeSelect = document.getElementById('drawFontSizeSelect');
+      const openFiboSettingsBtn = document.getElementById('openFiboSettingsBtn');
+      const drawListPopup = document.getElementById('drawListPopup');
+      const drawListContainer = document.getElementById('drawListContainer');
+      const drawCountBadge = document.getElementById('drawCountBadge');
+      const drawListHeaderCount = document.getElementById('drawListHeaderCount');
+      const tvWarningModal = document.getElementById('tvWarningModal');
+      const tvWarningText = document.getElementById('tvWarningText');
+
+      // =========================================================================
+      // 3. HELPER UTILITIES (TOAST, FORMATTING, PALETTE, COORDINATE MAPPING)
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg, duration = 3000) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.add('hidden');
+        }, duration);
+      }
+
+      function formatPrice(val) {
+        if (!Number.isFinite(val)) return '';
+        return val.toLocaleString('en-US', {
+          minimumFractionDigits: state.decimals,
+          maximumFractionDigits: state.decimals
+        });
+      }
+
+      function getThemePalette() {
+        if (state.theme === 'light') {
+          return {
+            bg: '#ffffff',
+            grid: 'rgba(15, 23, 42, 0.06)',
+            axisBorder: 'rgba(15, 23, 42, 0.14)',
+            axisText: '#475569',
+            crosshair: 'rgba(15, 23, 42, 0.35)',
+            bullBody: '#089981',
+            bullWick: '#089981',
+            bearBody: '#f23645',
+            bearWick: '#f23645',
+            priceTagBg: '#1e293b',
+            priceTagText: '#ffffff'
+          };
+        }
+        return {
+          bg: '#0b0e14',
+          grid: 'rgba(148, 163, 184, 0.07)',
+          axisBorder: 'rgba(148, 163, 184, 0.16)',
+          axisText: '#94a3b8',
+          crosshair: 'rgba(226, 232, 240, 0.35)',
+          bullBody: '#089981',
+          bullWick: '#089981',
+          bearBody: '#f23645',
+          bearWick: '#f23645',
+          priceTagBg: '#2563eb',
+          priceTagText: '#ffffff'
+        };
+      }
+
+      function getPlotDimensions() {
+        const rect = chartWrapper.getBoundingClientRect();
+        const totalW = Math.max(200, rect.width);
+        const totalH = Math.max(200, rect.height);
+        const rightAxisW = 86;
+        const bottomAxisH = 26;
+        const plotW = Math.max(80, totalW - rightAxisW);
+        const plotH = Math.max(80, totalH - bottomAxisH);
+        return { totalW, totalH, plotW, plotH, rightAxisW, bottomAxisH };
+      }
+
+      function indexToX(idx) {
+        const { plotW } = getPlotDimensions();
+        const span = Math.max(1, state.viewEndIdx - state.viewStartIdx);
+        return ((idx - state.viewStartIdx) / span) * plotW;
+      }
+
+      function xToIndex(px) {
+        const { plotW } = getPlotDimensions();
+        const span = Math.max(1, state.viewEndIdx - state.viewStartIdx);
+        return state.viewStartIdx + (px / Math.max(1, plotW)) * span;
+      }
+
+      function priceToY(price) {
+        const { plotH } = getPlotDimensions();
+        const span = Math.max(1e-9, state.viewPriceTop - state.viewPriceBottom);
+        return ((state.viewPriceTop - price) / span) * plotH;
+      }
+
+      function yToPrice(py) {
+        const { plotH } = getPlotDimensions();
+        const span = Math.max(1e-9, state.viewPriceTop - state.viewPriceBottom);
+        return state.viewPriceTop - (py / Math.max(1, plotH)) * span;
+      }
+
+      function syncSymbolAndTimeframeUI() {
+        if (!state.hasData) {
+          pairTfWrapper.classList.add('hidden');
+          pairTfWrapper.classList.remove('flex');
+          ohlcLegend.classList.add('hidden');
+          ohlcLegend.classList.remove('flex');
+          emptyStateOverlay.classList.remove('hidden');
+          return;
+        }
+        emptyStateOverlay.classList.add('hidden');
+        pairTfWrapper.classList.remove('hidden');
+        pairTfWrapper.classList.add('flex');
+        ohlcLegend.classList.remove('hidden');
+        ohlcLegend.classList.add('flex');
+
+        const sym = state.symbol || 'XAUUSD';
+        const tf = state.timeframe || '1H';
+        headerSymbolText.textContent = sym;
+        headerTfBadge.textContent = tf;
+        legendSymbol.textContent = sym;
+        legendTf.textContent = tf;
+      }
+
+      function updateAutoPriceRange() {
+        if (!state.hasData || state.candles.length === 0) return;
+        const i0 = Math.max(0, Math.floor(state.viewStartIdx));
+        const i1 = Math.min(state.candles.length - 1, Math.ceil(state.viewEndIdx));
+        if (i1 < i0) return;
+
+        let hi = -Infinity;
+        let lo = Infinity;
+        for (let i = i0; i <= i1; i++) {
+          const c = state.candles[i];
+          if (c.high > hi) hi = c.high;
+          if (c.low < lo) lo = c.low;
+        }
+        if (!Number.isFinite(hi) || !Number.isFinite(lo)) return;
+        const span = Math.max(1e-6, hi - lo);
+        const pad = span * 0.08;
+        state.viewPriceTop = hi + pad;
+        state.viewPriceBottom = lo - pad;
+      }
+
+      function fitChartToScreen() {
+        if (!state.hasData || state.candles.length === 0) return;
+        const n = state.candles.length;
+        state.viewStartIdx = -1.5;
+        state.viewEndIdx = n + 3.5;
+        state.autoScaleY = true;
+        updateAutoPriceRange();
+        syncScaleButtonsUI();
+        render();
+      }
+
+      function syncScaleButtonsUI() {
+        const autoBtn = document.getElementById('scaleAutoBtn');
+        const freeBtn = document.getElementById('scaleFreeBtn');
+        if (state.autoScaleY) {
+          autoBtn.className = 'px-2 py-1 rounded bg-blue-600 text-white font-medium cursor-pointer';
+          freeBtn.className = 'px-2 py-1 rounded text-slate-400 hover:text-white font-medium cursor-pointer';
+        } else {
+          autoBtn.className = 'px-2 py-1 rounded text-slate-400 hover:text-white font-medium cursor-pointer';
+          freeBtn.className = 'px-2 py-1 rounded bg-blue-600 text-white font-medium cursor-pointer';
+        }
+      }
+
+      function updateLegendForIndex(idx) {
+        if (!state.hasData || state.candles.length === 0) return;
+        const clamped = Math.max(0, Math.min(state.candles.length - 1, Math.round(idx)));
+        const c = state.candles[clamped];
+        if (!c) return;
+        const isBull = c.close >= c.open;
+        const colorCls = isBull ? 'font-semibold text-emerald-400' : 'font-semibold text-rose-400';
+        legO.textContent = formatPrice(c.open);
+        legH.textContent = formatPrice(c.high);
+        legL.textContent = formatPrice(c.low);
+        legC.textContent = formatPrice(c.close);
+        legO.className = colorCls;
+        legH.className = colorCls;
+        legL.className = colorCls;
+        legC.className = colorCls;
+
+        const diff = c.close - c.open;
+        const pct = c.open !== 0 ? (diff / c.open) * 100 : 0;
+        const sign = diff >= 0 ? '+' : '';
+        legChg.textContent = `${sign}${formatPrice(diff)} (${sign}${pct.toFixed(2)}%)`;
+        legChg.className = colorCls;
+      }
+
+      // =========================================================================
+      // 4. AUTOMATIC OCR FOR PAIR, TIMEFRAME, AND RIGHT-AXIS PRICE SCALE
+      // =========================================================================
+      function detectScreenshotLayout(raw, imgW, imgH) {
+        // Sample background color from central-upper open area
+        const samplePoints = [
+          [Math.floor(imgW * 0.15), Math.floor(imgH * 0.15)],
+          [Math.floor(imgW * 0.50), Math.floor(imgH * 0.12)],
+          [Math.floor(imgW * 0.80), Math.floor(imgH * 0.18)],
+          [Math.floor(imgW * 0.25), Math.floor(imgH * 0.82)]
+        ];
+        let rList = [], gList = [], bList = [];
+        for (const [sx, sy] of samplePoints) {
+          const p = (sy * imgW + sx) * 4;
+          rList.push(raw[p]);
+          gList.push(raw[p + 1]);
+          bList.push(raw[p + 2]);
+        }
+        rList.sort((a, b) => a - b);
+        gList.sort((a, b) => a - b);
+        bList.sort((a, b) => a - b);
+        const bgR = rList[1], bgG = gList[1], bgB = bList[1];
+        const isDarkBg = (bgR + bgG + bgB) / 3 < 128;
+
+        // Detect right price axis vertical separator line (if present)
+        let axisLeft = imgW;
+        for (let x = imgW - 35; x >= Math.floor(imgW * 0.78); x--) {
+          let lineDiffSum = 0;
+          let samples = 0;
+          for (let y = Math.floor(imgH * 0.12); y < Math.floor(imgH * 0.85); y += 3) {
+            const p0 = (y * imgW + x) * 4;
+            const pL = (y * imgW + (x - 2)) * 4;
+            const d = Math.abs(raw[p0] - raw[pL]) + Math.abs(raw[p0 + 1] - raw[pL + 1]) + Math.abs(raw[p0 + 2] - raw[pL + 2]);
+            lineDiffSum += d;
+            samples++;
+          }
+          const avgDiff = lineDiffSum / Math.max(1, samples);
+          if (avgDiff > 16) {
+            axisLeft = x;
+            break;
+          }
+        }
+        // Fallback if borderless screenshot: reserve rightmost ~68px where price labels sit
+        if (axisLeft >= imgW - 10) {
+          axisLeft = Math.max(Math.floor(imgW * 0.88), imgW - 76);
+        }
+
+        // Detect bottom time axis horizontal separator line
+        let plotBottom = imgH - 1;
+        for (let y = imgH - 12; y >= Math.floor(imgH * 0.80); y--) {
+          let rowDiffSum = 0;
+          let samples = 0;
+          for (let x = Math.floor(imgW * 0.05); x < axisLeft - 10; x += 6) {
+            const p0 = (y * imgW + x) * 4;
+            const pU = ((y - 2) * imgW + x) * 4;
+            const d = Math.abs(raw[p0] - raw[pU]) + Math.abs(raw[p0 + 1] - raw[pU + 1]) + Math.abs(raw[p0 + 2] - raw[pU + 2]);
+            rowDiffSum += d;
+            samples++;
+          }
+          if (rowDiffSum / Math.max(1, samples) > 15) {
+            plotBottom = y - 1;
+            break;
+          }
+        }
+        if (plotBottom >= imgH - 5) {
+          plotBottom = Math.max(Math.floor(imgH * 0.88), imgH - 36);
+        }
+
+        // Detect top caption bar (e.g. "mualiflihwa created with TradingView.com...")
+        let plotTop = 0;
+        for (let y = 16; y <= Math.min(54, Math.floor(imgH * 0.08)); y++) {
+          let rowDiffSum = 0;
+          let samples = 0;
+          for (let x = Math.floor(imgW * 0.05); x < imgW - 20; x += 8) {
+            const p0 = (y * imgW + x) * 4;
+            const pD = ((y + 2) * imgW + x) * 4;
+            const d = Math.abs(raw[p0] - raw[pD]) + Math.abs(raw[p0 + 1] - raw[pD + 1]) + Math.abs(raw[p0 + 2] - raw[pD + 2]);
+            rowDiffSum += d;
+            samples++;
+          }
+          if (rowDiffSum / Math.max(1, samples) > 15) {
+            plotTop = y + 1;
+            break;
+          }
+        }
+
+        const plotLeft = 0;
+        const plotRight = Math.max(plotLeft + 100, axisLeft - 1);
+        const axisW = imgW - axisLeft;
+        return {
+          bgR, bgG, bgB, isDarkBg,
+          plotLeft, plotRight, plotTop, plotBottom,
+          axisLeft, axisW,
+          hasRightAxis: axisW >= 24
+        };
+      }
+
+      async function autoReadHeaderAndAxisOCR(img, layout) {
+        let detectedSymbol = '';
+        let detectedTf = '';
+        let detectedPriceTop = null;
+        let detectedPriceBottom = null;
+        let detectedDecimals = 3;
+        let hasTvSignature = false;
+        let validPriceTickCount = 0;
+
+        if (typeof Tesseract === 'undefined') {
+          return { detectedSymbol, detectedTf, detectedPriceTop, detectedPriceBottom, detectedDecimals, hasTvSignature, validPriceTickCount };
+        }
+
+        try {
+          // 1) OCR Top Header Strip for Symbol, Timeframe & TradingView Signature
+          const hdrW = Math.min(img.width, Math.floor(img.width * 0.80));
+          const hdrH = Math.min(img.height, Math.max(64, layout.plotTop + 52));
+          const hdrCanvas = document.createElement('canvas');
+          const scaleHdr = 2;
+          hdrCanvas.width = hdrW * scaleHdr;
+          hdrCanvas.height = hdrH * scaleHdr;
+          const hCtx = hdrCanvas.getContext('2d');
+          hCtx.drawImage(img, 0, 0, hdrW, hdrH, 0, 0, hdrCanvas.width, hdrCanvas.height);
+
+          // Invert if dark theme so Tesseract reads crisp black-on-white text
+          if (layout.isDarkBg) {
+            const id = hCtx.getImageData(0, 0, hdrCanvas.width, hdrCanvas.height);
+            const d = id.data;
+            for (let i = 0; i < d.length; i += 4) {
+              d[i] = 255 - d[i];
+              d[i + 1] = 255 - d[i + 1];
+              d[i + 2] = 255 - d[i + 2];
+            }
+            hCtx.putImageData(id, 0, 0);
+          }
+
+          const hdrRes = await Tesseract.recognize(hdrCanvas, 'eng');
+          const hdrText = (hdrRes?.data?.text || '').replace(/\s+/g, ' ').trim();
+
+          // Match Timeframe pattern (e.g., "· 1h ·", "15m", "4H", "1D", "1W")
+          const tfMatch = hdrText.match(/(?:^|[\s·•\-|])(\d{1,3}\s*[mMhHdDwWM])(?:[\s·•\-|]|$)/);
+          if (tfMatch) {
+            detectedTf = tfMatch[1].replace(/\s+/g, '').toUpperCase();
+          }
+
+          // Match Symbol / Pair name & TradingView chart header clues
+          const upperHdr = hdrText.toUpperCase();
+          if (
+            upperHdr.includes('TRADINGVIEW') ||
+            upperHdr.includes('CREATED WITH') ||
+            /\b(OANDA|FXCM|BINANCE|PEPPERSTONE|FOREXCOM|BYBIT|COINBASE|CAPITALCOM|EIGHTCAP|VANTAGE|EXNESS|ICMARKETS|COMEX|NASDAQ|NYSE|CME|TVC|INDEX|CRYPTO)\b/.test(upperHdr) ||
+            (/\bO\s*\d/.test(upperHdr) && /\bH\s*\d/.test(upperHdr) && /\bL\s*\d/.test(upperHdr) && /\bC\s*\d/.test(upperHdr)) ||
+            upperHdr.includes('GOLD SPOT') ||
+            upperHdr.includes('U.S. DOLLAR')
+          ) {
+            hasTvSignature = true;
+          }
+
+          if (upperHdr.includes('GOLD SPOT') || upperHdr.includes('XAUUSD')) {
+            detectedSymbol = 'XAUUSD';
+          } else if (upperHdr.includes('SILVER') || upperHdr.includes('XAGUSD')) {
+            detectedSymbol = 'XAGUSD';
+          } else {
+            const slashPair = upperHdr.match(/\b([A-Z]{2,5})\s*\/\s*([A-Z]{2,5})\b/);
+            if (slashPair) {
+              detectedSymbol = slashPair[1] + slashPair[2];
+            } else {
+              const tickerMatch = upperHdr.match(/\b(EURUSD|GBPUSD|USDJPY|USDCHF|AUDUSD|NZDUSD|USDCAD|BTCUSD|BTCUSDT|ETHUSD|ETHUSDT|US30|NAS100|SPX500|GER40|UK100|WTI|USOIL)\b/);
+              if (tickerMatch) {
+                detectedSymbol = tickerMatch[1];
+              }
+            }
+          }
+
+          // Also check bottom-left corner for TradingView watermark logo if header didn't explicitly contain it
+          if (!hasTvSignature) {
+            const wmW = Math.min(240, Math.floor(img.width * 0.25));
+            const wmH = Math.min(54, Math.floor(img.height * 0.08));
+            const wmY = Math.max(0, img.height - wmH);
+            const wmCanvas = document.createElement('canvas');
+            wmCanvas.width = wmW * 2;
+            wmCanvas.height = wmH * 2;
+            const wCtx = wmCanvas.getContext('2d');
+            wCtx.drawImage(img, 0, wmY, wmW, wmH, 0, 0, wmCanvas.width, wmCanvas.height);
+            if (layout.isDarkBg) {
+              const wid = wCtx.getImageData(0, 0, wmCanvas.width, wmCanvas.height);
+              const wd = wid.data;
+              for (let i = 0; i < wd.length; i += 4) {
+                wd[i] = 255 - wd[i];
+                wd[i + 1] = 255 - wd[i + 1];
+                wd[i + 2] = 255 - wd[i + 2];
+              }
+              wCtx.putImageData(wid, 0, 0);
+            }
+            const wmRes = await Tesseract.recognize(wmCanvas, 'eng');
+            const wmText = (wmRes?.data?.text || '').toUpperCase();
+            if (wmText.includes('TRADINGVIEW') || wmText.includes('TRADING') || wmText.includes('7V')) {
+              hasTvSignature = true;
+            }
+          }
+
+          // 2) OCR Right Price Axis for Exact Price Top & Bottom
+          if (layout.hasRightAxis && layout.axisW >= 24) {
+            const axX = Math.max(0, layout.axisLeft + 2);
+            const axY = layout.plotTop;
+            const axW = img.width - axX;
+            const axH = layout.plotBottom - layout.plotTop + 1;
+
+            const axCanvas = document.createElement('canvas');
+            const scaleAx = 2.5;
+            axCanvas.width = Math.round(axW * scaleAx);
+            axCanvas.height = Math.round(axH * scaleAx);
+            const aCtx = axCanvas.getContext('2d');
+            aCtx.drawImage(img, axX, axY, axW, axH, 0, 0, axCanvas.width, axCanvas.height);
+
+            // Preprocess: grayscale + invert if dark + mask out colored active price pill
+            const aImg = aCtx.getImageData(0, 0, axCanvas.width, axCanvas.height);
+            const ad = aImg.data;
+            for (let i = 0; i < ad.length; i += 4) {
+              const r = ad[i], g = ad[i + 1], b = ad[i + 2];
+              const sat = Math.max(r, g, b) - Math.min(r, g, b);
+              if (sat > 42) {
+                // Erase colored active price tag so it doesn't distort tick regression
+                ad[i] = 255; ad[i + 1] = 255; ad[i + 2] = 255;
+              } else {
+                let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (layout.isDarkBg) lum = 255 - lum;
+                const enhanced = lum < 175 ? 0 : 255;
+                ad[i] = enhanced; ad[i + 1] = enhanced; ad[i + 2] = enhanced;
+              }
+            }
+            aCtx.putImageData(aImg, 0, 0);
+
+            const axRes = await Tesseract.recognize(axCanvas, 'eng', { blocks: true });
+            const ticks = [];
+            const lines = axRes?.data?.lines || [];
+            for (const line of lines) {
+              const rawStr = (line.text || '').trim();
+              // Clean thousands commas/spaces and parse float
+              const cleaned = rawStr.replace(/,/g, '').replace(/\s+/g, '');
+              const numMatch = cleaned.match(/^\d+(\.\d+)?$/);
+              if (!numMatch) continue;
+              const val = parseFloat(numMatch[0]);
+              if (!Number.isFinite(val) || val <= 0) continue;
+
+              const decMatch = numMatch[0].match(/\.(\d+)$/);
+              if (decMatch) {
+                detectedDecimals = Math.min(5, Math.max(detectedDecimals, decMatch[1].length));
+              }
+
+              const bbox = line.bbox;
+              if (bbox) {
+                const centerY = ((bbox.y0 + bbox.y1) * 0.5) / scaleAx;
+                if (centerY >= 0 && centerY <= axH) {
+                  ticks.push({ y: centerY, price: val });
+                }
+              }
+            }
+
+            if (ticks.length >= 2) {
+              ticks.sort((a, b) => a.y - b.y);
+              // Compute median pairwise slope (Theil-Sen estimator) to reject OCR digit typos
+              const slopes = [];
+              for (let i = 0; i < ticks.length; i++) {
+                for (let j = i + 1; j < ticks.length; j++) {
+                  const dy = ticks[j].y - ticks[i].y;
+                  if (dy < 15) continue;
+                  const s = (ticks[i].price - ticks[j].price) / dy;
+                  if (s > 0) slopes.push(s);
+                }
+              }
+              if (slopes.length > 0) {
+                slopes.sort((a, b) => a - b);
+                const medSlope = slopes[Math.floor(slopes.length * 0.5)];
+
+                // Find largest consistent inlier set
+                let bestInliers = [];
+                for (const anchor of ticks) {
+                  const inliers = ticks.filter(t => {
+                    const predP = anchor.price - medSlope * (t.y - anchor.y);
+                    return Math.abs(t.price - predP) <= Math.max(0.5, medSlope * 6);
+                  });
+                  if (inliers.length > bestInliers.length) {
+                    bestInliers = inliers;
+                  }
+                }
+
+                validPriceTickCount = bestInliers.length;
+
+                if (bestInliers.length >= 2) {
+                  let n = bestInliers.length, sy = 0, sp = 0, syy = 0, syp = 0;
+                  for (const t of bestInliers) {
+                    sy += t.y;
+                    sp += t.price;
+                    syy += t.y * t.y;
+                    syp += t.y * t.price;
+                  }
+                  const denom = n * syy - sy * sy;
+                  if (Math.abs(denom) > 1e-6) {
+                    const m = (n * syp - sy * sp) / denom; // negative price/px
+                    const b = (sp - m * sy) / n;
+                    if (m < 0) {
+                      detectedPriceTop = b;
+                      detectedPriceBottom = b + m * (axH - 1);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('OCR info:', err);
+        }
+
+        return {
+          detectedSymbol,
+          detectedTf,
+          detectedPriceTop,
+          detectedPriceBottom,
+          detectedDecimals,
+          hasTvSignature,
+          validPriceTickCount
+        };
+      }
+
+      // Strict Validator: Rejects any image that is not a genuine TradingView chart screenshot
+      function validateTradingViewScreenshot(img, raw, layout, ocrResult) {
+        if (img.width < 450 || img.height < 260) {
+          return {
+            valid: false,
+            reason: 'Ukuran gambar terlalu kecil dan bukan merupakan screenshot chart TradingView.'
+          };
+        }
+
+        // Verify uniform solid TradingView chart canvas background (dark or light)
+        const { bgR, bgG, bgB } = layout;
+        const isTvDarkPalette = (bgR <= 42 && bgG <= 48 && bgB <= 60);
+        const isTvLightPalette = (bgR >= 235 && bgG >= 238 && bgB >= 244);
+        if (!isTvDarkPalette && !isTvLightPalette) {
+          return {
+            valid: false,
+            reason: 'Latar belakang gambar tidak sesuai dengan kanvas TradingView. Harap masukkan screenshot asli dari TradingView.'
+          };
+        }
+
+        // Check background consistency across upper-left & upper-right open chart zones
+        let bgMatchPixels = 0;
+        let bgSampleTotal = 0;
+        const y0 = layout.plotTop + 12;
+        const y1 = Math.min(layout.plotBottom - 12, layout.plotTop + Math.floor((layout.plotBottom - layout.plotTop) * 0.25));
+        for (let y = y0; y < y1; y += 3) {
+          for (let x = 20; x < layout.plotRight - 20; x += 6) {
+            const p = (y * img.width + x) * 4;
+            const diff = Math.abs(raw[p] - bgR) + Math.abs(raw[p + 1] - bgG) + Math.abs(raw[p + 2] - bgB);
+            if (diff < 24) bgMatchPixels++;
+            bgSampleTotal++;
+          }
+        }
+        const bgUniformity = bgMatchPixels / Math.max(1, bgSampleTotal);
+        if (bgUniformity < 0.45) {
+          return {
+            valid: false,
+            reason: 'Gambar terdeteksi bukan grafik candlestick TradingView (terlalu banyak elemen non-chart / foto).'
+          };
+        }
+
+        // Require TradingView signature OR valid right-axis numeric price scale + symbol/timeframe
+        const hasAxisTicks = ocrResult.validPriceTickCount >= 3 && Number.isFinite(ocrResult.detectedPriceTop);
+        const hasHeaderMetadata = Boolean(ocrResult.detectedSymbol || ocrResult.detectedTf);
+
+        if (!ocrResult.hasTvSignature && !(hasAxisTicks && hasHeaderMetadata)) {
+          return {
+            valid: false,
+            reason: 'Peringatan: Gambar ditolak! Gambar yang dimasukkan atau di-paste harus berasal dari screenshot TradingView.'
+          };
+        }
+
+        return { valid: true };
+      }
+
+      // =========================================================================
+      // 5. PIXEL-ACCURATE 1:1 VECTOR CANDLESTICK & WICK EXTRACTION ENGINE
+      // =========================================================================
+      function extractVectorCandlesticksFromImage(raw, imgW, imgH, layout, priceTop, priceBottom, decimals) {
+        const { bgR, bgG, bgB, plotLeft, plotRight, plotTop, plotBottom } = layout;
+        const plotW = plotRight - plotLeft + 1;
+        const plotH = plotBottom - plotTop + 1;
+        const priceSpan = Math.max(1e-6, priceTop - priceBottom);
+
+        // 1. Build Per-Pixel Candle Signal & Direction Grid (Relative to Background RGB)
+        const candMask = new Uint8Array(plotW * plotH);
+        const dirGrid = new Int8Array(plotW * plotH);
+
+        for (let y = 0; y < plotH; y++) {
+          const iy = plotTop + y;
+          const rowOff = y * plotW;
+          for (let x = 0; x < plotW; x++) {
+            // Exclude top-left legend text area
+            if (y < 36 && x < plotW * 0.58) continue;
+
+            const ix = plotLeft + x;
+            const p = (iy * imgW + ix) * 4;
+            const r = raw[p], g = raw[p + 1], b = raw[p + 2];
+
+            const diffBg = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+            if (diffBg < 22) continue;
+
+            const greenSig = (g - r) + 0.45 * (g - b);
+            const redSig = (r - g) + 0.45 * (r - b);
+
+            if (greenSig >= 18 && g - r >= 14 && g - b >= 6) {
+              candMask[rowOff + x] = Math.min(255, Math.round(greenSig));
+              dirGrid[rowOff + x] = 1;
+            } else if (redSig >= 18 && r - g >= 14 && r - b >= 6) {
+              candMask[rowOff + x] = Math.min(255, Math.round(redSig));
+              dirGrid[rowOff + x] = -1;
+            }
+          }
+        }
+
+        // 2. Surgical Removal of Horizontal Price / Alert / Bid-Ask Lines (1px–2px dotted/dashed/solid)
+        // Only erases isolated 1px line dots in empty gaps; never clips adjacent candle tips or wicks.
+        const horizBins = 24;
+        const hLineRows = new Uint8Array(plotH);
+        for (let y = 2; y < plotH - 2; y++) {
+          let isoCount = 0;
+          let minIsoX = plotW;
+          let maxIsoX = -1;
+          let binMask = 0;
+
+          for (let x = 0; x < plotW; x++) {
+            if (candMask[y * plotW + x] === 0) continue;
+            const aboveClear = candMask[(y - 2) * plotW + x] === 0;
+            const belowClear = candMask[(y + 2) * plotW + x] === 0;
+            if (aboveClear && belowClear) {
+              isoCount++;
+              if (x < minIsoX) minIsoX = x;
+              if (x > maxIsoX) maxIsoX = x;
+              const bIdx = Math.min(horizBins - 1, Math.floor((x / plotW) * horizBins));
+              binMask |= (1 << bIdx);
+            }
+          }
+
+          let activeBins = 0;
+          let tmpMask = binMask;
+          while (tmpMask) {
+            activeBins += tmpMask & 1;
+            tmpMask >>>= 1;
+          }
+
+          const spanX = maxIsoX - minIsoX;
+          if (activeBins >= 6 && spanX >= plotW * 0.34 && isoCount >= Math.max(24, plotW * 0.035)) {
+            hLineRows[y] = 1;
+          }
+        }
+
+        for (let y = 2; y < plotH - 2; y++) {
+          if (!hLineRows[y]) continue;
+          for (let x = 0; x < plotW; x++) {
+            if (candMask[y * plotW + x] === 0) continue;
+            const hasCandleAbove = candMask[(y - 2) * plotW + x] >= 12;
+            const hasCandleBelow = candMask[(y + 2) * plotW + x] >= 12;
+            if (!hasCandleAbove && !hasCandleBelow) {
+              candMask[y * plotW + x] = 0;
+              dirGrid[y * plotW + x] = 0;
+            }
+          }
+        }
+
+        // 3. Surgical Removal of Right-Edge Active Symbol/Price Pill (e.g., "XAUUSD" tag + ±4px halo)
+        const pillZoneLeft = Math.max(0, plotW - Math.min(220, Math.floor(plotW * 0.16)));
+        let pillMinX = plotW;
+        let pillMinY = plotH;
+        let pillMaxY = -1;
+
+        for (let y = 0; y < plotH; y++) {
+          let runStart = -1;
+          let gapCnt = 0;
+          let coloredCnt = 0;
+          for (let x = pillZoneLeft; x < plotW; x++) {
+            const v = candMask[y * plotW + x];
+            if (v > 20) {
+              if (runStart < 0) runStart = x;
+              gapCnt = 0;
+              coloredCnt++;
+            } else if (runStart >= 0) {
+              gapCnt++;
+              if (gapCnt > 8 || x === plotW - 1) {
+                const runEnd = x - gapCnt;
+                const runLen = runEnd - runStart + 1;
+                if (runLen >= 26 && coloredCnt >= 14 && runEnd >= plotW - 24) {
+                  if (runStart < pillMinX) pillMinX = runStart;
+                  if (y < pillMinY) pillMinY = y;
+                  if (y > pillMaxY) pillMaxY = y;
+                }
+                runStart = -1;
+                gapCnt = 0;
+                coloredCnt = 0;
+              }
+            }
+          }
+          if (runStart >= 0) {
+            const runEnd = plotW - 1;
+            const runLen = runEnd - runStart + 1;
+            if (runLen >= 26 && coloredCnt >= 14) {
+              if (runStart < pillMinX) pillMinX = runStart;
+              if (y < pillMinY) pillMinY = y;
+              if (y > pillMaxY) pillMaxY = y;
+            }
+          }
+        }
+
+        if (pillMaxY >= pillMinY && pillMinX < plotW) {
+          const py0 = Math.max(0, pillMinY - 4);
+          const py1 = Math.min(plotH - 1, pillMaxY + 4);
+          const px0 = Math.max(0, pillMinX - 4);
+          for (let yy = py0; yy <= py1; yy++) {
+            const ro = yy * plotW;
+            for (let xx = px0; xx < plotW; xx++) {
+              candMask[ro + xx] = 0;
+              dirGrid[ro + xx] = 0;
+            }
+          }
+        }
+
+        // 4. Surgical Removal of Bottom TradingView Event / Lightning (⚡) Icons & Attached Red Notification Dots
+        const iconZoneTop = Math.floor(plotH * 0.78);
+        const iconHitCoords = [];
+        for (let y = iconZoneTop; y < plotH; y++) {
+          const iy = plotTop + y;
+          for (let x = 0; x < plotW; x++) {
+            const ix = plotLeft + x;
+            const p = (iy * imgW + ix) * 4;
+            const r = raw[p], g = raw[p + 1], b = raw[p + 2];
+            const diffBg = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+            if (diffBg < 45) continue;
+
+            const isPurpleIcon = (b - g > 24 && r - g > 14 && b >= r * 0.72);
+            const isBlueIcon = (b - r > 38 && b - g > 22);
+            if (isPurpleIcon || isBlueIcon) {
+              iconHitCoords.push(x, y);
+            }
+          }
+        }
+        if (iconHitCoords.length >= 12) {
+          const eraseRadius = Math.max(22, Math.min(40, Math.round(plotH * 0.03)));
+          for (let k = 0; k < iconHitCoords.length; k += 2) {
+            const cx = iconHitCoords[k];
+            const cy = iconHitCoords[k + 1];
+            const y0 = Math.max(0, cy - eraseRadius);
+            const y1 = Math.min(plotH - 1, cy + eraseRadius);
+            const x0 = Math.max(0, cx - eraseRadius);
+            const x1 = Math.min(plotW - 1, cx + eraseRadius);
+            for (let yy = y0; yy <= y1; yy++) {
+              const ro = yy * plotW;
+              for (let xx = x0; xx <= x1; xx++) {
+                candMask[ro + xx] = 0;
+                dirGrid[ro + xx] = 0;
+              }
+            }
+          }
+        }
+
+        // 5. Build Clean Column Energy & Lock Sub-Pixel Pitch + Phase via Isolated Candle Runs + 2-Pass OLS Regression
+        const colEnergy = new Float32Array(plotW);
+        for (let y = 0; y < plotH; y++) {
+          const ro = y * plotW;
+          for (let x = 0; x < plotW; x++) {
+            const m = candMask[ro + x];
+            if (m > 0) colEnergy[x] += m;
+          }
+        }
+
+        const isolatedCenters = [];
+        const maxSingleRunW = Math.max(11, Math.round(plotW / 65));
+        let rStart = -1;
+        for (let x = 0; x <= plotW; x++) {
+          const active = x < plotW && colEnergy[x] > 28;
+          if (active && rStart < 0) {
+            rStart = x;
+          } else if (!active && rStart >= 0) {
+            const rEnd = x - 1;
+            const rLen = rEnd - rStart + 1;
+            if (rLen >= 1 && rLen <= maxSingleRunW) {
+              let wSum = 0, wxSum = 0;
+              for (let xx = rStart; xx <= rEnd; xx++) {
+                wSum += colEnergy[xx];
+                wxSum += xx * colEnergy[xx];
+              }
+              if (wSum > 0) {
+                isolatedCenters.push(wxSum / wSum);
+              }
+            }
+            rStart = -1;
+          }
+        }
+
+        let pitch = 8.0;
+        let phaseAnchor = 0.0;
+        let usedRegression = false;
+
+        if (isolatedCenters.length >= 6) {
+          const diffs = [];
+          for (let i = 1; i < isolatedCenters.length; i++) {
+            const d = isolatedCenters[i] - isolatedCenters[i - 1];
+            if (d >= 3.0 && d <= 80) diffs.push(d);
+          }
+
+          if (diffs.length >= 5) {
+            const binCounts = new Map();
+            diffs.forEach(d => {
+              const b = Math.round(d * 4);
+              binCounts.set(b, (binCounts.get(b) || 0) + 1);
+            });
+            let bestBin = 32;
+            let bestBinScore = -1;
+            binCounts.forEach((cnt, b) => {
+              const smoothScore =
+                cnt +
+                (binCounts.get(b - 1) || 0) * 0.75 +
+                (binCounts.get(b + 1) || 0) * 0.75 +
+                (binCounts.get(b - 2) || 0) * 0.35 +
+                (binCounts.get(b + 2) || 0) * 0.35;
+              if (smoothScore > bestBinScore) {
+                bestBinScore = smoothScore;
+                bestBin = b;
+              }
+            });
+
+            const roughPitch = bestBin / 4;
+            const tightDiffs = diffs.filter(d => Math.abs(d - roughPitch) <= Math.max(1.0, roughPitch * 0.16));
+            tightDiffs.sort((a, b) => a - b);
+            let estPitch = tightDiffs.length > 0
+              ? tightDiffs[Math.floor(tightDiffs.length * 0.5)]
+              : roughPitch;
+
+            // Guard against 2x pitch lock
+            if (estPitch >= 6.0) {
+              const halfP = estPitch * 0.5;
+              const halfMatches = diffs.filter(d => Math.abs(d - halfP) <= Math.max(0.9, halfP * 0.18)).length;
+              if (halfMatches >= Math.max(4, tightDiffs.length * 0.35)) {
+                estPitch = halfP;
+              }
+            }
+
+            // Pass 1: estimate global phase modulo estPitch via circular mean
+            let sinSum = 0, cosSum = 0;
+            for (const cx of isolatedCenters) {
+              const ang = ((cx % estPitch) / estPitch) * Math.PI * 2;
+              sinSum += Math.sin(ang);
+              cosSum += Math.cos(ang);
+            }
+            let phase0 = (Math.atan2(sinSum, cosSum) / (Math.PI * 2)) * estPitch;
+            if (phase0 < 0) phase0 += estPitch;
+
+            // Pass 2: 2-stage inlier OLS linear regression x(k) = phase + k * pitch
+            let regPitch = estPitch;
+            let regPhase = phase0;
+            for (let pass = 0; pass < 2; pass++) {
+              const tol = pass === 0 ? Math.max(1.4, regPitch * 0.22) : Math.max(0.75, regPitch * 0.13);
+              let nIn = 0, sumK = 0, sumX = 0, sumKK = 0, sumKX = 0;
+              for (const cx of isolatedCenters) {
+                const k = Math.round((cx - regPhase) / regPitch);
+                const pred = regPhase + k * regPitch;
+                if (Math.abs(cx - pred) <= tol) {
+                  nIn++;
+                  sumK += k;
+                  sumX += cx;
+                  sumKK += k * k;
+                  sumKX += k * cx;
+                }
+              }
+              const denom = nIn * sumKK - sumK * sumK;
+              if (nIn >= 6 && Math.abs(denom) > 1e-6) {
+                const nextPitch = (nIn * sumKX - sumK * sumX) / denom;
+                const nextIntercept = (sumX - nextPitch * sumK) / nIn;
+                if (nextPitch >= 3.0 && nextPitch <= 80) {
+                  regPitch = nextPitch;
+                  regPhase = ((nextIntercept % regPitch) + regPitch) % regPitch;
+                  usedRegression = true;
+                }
+              }
+            }
+
+            if (usedRegression) {
+              pitch = regPitch;
+              phaseAnchor = regPhase;
+            }
+          }
+        }
+
+        // Autocorrelation fallback if isolated runs are sparse
+        if (!usedRegression) {
+          const minLag = 4;
+          const maxLag = Math.min(48, Math.floor(plotW / 6));
+          let bestLag = 8;
+          let bestCorr = -1;
+          for (let lag = minLag; lag <= maxLag; lag++) {
+            let corr = 0;
+            for (let x = 0; x < plotW - lag; x++) {
+              corr += colEnergy[x] * colEnergy[x + lag];
+            }
+            if (corr > bestCorr) {
+              bestCorr = corr;
+              bestLag = lag;
+            }
+          }
+          pitch = bestLag;
+          let bestPhase = 0;
+          let bestPhaseScore = -1;
+          for (let p = 0; p < pitch; p += 0.25) {
+            let sc = 0;
+            for (let sx = p; sx < plotW; sx += pitch) {
+              const cx = Math.round(sx);
+              if (cx >= 0 && cx < plotW) sc += colEnergy[cx];
+            }
+            if (sc > bestPhaseScore) {
+              bestPhaseScore = sc;
+              bestPhase = p;
+            }
+          }
+          phaseAnchor = bestPhase;
+        }
+
+        // 6. Global Wick Width & Body Width Profiling (strictly bounded within each slot's half-pitch)
+        const halfSpan = Math.max(1, Math.floor(pitch * 0.44));
+        const widthHist = new Int32Array(Math.ceil((halfSpan * 2 + 2) * 4) + 2);
+        const slotCenters = [];
+        for (let sx = phaseAnchor; sx < plotW - 1; sx += pitch) {
+          slotCenters.push(sx);
+        }
+
+        const measureContiguousWidth = (rowOff, cCol, xL, xR, thresh) => {
+          if (candMask[rowOff + cCol] < thresh) return { total: 0, left: 0, right: 0 };
+          let left = 0;
+          for (let x = cCol - 1; x >= xL; x--) {
+            const m = candMask[rowOff + x];
+            if (m >= thresh) left += Math.min(1, m / 55);
+            else break;
+          }
+          let right = 0;
+          for (let x = cCol + 1; x <= xR; x++) {
+            const m = candMask[rowOff + x];
+            if (m >= thresh) right += Math.min(1, m / 55);
+            else break;
+          }
+          const core = Math.min(1, candMask[rowOff + cCol] / 55);
+          return { total: core + left + right, left, right };
+        };
+
+        for (let sIdx = 0; sIdx < slotCenters.length; sIdx++) {
+          const predX = slotCenters[sIdx];
+          const centerCol = Math.round(predX);
+          if (centerCol < 1 || centerCol >= plotW - 1 || colEnergy[centerCol] < 18) continue;
+          const xL = Math.max(0, Math.ceil(predX - pitch * 0.44));
+          const xR = Math.min(plotW - 1, Math.floor(predX + pitch * 0.44));
+          for (let y = 0; y < plotH; y++) {
+            const ro = y * plotW;
+            const cw = measureContiguousWidth(ro, centerCol, xL, xR, 15);
+            if (cw.total >= 0.45) {
+              const bin = Math.min(widthHist.length - 1, Math.round(cw.total * 4));
+              widthHist[bin]++;
+            }
+          }
+        }
+
+        const bodyMinBin = Math.max(9, Math.floor(Math.max(2.2, pitch * 0.36) * 4));
+        const bodyMaxBin = Math.min(widthHist.length - 1, Math.ceil(pitch * 0.90 * 4));
+        let bodyPeakBin = Math.round(Math.max(2.8, pitch * 0.65) * 4);
+        let bodyPeakCnt = -1;
+        for (let b = bodyMinBin; b <= bodyMaxBin; b++) {
+          const sc = widthHist[b] + (widthHist[b - 1] || 0) * 0.6 + (widthHist[b + 1] || 0) * 0.6;
+          if (sc > bodyPeakCnt) {
+            bodyPeakCnt = sc;
+            bodyPeakBin = b;
+          }
+        }
+        const bodyWidthPx = bodyPeakCnt > 5 ? bodyPeakBin / 4 : Math.max(2.5, pitch * 0.65);
+
+        const wickMaxBin = Math.max(4, Math.min(widthHist.length - 1, Math.floor(Math.min(bodyWidthPx * 0.58, 2.5) * 4)));
+        let wickPeakBin = 4;
+        let wickPeakCnt = -1;
+        for (let b = 2; b <= wickMaxBin; b++) {
+          const sc = widthHist[b] + (widthHist[b - 1] || 0) * 0.5 + (widthHist[b + 1] || 0) * 0.5;
+          if (sc > wickPeakCnt) {
+            wickPeakCnt = sc;
+            wickPeakBin = b;
+          }
+        }
+        const wickWidthPx = wickPeakCnt > 3 ? wickPeakBin / 4 : Math.min(1.5, bodyWidthPx * 0.35);
+        const bodyWidthThreshold = Math.max(
+          wickWidthPx + 0.85,
+          wickWidthPx + (bodyWidthPx - wickWidthPx) * 0.45
+        );
+        const minSymFlank = Math.max(0.45, (bodyWidthPx - wickWidthPx) * 0.22);
+
+        // 7. Extract Every Candlestick Slot: Complete Self-Contained Body, Doji, & Shadow (Wick) Tracer
+        const slotMap = new Map();
+        const wickMinSignal = 12;
+        const rowCoreSig = new Float32Array(plotH);
+        const rowTotalW = new Float32Array(plotH);
+        const rowLeftW = new Float32Array(plotH);
+        const rowRightW = new Float32Array(plotH);
+        const rowDirVote = new Float32Array(plotH);
+
+        for (let sIdx = 0; sIdx < slotCenters.length; sIdx++) {
+          const predX = slotCenters[sIdx];
+          const predCol = Math.round(predX);
+
+          // Micro-snap ±1px strictly toward the true wick centerline
+          let centerCol = predCol;
+          let bestCoreColE = -1;
+          for (let dx = -1; dx <= 1; dx++) {
+            const cx = predCol + dx;
+            if (cx < 0 || cx >= plotW) continue;
+            const distPenalty = 1.0 - Math.abs(cx - predX) * 0.14;
+            const e = colEnergy[cx] * distPenalty;
+            if (e > bestCoreColE) {
+              bestCoreColE = e;
+              centerCol = cx;
+            }
+          }
+          if (bestCoreColE < 14) continue;
+
+          // Non-overlapping horizontal bounds strictly inside this candle's slot
+          const xL = Math.max(0, Math.ceil(predX - pitch * 0.44));
+          const xR = Math.min(plotW - 1, Math.floor(predX + pitch * 0.44));
+          const coreL = Math.max(xL, centerCol - 1);
+          const coreR = Math.min(xR, centerCol + 1);
+
+          let firstActiveY = -1;
+          let lastActiveY = -1;
+
+          for (let y = 0; y < plotH; y++) {
+            const ro = y * plotW;
+
+            let cSig = 0;
+            let activeCoreCol = centerCol;
+            for (let cx = coreL; cx <= coreR; cx++) {
+              const m = candMask[ro + cx];
+              const weight = cx === centerCol ? 1.0 : 0.85;
+              if (m * weight > cSig) {
+                cSig = m * weight;
+                activeCoreCol = cx;
+              }
+            }
+            rowCoreSig[y] = cSig;
+
+            if (cSig >= wickMinSignal) {
+              if (firstActiveY < 0) firstActiveY = y;
+              lastActiveY = y;
+
+              const cw = measureContiguousWidth(ro, activeCoreCol, xL, xR, 14);
+              rowTotalW[y] = cw.total;
+              rowLeftW[y] = cw.left;
+              rowRightW[y] = cw.right;
+
+              let dSum = 0;
+              for (let x = xL; x <= xR; x++) {
+                dSum += candMask[ro + x] * dirGrid[ro + x];
+              }
+              rowDirVote[y] = dSum;
+            } else {
+              rowTotalW[y] = 0;
+              rowLeftW[y] = 0;
+              rowRightW[y] = 0;
+              rowDirVote[y] = 0;
+            }
+          }
+
+          if (firstActiveY < 0 || lastActiveY < firstActiveY) continue;
+
+          // Find longest contiguous vertical body run (symmetric wide rows)
+          let bestBodyTop = -1;
+          let bestBodyBot = -1;
+          let bestBodyLen = 0;
+          let curBodyTop = -1;
+
+          for (let y = firstActiveY; y <= lastActiveY + 1; y++) {
+            const isBody =
+              y <= lastActiveY &&
+              rowCoreSig[y] >= 16 &&
+              rowTotalW[y] >= bodyWidthThreshold &&
+              Math.min(rowLeftW[y], rowRightW[y]) >= minSymFlank;
+
+            if (isBody) {
+              if (curBodyTop < 0) curBodyTop = y;
+            } else if (curBodyTop >= 0) {
+              const bBot = y - 1;
+              const bLen = bBot - curBodyTop + 1;
+              if (bLen > bestBodyLen) {
+                bestBodyLen = bLen;
+                bestBodyTop = curBodyTop;
+                bestBodyBot = bBot;
+              }
+              curBodyTop = -1;
+            }
+          }
+
+          let anchorTopY = bestBodyTop;
+          let anchorBotY = bestBodyBot;
+          let isDoji = false;
+
+          if (bestBodyLen === 0) {
+            isDoji = true;
+            let bestDojiY = -1;
+            let bestDojiScore = -1;
+            for (let y = firstActiveY; y <= lastActiveY; y++) {
+              if (rowCoreSig[y] < wickMinSignal) continue;
+              const sc = rowTotalW[y] * 40 + rowCoreSig[y];
+              if (sc > bestDojiScore) {
+                bestDojiScore = sc;
+                bestDojiY = y;
+              }
+            }
+            if (bestDojiY < 0) continue;
+            anchorTopY = bestDojiY;
+            anchorBotY = bestDojiY;
+          }
+
+          // Trace Upper Shadow (Wick) continuously upward from anchorTopY
+          let wickTopY = anchorTopY;
+          for (let y = anchorTopY - 1; y >= 0; y--) {
+            if (rowCoreSig[y] >= wickMinSignal) {
+              wickTopY = y;
+            } else if (y - 1 >= 0 && rowCoreSig[y - 1] >= wickMinSignal + 4) {
+              wickTopY = y - 1;
+              y--;
+            } else {
+              break;
+            }
+          }
+
+          // Trace Lower Shadow (Wick) continuously downward from anchorBotY
+          let wickBotY = anchorBotY;
+          for (let y = anchorBotY + 1; y < plotH; y++) {
+            if (rowCoreSig[y] >= wickMinSignal) {
+              wickBotY = y;
+            } else if (y + 1 < plotH && rowCoreSig[y + 1] >= wickMinSignal + 4) {
+              wickBotY = y + 1;
+              y++;
+            } else {
+              break;
+            }
+          }
+
+          // Sub-pixel edge refinement for wick tips & body edges
+          const topTipFrac = Math.min(0.45, Math.max(0, (rowCoreSig[wickTopY] - wickMinSignal) / 90));
+          const botTipFrac = Math.min(0.45, Math.max(0, (rowCoreSig[wickBotY] - wickMinSignal) / 90));
+          const exactWickTopY = Math.max(0, wickTopY - topTipFrac);
+          const exactWickBotY = Math.min(plotH - 1, wickBotY + botTipFrac);
+
+          let exactBodyTopY = anchorTopY;
+          let exactBodyBotY = anchorBotY;
+          if (!isDoji) {
+            const bTopFrac = Math.min(0.35, Math.max(0, (rowCoreSig[bestBodyTop] - 16) / 110));
+            const bBotFrac = Math.min(0.35, Math.max(0, (rowCoreSig[bestBodyBot] - 16) / 110));
+            exactBodyTopY = Math.max(exactWickTopY, bestBodyTop - bTopFrac);
+            exactBodyBotY = Math.min(exactWickBotY, bestBodyBot + bBotFrac);
+          }
+
+          // Determine candle direction (bullish green vs. bearish red)
+          let totalDir = 0;
+          const voteY0 = isDoji ? wickTopY : bestBodyTop;
+          const voteY1 = isDoji ? wickBotY : bestBodyBot;
+          for (let y = voteY0; y <= voteY1; y++) {
+            totalDir += rowDirVote[y];
+          }
+          if (totalDir === 0) {
+            for (let y = wickTopY; y <= wickBotY; y++) {
+              totalDir += rowDirVote[y];
+            }
+          }
+          const isBullish = totalDir >= 0;
+
+          // Map pixel Y coordinates linearly to price scale
+          const yToPrice = (py) => priceTop - (py / Math.max(1, plotH - 1)) * priceSpan;
+          const highPrice = yToPrice(exactWickTopY);
+          const lowPrice = yToPrice(exactWickBotY);
+          const bodyTopPrice = yToPrice(exactBodyTopY);
+          const bodyBotPrice = yToPrice(exactBodyBotY);
+
+          const openPrice = isDoji ? bodyTopPrice : (isBullish ? bodyBotPrice : bodyTopPrice);
+          const closePrice = isDoji ? bodyTopPrice : (isBullish ? bodyTopPrice : bodyBotPrice);
+
+          slotMap.set(sIdx, {
+            slotIdx: sIdx,
+            centerY: (exactWickTopY + exactWickBotY) * 0.5,
+            spanPx: exactWickBotY - exactWickTopY,
+            open: Number(openPrice.toFixed(decimals)),
+            high: Number(Math.max(highPrice, openPrice, closePrice).toFixed(decimals)),
+            low: Number(Math.min(lowPrice, openPrice, closePrice).toFixed(decimals)),
+            close: Number(closePrice.toFixed(decimals))
+          });
+        }
+
+        // 8. Convert extracted slots to ordered OHLC array & guard against isolated edge artifacts
+        const sortedEntries = Array.from(slotMap.values()).sort((a, b) => a.slotIdx - b.slotIdx);
+        while (sortedEntries.length > 6) {
+          const last = sortedEntries[sortedEntries.length - 1];
+          const prev = sortedEntries[sortedEntries.length - 2];
+          if (Math.abs(last.centerY - prev.centerY) > plotH * 0.16 && last.spanPx < plotH * 0.04) {
+            sortedEntries.pop();
+          } else {
+            break;
+          }
+        }
+        while (sortedEntries.length > 6) {
+          const first = sortedEntries[0];
+          const next = sortedEntries[1];
+          if (Math.abs(first.centerY - next.centerY) > plotH * 0.16 && first.spanPx < plotH * 0.04) {
+            sortedEntries.shift();
+          } else {
+            break;
+          }
+        }
+
+        const extractedCandles = sortedEntries.map(({ open, high, low, close }) => ({
+          open,
+          high,
+          low,
+          close
+        }));
+
+        if (extractedCandles.length < 5) {
+          throw new Error('Candlestick tidak terdeteksi dengan cukup jelas pada screenshot.');
+        }
+
+        return extractedCandles;
+      }
+
+      async function processScreenshotImage(img) {
+        loadingTitle.textContent = 'Menyalin Chart TradingView...';
+        loadingSub.textContent = 'Membaca candlestick, sumbu/ekor, pair, timeframe & skala harga';
+        loadingOverlay.classList.remove('hidden');
+
+        // Yield to UI paint before heavy pixel/OCR work
+        await new Promise(r => setTimeout(r, 40));
+
+        try {
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = img.width;
+          offCanvas.height = img.height;
+          const offCtx = offCanvas.getContext('2d');
+          offCtx.drawImage(img, 0, 0);
+          const imgData = offCtx.getImageData(0, 0, img.width, img.height);
+          const raw = imgData.data;
+
+          const layout = detectScreenshotLayout(raw, img.width, img.height);
+          const ocrResult = await autoReadHeaderAndAxisOCR(img, layout);
+
+          // Strict check: block and warn if the image is not from TradingView
+          const validation = validateTradingViewScreenshot(img, raw, layout, ocrResult);
+          if (!validation.valid) {
+            tvWarningText.textContent = validation.reason;
+            tvWarningModal.classList.remove('hidden');
+            return;
+          }
+
+          const priceTop = Number.isFinite(ocrResult.detectedPriceTop) ? ocrResult.detectedPriceTop : 3880.0;
+          const priceBottom = Number.isFinite(ocrResult.detectedPriceBottom) ? ocrResult.detectedPriceBottom : 3540.0;
+          const decimals = ocrResult.detectedDecimals || 3;
+
+          const candles = extractVectorCandlesticksFromImage(
+            raw,
+            img.width,
+            img.height,
+            layout,
+            priceTop,
+            priceBottom,
+            decimals
+          );
+
+          state.hasData = true;
+          state.symbol = ocrResult.detectedSymbol || 'XAUUSD';
+          state.timeframe = ocrResult.detectedTf || '1H';
+          state.decimals = decimals;
+          state.candles = candles;
+          state.drawings = [];
+          state.selectedDrawId = null;
+          state.overlayImg = img;
+          state.overlayPlotRect = {
+            x: layout.plotLeft,
+            y: layout.plotTop,
+            w: layout.plotRight - layout.plotLeft + 1,
+            h: layout.plotBottom - layout.plotTop + 1
+          };
+
+          compareOverlayBtn.classList.remove('hidden');
+          compareOverlayBtn.classList.add('flex');
+
+          syncSymbolAndTimeframeUI();
+          syncDrawPropsBar();
+          syncDrawListUI();
+
+          // Align initial view closely to the screenshot's exact top/bottom price & candle span
+          state.viewStartIdx = -0.8;
+          state.viewEndIdx = candles.length + 2.5;
+          state.autoScaleY = false;
+          state.viewPriceTop = priceTop;
+          state.viewPriceBottom = priceBottom;
+          syncScaleButtonsUI();
+
+          updateLegendForIndex(candles.length - 1);
+          render();
+          showToast(`Berhasil menyalin ${candles.length} candlestick (${state.symbol} · ${state.timeframe})!`);
+        } catch (err) {
+          console.error(err);
+          showToast(err.message || 'Gagal membaca screenshot TradingView. Pastikan gambar chart jelas.', 4000);
+        } finally {
+          loadingOverlay.classList.add('hidden');
+        }
+      }
+
+      function handleImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => processScreenshotImage(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // =========================================================================
+      // 6. DRAWING OBJECTS, LABEL ALIGNMENT & HIT-TESTING
+      // =========================================================================
+      function createDrawingObject(type, p1, p2) {
+        const id = 'draw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const base = {
+          id,
+          type,
+          p1: { ...p1 }, // { idx, price }
+          p2: { ...p2 },
+          color: type === 'fib' ? '#3b82f6' : (type === 'rect' ? '#f59e0b' : (type === 'text' ? '#f8fafc' : '#3b82f6')),
+          lineWidth: 2,
+          fontSize: 13,
+          label: type === 'text' ? 'Catatan Teks' : '',
+          hAlign: 'left',   // 'left' | 'center' | 'right'
+          vAlign: 'top'     // 'top' | 'middle' | 'bottom'
+        };
+        if (type === 'fib') {
+          base.fibSettings = {
+            levels: DEFAULT_FIB_LEVELS.map(l => ({ ...l })),
+            reverse: false,
+            multiColor: true,
+            extendLeft: false,
+            extendRight: false,
+            showPrice: true,
+            asPercent: false,
+            labelPos: 'left'
+          };
+        }
+        return base;
+      }
+
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function getTextBoxBounds(d, x1, y1) {
+        const txt = (d.label && d.label.trim()) ? d.label : 'Catatan Teks';
+        const fSize = d.fontSize || 13;
+        ctx.save();
+        ctx.font = `600 ${fSize}px Inter, sans-serif`;
+        const textW = ctx.measureText(txt).width;
+        ctx.restore();
+        const padX = 8;
+        const boxW = textW + padX * 2;
+        const boxH = fSize + 10;
+
+        let bx = x1;
+        if (d.hAlign === 'center') bx = x1 - boxW * 0.5;
+        else if (d.hAlign === 'right') bx = x1 - boxW;
+
+        let by = y1 - boxH * 0.5;
+        if (d.vAlign === 'top') by = y1 - boxH;
+        else if (d.vAlign === 'bottom') by = y1;
+
+        return { bx, by, boxW, boxH, txt, fSize, padX };
+      }
+
+      function hitTestDrawings(px, py) {
+        const { plotW } = getPlotDimensions();
+        const hitTol = 8;
+
+        for (let i = state.drawings.length - 1; i >= 0; i--) {
+          const d = state.drawings[i];
+          const x1 = indexToX(d.p1.idx);
+          const y1 = priceToY(d.p1.price);
+          const x2 = indexToX(d.p2.idx);
+          const y2 = priceToY(d.p2.price);
+
+          if (d.type === 'text') {
+            const { bx, by, boxW, boxH } = getTextBoxBounds(d, x1, y1);
+            if (px >= bx - 4 && px <= bx + boxW + 4 && py >= by - 4 && py <= by + boxH + 4) {
+              return { id: d.id, handle: 'move' };
+            }
+            continue;
+          }
+
+          if (d.type === 'hline') {
+            if (Math.abs(py - y1) <= hitTol && px >= 0 && px <= plotW) {
+              return { id: d.id, handle: 'move' };
+            }
+            continue;
+          }
+
+          // Check endpoint handles first
+          if (Math.hypot(px - x1, py - y1) <= hitTol + 2) {
+            return { id: d.id, handle: 'p1' };
+          }
+          if (Math.hypot(px - x2, py - y2) <= hitTol + 2) {
+            return { id: d.id, handle: 'p2' };
+          }
+
+          if (d.type === 'trendline' || d.type === 'arrow') {
+            if (distToSegment(px, py, x1, y1, x2, y2) <= hitTol) {
+              return { id: d.id, handle: 'move' };
+            }
+          } else if (d.type === 'rect') {
+            const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+            const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            if (px >= minX - hitTol && px <= maxX + hitTol && py >= minY - hitTol && py <= maxY + hitTol) {
+              return { id: d.id, handle: 'move' };
+            }
+          } else if (d.type === 'fib') {
+            const minX = d.fibSettings?.extendLeft ? 0 : Math.min(x1, x2);
+            const maxX = d.fibSettings?.extendRight ? plotW : Math.max(x1, x2);
+            const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            if (px >= minX - hitTol && px <= maxX + hitTol && py >= minY - hitTol && py <= maxY + hitTol) {
+              return { id: d.id, handle: 'move' };
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderCustomLabel(text, boxLeft, boxRight, boxTop, boxBottom, hAlign, vAlign, color) {
+        if (!text || !text.trim()) return;
+        ctx.save();
+        ctx.font = '600 11px Inter, sans-serif';
+        const padX = 6;
+        const padY = 3;
+        const textW = ctx.measureText(text).width;
+        const boxW = textW + padX * 2;
+        const boxH = 18;
+
+        let tx = boxLeft;
+        if (hAlign === 'center') tx = (boxLeft + boxRight) * 0.5 - boxW * 0.5;
+        else if (hAlign === 'right') tx = boxRight - boxW;
+
+        let ty = boxTop - boxH - 4;
+        if (vAlign === 'middle') ty = (boxTop + boxBottom) * 0.5 - boxH * 0.5;
+        else if (vAlign === 'bottom') ty = boxBottom + 4;
+
+        ctx.fillStyle = state.theme === 'dark' ? 'rgba(15, 23, 42, 0.90)' : 'rgba(255, 255, 255, 0.94)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(tx, ty, boxW, boxH, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = state.theme === 'dark' ? '#f8fafc' : '#0f172a';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, tx + padX, ty + boxH * 0.5);
+        ctx.restore();
+      }
+
+      function renderDrawings(plotW, plotH) {
+        const list = state.pendingDraw ? [...state.drawings, state.pendingDraw] : state.drawings;
+        for (const d of list) {
+          const isSelected = d.id === state.selectedDrawId;
+          const x1 = indexToX(d.p1.idx);
+          const y1 = priceToY(d.p1.price);
+          const x2 = indexToX(d.p2.idx);
+          const y2 = priceToY(d.p2.price);
+
+          ctx.save();
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = d.lineWidth || 2;
+
+          if (d.type === 'hline') {
+            ctx.beginPath();
+            ctx.moveTo(0, y1);
+            ctx.lineTo(plotW, y1);
+            ctx.stroke();
+
+            renderCustomLabel(d.label, 12, plotW - 12, y1, y1, d.hAlign, d.vAlign, d.color);
+
+            if (isSelected) {
+              ctx.fillStyle = '#ffffff';
+              ctx.strokeStyle = d.color;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(plotW * 0.5, y1, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+          } else if (d.type === 'trendline') {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            renderCustomLabel(
+              d.label,
+              Math.min(x1, x2),
+              Math.max(x1, x2),
+              Math.min(y1, y2),
+              Math.max(y1, y2),
+              d.hAlign,
+              d.vAlign,
+              d.color
+            );
+
+            if (isSelected || state.pendingDraw?.id === d.id) {
+              for (const [hx, hy] of [[x1, y1], [x2, y2]]) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = d.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          } else if (d.type === 'arrow') {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Filled triangular arrowhead at (x2, y2)
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const headLen = 11 + (d.lineWidth || 2) * 1.5;
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+              x2 - headLen * Math.cos(angle - Math.PI / 7),
+              y2 - headLen * Math.sin(angle - Math.PI / 7)
+            );
+            ctx.lineTo(
+              x2 - headLen * Math.cos(angle + Math.PI / 7),
+              y2 - headLen * Math.sin(angle + Math.PI / 7)
+            );
+            ctx.closePath();
+            ctx.fill();
+
+            renderCustomLabel(
+              d.label,
+              Math.min(x1, x2),
+              Math.max(x1, x2),
+              Math.min(y1, y2),
+              Math.max(y1, y2),
+              d.hAlign,
+              d.vAlign,
+              d.color
+            );
+
+            if (isSelected || state.pendingDraw?.id === d.id) {
+              for (const [hx, hy] of [[x1, y1], [x2, y2]]) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = d.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          } else if (d.type === 'text') {
+            const { bx, by, boxW, boxH, txt, fSize, padX } = getTextBoxBounds(d, x1, y1);
+            ctx.fillStyle = state.theme === 'dark' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.90)';
+            ctx.beginPath();
+            ctx.roundRect(bx, by, boxW, boxH, 6);
+            ctx.fill();
+
+            if (isSelected) {
+              ctx.strokeStyle = '#3b82f6';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([3, 2]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            ctx.font = `600 ${fSize}px Inter, sans-serif`;
+            ctx.fillStyle = d.color || (state.theme === 'dark' ? '#f8fafc' : '#0f172a');
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, bx + padX, by + boxH * 0.5);
+          } else if (d.type === 'rect') {
+            const rx = Math.min(x1, x2);
+            const ry = Math.min(y1, y2);
+            const rw = Math.abs(x2 - x1);
+            const rh = Math.abs(y2 - y1);
+
+            ctx.fillStyle = d.color + '24';
+            ctx.fillRect(rx, ry, rw, rh);
+            ctx.strokeRect(rx, ry, rw, rh);
+
+            renderCustomLabel(d.label, rx, rx + rw, ry, ry + rh, d.hAlign, d.vAlign, d.color);
+
+            if (isSelected || state.pendingDraw?.id === d.id) {
+              for (const [hx, hy] of [[x1, y1], [x2, y2]]) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = d.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          } else if (d.type === 'fib') {
+            const fs = d.fibSettings || {
+              levels: DEFAULT_FIB_LEVELS,
+              reverse: false,
+              multiColor: true,
+              extendLeft: false,
+              extendRight: false,
+              showPrice: true,
+              asPercent: false,
+              labelPos: 'left'
+            };
+
+            const leftX = fs.extendLeft ? 0 : Math.min(x1, x2);
+            const rightX = fs.extendRight ? plotW : Math.max(x1, x2);
+            const pStart = fs.reverse ? d.p2.price : d.p1.price;
+            const pEnd = fs.reverse ? d.p1.price : d.p2.price;
+            const pDiff = pEnd - pStart;
+
+            // Diagonal anchor guide
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = d.color + '88';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const enabledLevels = fs.levels.filter(l => l.enabled).sort((a, b) => a.ratio - b.ratio);
+            for (let li = 0; li < enabledLevels.length; li++) {
+              const lvl = enabledLevels[li];
+              const lvlPrice = pStart + pDiff * lvl.ratio;
+              const ly = priceToY(lvlPrice);
+              const strokeCol = fs.multiColor ? lvl.color : d.color;
+
+              // Subtle zone fill between consecutive levels
+              if (li > 0) {
+                const prevLvl = enabledLevels[li - 1];
+                const prevY = priceToY(pStart + pDiff * prevLvl.ratio);
+                ctx.fillStyle = strokeCol + '14';
+                ctx.fillRect(leftX, Math.min(ly, prevY), rightX - leftX, Math.abs(ly - prevY));
+              }
+
+              ctx.strokeStyle = strokeCol;
+              ctx.lineWidth = d.lineWidth || 1.5;
+              ctx.beginPath();
+              ctx.moveTo(leftX, ly);
+              ctx.lineTo(rightX, ly);
+              ctx.stroke();
+
+              // Level label text
+              const ratioStr = fs.asPercent ? `${(lvl.ratio * 100).toFixed(1)}%` : `${lvl.ratio}`;
+              const priceStr = (fs.showPrice && state.hasData) ? ` (${formatPrice(lvlPrice)})` : '';
+              const lvlLabel = `${ratioStr}${priceStr}`;
+
+              ctx.font = '500 10px JetBrains Mono, monospace';
+              ctx.fillStyle = strokeCol;
+              ctx.textBaseline = 'bottom';
+              if (fs.labelPos === 'right') {
+                ctx.textAlign = 'right';
+                ctx.fillText(lvlLabel, rightX - 4, ly - 2);
+              } else if (fs.labelPos === 'center') {
+                ctx.textAlign = 'center';
+                ctx.fillText(lvlLabel, (leftX + rightX) * 0.5, ly - 2);
+              } else {
+                ctx.textAlign = 'left';
+                ctx.fillText(lvlLabel, leftX + 4, ly - 2);
+              }
+            }
+
+            renderCustomLabel(
+              d.label,
+              leftX,
+              rightX,
+              Math.min(y1, y2),
+              Math.max(y1, y2),
+              d.hAlign,
+              d.vAlign,
+              d.color
+            );
+
+            if (isSelected || state.pendingDraw?.id === d.id) {
+              for (const [hx, hy] of [[x1, y1], [x2, y2]]) {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = d.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function syncDrawPropsBar() {
+        const selected = state.drawings.find(d => d.id === state.selectedDrawId);
+        if (!selected) {
+          drawPropsBar.classList.add('hidden');
+          drawPropsBar.classList.remove('flex');
+          return;
+        }
+        drawPropsBar.classList.remove('hidden');
+        drawPropsBar.classList.add('flex');
+
+        const typeNames = {
+          trendline: 'Trendline',
+          arrow: 'Panah',
+          hline: 'Horizontal',
+          rect: 'Zona Kotak',
+          fib: 'Fibonacci',
+          text: 'Teks'
+        };
+        drawTypeBadge.textContent = typeNames[selected.type] || 'Objek';
+        drawLabelInput.placeholder = selected.type === 'text' ? 'Ketik isi teks...' : 'Ketik teks label...';
+        drawLabelInput.value = selected.label || '';
+        drawColorInput.value = selected.color || '#3b82f6';
+        drawWidthSelect.value = String(selected.lineWidth || 2);
+
+        if (selected.type === 'text') {
+          drawWidthSelect.classList.add('hidden');
+          drawFontSizeSelect.classList.remove('hidden');
+          drawFontSizeSelect.value = String(selected.fontSize || 13);
+        } else {
+          drawWidthSelect.classList.remove('hidden');
+          drawFontSizeSelect.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.halign-btn').forEach(btn => {
+          const active = btn.dataset.halign === (selected.hAlign || 'left');
+          btn.className = active
+            ? 'halign-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer'
+            : 'halign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer';
+        });
+
+        document.querySelectorAll('.valign-btn').forEach(btn => {
+          const active = btn.dataset.valign === (selected.vAlign || 'top');
+          btn.className = active
+            ? 'valign-btn px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer'
+            : 'valign-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer';
+        });
+
+        if (selected.type === 'fib') {
+          openFiboSettingsBtn.classList.remove('hidden');
+          openFiboSettingsBtn.classList.add('flex');
+        } else {
+          openFiboSettingsBtn.classList.add('hidden');
+          openFiboSettingsBtn.classList.remove('flex');
+        }
+      }
+
+      function syncDrawListUI() {
+        const count = state.drawings.length;
+        drawListHeaderCount.textContent = String(count);
+        if (count > 0) {
+          drawCountBadge.textContent = String(count);
+          drawCountBadge.classList.remove('hidden');
+        } else {
+          drawCountBadge.classList.add('hidden');
+        }
+
+        const typeLabels = {
+          trendline: 'Trendline',
+          arrow: 'Panah',
+          hline: 'Horizontal',
+          rect: 'Zona Kotak',
+          fib: 'Fibonacci',
+          text: 'Teks'
+        };
+
+        drawListContainer.innerHTML = '';
+        if (count === 0) {
+          drawListContainer.innerHTML = `
+            <div class="py-6 px-3 text-center text-slate-500 text-[11px]">
+              Belum ada draw atau shape di dalam chart.
+            </div>
+          `;
+          return;
+        }
+
+        state.drawings.forEach((d, idx) => {
+          const isSel = d.id === state.selectedDrawId;
+          const row = document.createElement('div');
+          row.className = isSel
+            ? 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-blue-600/20 border border-blue-500/50 text-white cursor-pointer'
+            : 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 text-slate-200 cursor-pointer';
+
+          const titleStr = (d.label && d.label.trim())
+            ? d.label.trim()
+            : `${typeLabels[d.type] || 'Shape'} #${idx + 1}`;
+          const subStr = `${typeLabels[d.type] || 'Objek'} · ${state.hasData ? formatPrice(d.p1.price) : ''}`;
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${d.color || '#3b82f6'}"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-medium truncate">${titleStr}</div>
+                <div class="text-[10px] text-slate-400 truncate">${subStr}</div>
+              </div>
+            </div>
+            <button data-delid="${d.id}" title="Hapus Item Ini"
+              class="px-1.5 py-0.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 text-xs font-bold cursor-pointer">
+              ✕
+            </button>
+          `;
+
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('[data-delid]')) return;
+            state.selectedDrawId = d.id;
+            syncDrawPropsBar();
+            syncDrawListUI();
+            render();
+          });
+
+          row.querySelector('[data-delid]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.drawings = state.drawings.filter(item => item.id !== d.id);
+            if (state.selectedDrawId === d.id) state.selectedDrawId = null;
+            syncDrawPropsBar();
+            syncDrawListUI();
+            render();
+          });
+
+          drawListContainer.appendChild(row);
+        });
+      }
+
+      // =========================================================================
+      // 7. MAIN CANVAS RENDERING ENGINE
+      // =========================================================================
+      function nicePriceStep(rawStep) {
+        const pow10 = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / pow10;
+        let niceNorm = 1;
+        if (norm <= 1.2) niceNorm = 1;
+        else if (norm <= 2.5) niceNorm = 2;
+        else if (norm <= 5.5) niceNorm = 5;
+        else niceNorm = 10;
+        return niceNorm * pow10;
+      }
+
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const { totalW, totalH, plotW, plotH, rightAxisW, bottomAxisH } = getPlotDimensions();
+
+        if (canvas.width !== Math.round(totalW * dpr) || canvas.height !== Math.round(totalH * dpr)) {
+          canvas.width = Math.round(totalW * dpr);
+          canvas.height = Math.round(totalH * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const pal = getThemePalette();
+
+        // 1. Background Fill
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        // 2. Grid Lines (Horizontal & Vertical)
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+
+        // Horizontal price grid steps
+        const priceSpan = Math.max(1e-6, state.viewPriceTop - state.viewPriceBottom);
+        const targetTicks = Math.max(4, Math.floor(plotH / 58));
+        const priceStep = nicePriceStep(priceSpan / targetTicks);
+        const firstTick = Math.ceil(state.viewPriceBottom / priceStep) * priceStep;
+
+        const gridPrices = [];
+        for (let p = firstTick; p <= state.viewPriceTop; p += priceStep) {
+          const py = Math.round(priceToY(p)) + 0.5;
+          if (py >= 0 && py <= plotH) {
+            gridPrices.push({ price: p, y: py });
+            ctx.beginPath();
+            ctx.moveTo(0, py);
+            ctx.lineTo(plotW, py);
+            ctx.stroke();
+          }
+        }
+
+        // Vertical time grid lines
+        const idxSpan = Math.max(1, state.viewEndIdx - state.viewStartIdx);
+        const targetCols = Math.max(4, Math.floor(plotW / 95));
+        const idxStep = Math.max(1, Math.round(idxSpan / targetCols));
+        const firstIdx = Math.ceil(state.viewStartIdx / idxStep) * idxStep;
+
+        for (let idx = firstIdx; idx <= state.viewEndIdx; idx += idxStep) {
+          const vx = Math.round(indexToX(idx)) + 0.5;
+          if (vx >= 0 && vx <= plotW) {
+            ctx.beginPath();
+            ctx.moveTo(vx, 0);
+            ctx.lineTo(vx, plotH);
+            ctx.stroke();
+          }
+        }
+
+        // 3. Clip to Plot Area for Overlay, Candlesticks & Drawings
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, plotW, plotH);
+        ctx.clip();
+
+        // Optional 1:1 Screenshot Verification Overlay ("Cek Presisi")
+        if (state.showOverlayCompare && state.overlayImg && state.overlayPlotRect && state.candles.length > 0) {
+          const r = state.overlayPlotRect;
+          const xStart = indexToX(0);
+          const xEnd = indexToX(state.candles.length - 1);
+          const drawSpanW = Math.max(20, xEnd - xStart);
+          const scaleRatio = drawSpanW / Math.max(1, r.w);
+          ctx.save();
+          ctx.globalAlpha = 0.36;
+          ctx.drawImage(
+            state.overlayImg,
+            r.x, r.y, r.w, r.h,
+            xStart - 2, 0, r.w * scaleRatio, plotH
+          );
+          ctx.restore();
+        }
+
+        // 4. Render Vector Candlesticks with Pixel-Aligned Wicks & Crisp Bodies
+        if (state.hasData && state.candles.length > 0) {
+          const n = state.candles.length;
+          const pxPerCandle = plotW / idxSpan;
+          const bodyW = Math.max(1.5, Math.min(28, pxPerCandle * 0.68));
+          const wickW = pxPerCandle >= 10 ? 1.5 : 1;
+
+          const startI = Math.max(0, Math.floor(state.viewStartIdx) - 1);
+          const endI = Math.min(n - 1, Math.ceil(state.viewEndIdx) + 1);
+
+          for (let i = startI; i <= endI; i++) {
+            const c = state.candles[i];
+            const cx = indexToX(i);
+            const alignedCx = Math.round(cx) + 0.5;
+
+            const yHigh = priceToY(c.high);
+            const yLow = priceToY(c.low);
+            const yOpen = priceToY(c.open);
+            const yClose = priceToY(c.close);
+
+            const isBull = c.close >= c.open;
+            const bodyCol = isBull ? pal.bullBody : pal.bearBody;
+            const wickCol = isBull ? pal.bullWick : pal.bearWick;
+
+            // Draw Upper & Lower Shadow (Wick)
+            ctx.strokeStyle = wickCol;
+            ctx.lineWidth = wickW;
+            ctx.beginPath();
+            ctx.moveTo(alignedCx, yHigh);
+            ctx.lineTo(alignedCx, Math.max(yHigh + 0.5, yLow));
+            ctx.stroke();
+
+            // Draw Candle Body (or crisp Doji crossbar if open === close)
+            const bodyTop = Math.min(yOpen, yClose);
+            const bodyHeight = Math.abs(yClose - yOpen);
+            ctx.fillStyle = bodyCol;
+
+            if (bodyHeight < 1.1) {
+              const dojiY = Math.round(bodyTop);
+              ctx.fillRect(alignedCx - bodyW * 0.5, dojiY, bodyW, 1.4);
+            } else {
+              ctx.fillRect(alignedCx - bodyW * 0.5, bodyTop, bodyW, bodyHeight);
+            }
+          }
+
+          // Active Last Price Dotted Line
+          const lastCandle = state.candles[n - 1];
+          const lastY = Math.round(priceToY(lastCandle.close)) + 0.5;
+          if (lastY >= 0 && lastY <= plotH) {
+            const lastCol = lastCandle.close >= lastCandle.open ? pal.bullBody : pal.bearBody;
+            ctx.save();
+            ctx.setLineDash([2, 3]);
+            ctx.strokeStyle = lastCol;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, lastY);
+            ctx.lineTo(plotW, lastY);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5. Render User Drawings
+        renderDrawings(plotW, plotH);
+
+        // 6. Crosshair Lines inside Plot Area
+        if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= 0 && state.mouseY <= plotH) {
+          const chX = Math.round(state.mouseX) + 0.5;
+          const chY = Math.round(state.mouseY) + 0.5;
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = pal.crosshair;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(chX, 0);
+          ctx.lineTo(chX, plotH);
+          ctx.moveTo(0, chY);
+          ctx.lineTo(plotW, chY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore(); // End plot area clip
+
+        // 7. Right Price Axis & Bottom Time Axis Borders
+        ctx.strokeStyle = pal.axisBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(plotW + 0.5, 0);
+        ctx.lineTo(plotW + 0.5, totalH);
+        ctx.moveTo(0, plotH + 0.5);
+        ctx.lineTo(totalW, plotH + 0.5);
+        ctx.stroke();
+
+        // 8. Right Price Axis Labels (ONLY shown once screenshot data is loaded!)
+        if (state.hasData && state.candles.length > 0) {
+          ctx.font = '500 11px JetBrains Mono, monospace';
+          ctx.fillStyle = pal.axisText;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+
+          for (const gp of gridPrices) {
+            ctx.fillText(formatPrice(gp.price), plotW + 8, gp.y);
+          }
+
+          // Last Candle Price Tag on Right Axis
+          const lastC = state.candles[state.candles.length - 1];
+          const lastY = priceToY(lastC.close);
+          if (lastY >= 0 && lastY <= plotH) {
+            const tagCol = lastC.close >= lastC.open ? pal.bullBody : pal.bearBody;
+            ctx.fillStyle = tagCol;
+            ctx.beginPath();
+            ctx.roundRect(plotW + 3, lastY - 10, rightAxisW - 6, 20, 4);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.fillText(formatPrice(lastC.close), plotW + 8, lastY);
+          }
+
+          // Crosshair Hover Price Tag on Right Axis
+          if (state.mouseX >= 0 && state.mouseX <= plotW && state.mouseY >= 0 && state.mouseY <= plotH) {
+            const hoverPrice = yToPrice(state.mouseY);
+            ctx.fillStyle = pal.priceTagBg;
+            ctx.beginPath();
+            ctx.roundRect(plotW + 3, state.mouseY - 10, rightAxisW - 6, 20, 4);
+            ctx.fill();
+
+            ctx.fillStyle = pal.priceTagText;
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.fillText(formatPrice(hoverPrice), plotW + 8, state.mouseY);
+          }
+
+          // Bottom Candle Index Ticks
+          ctx.font = '500 10px JetBrains Mono, monospace';
+          ctx.fillStyle = pal.axisText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let idx = firstIdx; idx <= state.viewEndIdx; idx += idxStep) {
+            if (idx < 0 || idx >= state.candles.length) continue;
+            const vx = indexToX(idx);
+            if (vx >= 16 && vx <= plotW - 16) {
+              ctx.fillText(`#${idx + 1}`, vx, plotH + bottomAxisH * 0.5);
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. CANVAS POINTER, WHEEL ZOOM, AND KEYBOARD INTERACTIONS
+      // =========================================================================
+      function setActiveTool(tool) {
+        state.activeTool = tool;
+        state.pendingDraw = null;
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+          const isAct = btn.dataset.tool === tool;
+          btn.className = isAct
+            ? 'tool-btn w-9 h-9 rounded-lg flex items-center justify-center bg-blue-600 text-white shadow-sm transition cursor-pointer'
+            : 'tool-btn w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer';
+        });
+        canvas.style.cursor = tool === 'cursor' ? 'default' : 'crosshair';
+        render();
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        const { plotW, plotH } = getPlotDimensions();
+        if (px > plotW || py > plotH) return;
+
+        const clickIdx = xToIndex(px);
+        const clickPrice = yToPrice(py);
+
+        if (state.activeTool === 'cursor') {
+          const hit = hitTestDrawings(px, py);
+          if (hit) {
+            state.selectedDrawId = hit.id;
+            const d = state.drawings.find(item => item.id === hit.id);
+            state.draggingDrawInfo = {
+              id: hit.id,
+              handle: hit.handle,
+              startIdx: clickIdx,
+              startPrice: clickPrice,
+              origP1: { ...d.p1 },
+              origP2: { ...d.p2 }
+            };
+            syncDrawPropsBar();
+            render();
+            return;
+          }
+
+          // Clicked empty space: deselect drawing and start panning
+          state.selectedDrawId = null;
+          syncDrawPropsBar();
+          state.isPanning = true;
+          state.panStartX = px;
+          state.panStartY = py;
+          state.panInitStartIdx = state.viewStartIdx;
+          state.panInitEndIdx = state.viewEndIdx;
+          state.panInitPriceTop = state.viewPriceTop;
+          state.panInitPriceBottom = state.viewPriceBottom;
+          canvas.style.cursor = 'grabbing';
+          render();
+          return;
+        }
+
+        // Drawing creation tools
+        if (state.activeTool === 'hline') {
+          const newObj = createDrawingObject('hline', { idx: clickIdx, price: clickPrice }, { idx: clickIdx + 10, price: clickPrice });
+          state.drawings.push(newObj);
+          state.selectedDrawId = newObj.id;
+          setActiveTool('cursor');
+          syncDrawPropsBar();
+          syncDrawListUI();
+          render();
+          return;
+        }
+
+        if (state.activeTool === 'text') {
+          const newObj = createDrawingObject('text', { idx: clickIdx, price: clickPrice }, { idx: clickIdx, price: clickPrice });
+          state.drawings.push(newObj);
+          state.selectedDrawId = newObj.id;
+          setActiveTool('cursor');
+          syncDrawPropsBar();
+          syncDrawListUI();
+          render();
+          setTimeout(() => {
+            drawLabelInput.focus();
+            drawLabelInput.select();
+          }, 20);
+          return;
+        }
+
+        if (!state.pendingDraw) {
+          state.pendingDraw = createDrawingObject(
+            state.activeTool,
+            { idx: clickIdx, price: clickPrice },
+            { idx: clickIdx, price: clickPrice }
+          );
+          render();
+        } else {
+          state.pendingDraw.p2 = { idx: clickIdx, price: clickPrice };
+          state.drawings.push(state.pendingDraw);
+          state.selectedDrawId = state.pendingDraw.id;
+          state.pendingDraw = null;
+          setActiveTool('cursor');
+          syncDrawPropsBar();
+          syncDrawListUI();
+          render();
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        state.mouseX = px;
+        state.mouseY = py;
+
+        const { plotW, plotH } = getPlotDimensions();
+
+        if (state.draggingDrawInfo) {
+          const info = state.draggingDrawInfo;
+          const d = state.drawings.find(item => item.id === info.id);
+          if (d) {
+            const curIdx = xToIndex(px);
+            const curPrice = yToPrice(py);
+            const dIdx = curIdx - info.startIdx;
+            const dPrice = curPrice - info.startPrice;
+
+            if (info.handle === 'p1') {
+              d.p1 = { idx: info.origP1.idx + dIdx, price: info.origP1.price + dPrice };
+            } else if (info.handle === 'p2') {
+              d.p2 = { idx: info.origP2.idx + dIdx, price: info.origP2.price + dPrice };
+            } else {
+              d.p1 = { idx: info.origP1.idx + dIdx, price: info.origP1.price + dPrice };
+              d.p2 = { idx: info.origP2.idx + dIdx, price: info.origP2.price + dPrice };
+            }
+          }
+          render();
+          return;
+        }
+
+        if (state.isPanning) {
+          const dx = px - state.panStartX;
+          const dy = py - state.panStartY;
+          const idxSpan = state.panInitEndIdx - state.panInitStartIdx;
+          const shiftIdx = (dx / Math.max(1, plotW)) * idxSpan;
+          state.viewStartIdx = state.panInitStartIdx - shiftIdx;
+          state.viewEndIdx = state.panInitEndIdx - shiftIdx;
+
+          if (state.autoScaleY) {
+            updateAutoPriceRange();
+          } else {
+            const pSpan = state.panInitPriceTop - state.panInitPriceBottom;
+            const shiftP = (dy / Math.max(1, plotH)) * pSpan;
+            state.viewPriceTop = state.panInitPriceTop + shiftP;
+            state.viewPriceBottom = state.panInitPriceBottom + shiftP;
+          }
+          render();
+          return;
+        }
+
+        if (state.pendingDraw) {
+          state.pendingDraw.p2 = { idx: xToIndex(px), price: yToPrice(py) };
+        }
+
+        if (px >= 0 && px <= plotW && py >= 0 && py <= plotH && state.hasData) {
+          updateLegendForIndex(xToIndex(px));
+        }
+
+        render();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.draggingDrawInfo) {
+          state.draggingDrawInfo = null;
+        }
+        if (state.isPanning) {
+          state.isPanning = false;
+          canvas.style.cursor = state.activeTool === 'cursor' ? 'default' : 'crosshair';
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left;
+        const { plotW } = getPlotDimensions();
+        const factor = e.deltaY > 0 ? 1.12 : 0.89;
+
+        const focusRatio = Math.max(0, Math.min(1, px / Math.max(1, plotW)));
+        const curSpan = state.viewEndIdx - state.viewStartIdx;
+        const nextSpan = Math.max(8, Math.min(2000, curSpan * factor));
+        const focusIdx = state.viewStartIdx + curSpan * focusRatio;
+
+        state.viewStartIdx = focusIdx - nextSpan * focusRatio;
+        state.viewEndIdx = focusIdx + nextSpan * (1 - focusRatio);
+
+        if (state.autoScaleY) {
+          updateAutoPriceRange();
+        }
+        render();
+      }, { passive: false });
+
+      // =========================================================================
+      // 9. UI BUTTONS, MODALS, AND GLOBAL PASTE (CTRL+V) HANDLERS
+      // =========================================================================
+      document.getElementById('traceBtn').addEventListener('click', () => screenshotFileInput.click());
+      document.getElementById('emptyUploadBtn').addEventListener('click', () => screenshotFileInput.click());
+      document.getElementById('closeEmptyOverlayBtn').addEventListener('click', () => {
+        emptyStateOverlay.classList.add('hidden');
+      });
+      screenshotFileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleImageFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Global Paste (Ctrl+V / Cmd+V)
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = item.getAsFile();
+            if (file) handleImageFile(file);
+            return;
+          }
+        }
+      });
+
+      // Drag and Drop onto Chart Wrapper
+      chartWrapper.addEventListener('dragover', (e) => e.preventDefault());
+      chartWrapper.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer?.files && e.dataTransfer.files[0]) {
+          handleImageFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Compare Overlay Toggle ("Cek Presisi")
+      compareOverlayBtn.addEventListener('click', () => {
+        state.showOverlayCompare = !state.showOverlayCompare;
+        compareOverlayBtn.className = state.showOverlayCompare
+          ? 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer';
+        render();
+      });
+      // Theme Toggle (Full App Dark & Light Mode)
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.body.classList.toggle('light-mode', state.theme === 'light');
+        document.getElementById('themeLabel').textContent = state.theme === 'dark' ? 'Dark' : 'Light';
+        document.getElementById('themeDot').className = state.theme === 'dark'
+          ? 'w-2 h-2 rounded-full bg-slate-400'
+          : 'w-2 h-2 rounded-full bg-amber-400';
+        render();
+      });
+
+      // Fit & Clear
+      document.getElementById('fitBtn').addEventListener('click', fitChartToScreen);
+      document.getElementById('clearChartBtn').addEventListener('click', () => {
+        state.hasData = false;
+        state.candles = [];
+        state.symbol = '';
+        state.timeframe = '';
+        state.drawings = [];
+        state.selectedDrawId = null;
+        state.overlayImg = null;
+        state.showOverlayCompare = false;
+        compareOverlayBtn.classList.add('hidden');
+        compareOverlayBtn.classList.remove('flex');
+        syncSymbolAndTimeframeUI();
+        syncDrawPropsBar();
+        syncDrawListUI();
+        render();
+        showToast('Chart dibersihkan. Silakan paste screenshot TradingView.');
+      });
+
+      // Non-TradingView Warning Modal Close Button
+      document.getElementById('closeTvWarningBtn').addEventListener('click', () => {
+        tvWarningModal.classList.add('hidden');
+      });
+
+      // Right "Analisa" Panel Minimize / Expand Toggle
+      const analisaPanel = document.getElementById('analisaPanel');
+      const analisaExpandedHeader = document.getElementById('analisaExpandedHeader');
+      const analisaPanelBody = document.getElementById('analisaPanelBody');
+      const analisaMinimizedBar = document.getElementById('analisaMinimizedBar');
+
+      function setAnalisaMinimized(minimized) {
+        if (minimized) {
+          analisaPanel.classList.remove('w-64', 'sm:w-72', 'md:w-80');
+          analisaPanel.classList.add('w-12');
+          analisaExpandedHeader.classList.add('hidden');
+          analisaPanelBody.classList.add('hidden');
+          analisaMinimizedBar.classList.remove('hidden');
+          analisaMinimizedBar.classList.add('flex');
+        } else {
+          analisaPanel.classList.remove('w-12');
+          analisaPanel.classList.add('w-64', 'sm:w-72', 'md:w-80');
+          analisaExpandedHeader.classList.remove('hidden');
+          analisaPanelBody.classList.remove('hidden');
+          analisaMinimizedBar.classList.add('hidden');
+          analisaMinimizedBar.classList.remove('flex');
+        }
+        render();
+      }
+
+      document.getElementById('minimizeAnalisaBtn').addEventListener('click', () => setAnalisaMinimized(true));
+      document.getElementById('expandAnalisaIconBtn').addEventListener('click', () => setAnalisaMinimized(false));
+
+      // Draw & Shape List Pop-up Toggle & Delete All
+      document.getElementById('toggleDrawListBtn').addEventListener('click', () => {
+        syncDrawListUI();
+        drawListPopup.classList.toggle('hidden');
+      });
+      document.getElementById('closeDrawListBtn').addEventListener('click', () => {
+        drawListPopup.classList.add('hidden');
+      });
+      document.getElementById('deleteAllDrawsBtn').addEventListener('click', () => {
+        if (state.drawings.length === 0) {
+          showToast('Tidak ada draw atau shape untuk dihapus.');
+          return;
+        }
+        state.drawings = [];
+        state.selectedDrawId = null;
+        state.pendingDraw = null;
+        syncDrawPropsBar();
+        syncDrawListUI();
+        render();
+        showToast('Semua draw dan shape di dalam chart telah dihapus.');
+      });
+
+      // Zoom & Scale Mode Buttons
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        const mid = (state.viewStartIdx + state.viewEndIdx) * 0.5;
+        const half = Math.max(4, (state.viewEndIdx - state.viewStartIdx) * 0.4);
+        state.viewStartIdx = mid - half;
+        state.viewEndIdx = mid + half;
+        if (state.autoScaleY) updateAutoPriceRange();
+        render();
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        const mid = (state.viewStartIdx + state.viewEndIdx) * 0.5;
+        const half = Math.min(1000, (state.viewEndIdx - state.viewStartIdx) * 0.62);
+        state.viewStartIdx = mid - half;
+        state.viewEndIdx = mid + half;
+        if (state.autoScaleY) updateAutoPriceRange();
+        render();
+      });
+
+      document.getElementById('scaleAutoBtn').addEventListener('click', () => {
+        state.autoScaleY = true;
+        updateAutoPriceRange();
+        syncScaleButtonsUI();
+        render();
+      });
+
+      document.getElementById('scaleFreeBtn').addEventListener('click', () => {
+        state.autoScaleY = false;
+        syncScaleButtonsUI();
+        render();
+      });
+
+      // Left Toolbar Tool Buttons
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTool(btn.dataset.tool));
+      });
+
+      document.getElementById('undoDrawBtn').addEventListener('click', () => {
+        if (state.drawings.length > 0) {
+          state.drawings.pop();
+          state.selectedDrawId = null;
+          syncDrawPropsBar();
+          syncDrawListUI();
+          render();
+        }
+      });
+
+      const deleteSelectedDrawing = () => {
+        if (!state.selectedDrawId) return;
+        state.drawings = state.drawings.filter(d => d.id !== state.selectedDrawId);
+        state.selectedDrawId = null;
+        syncDrawPropsBar();
+        syncDrawListUI();
+        render();
+      };
+      document.getElementById('deleteSelectedBtn').addEventListener('click', deleteSelectedDrawing);
+      document.getElementById('barDeleteBtn').addEventListener('click', deleteSelectedDrawing);
+
+      // Selected Drawing Property Controls (Label, Alignment, Color, Width)
+      drawLabelInput.addEventListener('input', () => {
+        const d = state.drawings.find(item => item.id === state.selectedDrawId);
+        if (d) {
+          d.label = drawLabelInput.value;
+          syncDrawListUI();
+          render();
+        }
+      });
+
+      drawFontSizeSelect.addEventListener('change', () => {
+        const d = state.drawings.find(item => item.id === state.selectedDrawId);
+        if (d && d.type === 'text') {
+          d.fontSize = Number(drawFontSizeSelect.value) || 13;
+          render();
+        }
+      });
+
+      document.querySelectorAll('.halign-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = state.drawings.find(item => item.id === state.selectedDrawId);
+          if (d) {
+            d.hAlign = btn.dataset.halign;
+            syncDrawPropsBar();
+            render();
+          }
+        });
+      });
+
+      document.querySelectorAll('.valign-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = state.drawings.find(item => item.id === state.selectedDrawId);
+          if (d) {
+            d.vAlign = btn.dataset.valign;
+            syncDrawPropsBar();
+            render();
+          }
+        });
+      });
+
+      drawColorInput.addEventListener('input', () => {
+        const d = state.drawings.find(item => item.id === state.selectedDrawId);
+        if (d) {
+          d.color = drawColorInput.value;
+          syncDrawListUI();
+          render();
+        }
+      });
+
+      drawWidthSelect.addEventListener('change', () => {
+        const d = state.drawings.find(item => item.id === state.selectedDrawId);
+        if (d) {
+          d.lineWidth = Number(drawWidthSelect.value) || 2;
+          render();
+        }
+      });
+
+      // Manual Price Calibration Modal
+      const calibrateModal = document.getElementById('calibrateModal');
+      const calTopInput = document.getElementById('calTopInput');
+      const calBottomInput = document.getElementById('calBottomInput');
+
+      document.getElementById('calibrateBtn').addEventListener('click', () => {
+        calTopInput.value = state.viewPriceTop.toFixed(state.decimals);
+        calBottomInput.value = state.viewPriceBottom.toFixed(state.decimals);
+        calibrateModal.classList.remove('hidden');
+      });
+      document.getElementById('closeCalibrateBtn').addEventListener('click', () => calibrateModal.classList.add('hidden'));
+      document.getElementById('cancelCalibrateBtn').addEventListener('click', () => calibrateModal.classList.add('hidden'));
+      document.getElementById('applyCalibrateBtn').addEventListener('click', () => {
+        const topV = parseFloat(calTopInput.value);
+        const botV = parseFloat(calBottomInput.value);
+        if (Number.isFinite(topV) && Number.isFinite(botV) && topV > botV) {
+          state.autoScaleY = false;
+          state.viewPriceTop = topV;
+          state.viewPriceBottom = botV;
+          syncScaleButtonsUI();
+          calibrateModal.classList.add('hidden');
+          render();
+          showToast('Skala harga berhasil dikalibrasi.');
+        } else {
+          showToast('Harga atas harus lebih besar dari harga bawah.');
+        }
+      });
+
+      // Complete Fibonacci Retracement Settings Modal
+      const fiboModal = document.getElementById('fiboModal');
+      const fibLevelsGrid = document.getElementById('fibLevelsGrid');
+
+      function renderFiboModalLevels(fibObj) {
+        const fs = fibObj.fibSettings;
+        fibLevelsGrid.innerHTML = '';
+        fs.levels.sort((a, b) => a.ratio - b.ratio).forEach((lvl, idx) => {
+          const row = document.createElement('label');
+          row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer';
+          row.innerHTML = `
+            <span class="flex items-center gap-2 font-mono-num text-slate-200">
+              <input type="checkbox" ${lvl.enabled ? 'checked' : ''} class="accent-blue-500" data-lvlidx="${idx}" />
+              <span>${lvl.ratio}</span>
+            </span>
+            <input type="color" value="${lvl.color}" data-colidx="${idx}" class="w-5 h-5 rounded bg-transparent border-0 cursor-pointer" />
+          `;
+          fibLevelsGrid.appendChild(row);
+        });
+
+        fibLevelsGrid.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const i = Number(chk.dataset.lvlidx);
+            fs.levels[i].enabled = chk.checked;
+            render();
+          });
+        });
+
+        fibLevelsGrid.querySelectorAll('input[type="color"]').forEach(col => {
+          col.addEventListener('input', () => {
+            const i = Number(col.dataset.colidx);
+            fs.levels[i].color = col.value;
+            render();
+          });
+        });
+      }
+
+      openFiboSettingsBtn.addEventListener('click', () => {
+        const fibObj = state.drawings.find(d => d.id === state.selectedDrawId && d.type === 'fib');
+        if (!fibObj) return;
+        const fs = fibObj.fibSettings;
+        document.getElementById('fibReverseChk').checked = !!fs.reverse;
+        document.getElementById('fibMultiColorChk').checked = !!fs.multiColor;
+        document.getElementById('fibExtendLeftChk').checked = !!fs.extendLeft;
+        document.getElementById('fibExtendRightChk').checked = !!fs.extendRight;
+        document.getElementById('fibShowPriceChk').checked = !!fs.showPrice;
+        document.getElementById('fibAsPercentChk').checked = !!fs.asPercent;
+        document.getElementById('fibLabelPosSelect').value = fs.labelPos || 'left';
+        renderFiboModalLevels(fibObj);
+        fiboModal.classList.remove('hidden');
+      });
+
+      const bindFiboChk = (id, key) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const fibObj = state.drawings.find(d => d.id === state.selectedDrawId && d.type === 'fib');
+          if (fibObj) {
+            fibObj.fibSettings[key] = e.target.checked;
+            render();
+          }
+        });
+      };
+      bindFiboChk('fibReverseChk', 'reverse');
+      bindFiboChk('fibMultiColorChk', 'multiColor');
+      bindFiboChk('fibExtendLeftChk', 'extendLeft');
+      bindFiboChk('fibExtendRightChk', 'extendRight');
+      bindFiboChk('fibShowPriceChk', 'showPrice');
+      bindFiboChk('fibAsPercentChk', 'asPercent');
+
+      document.getElementById('fibLabelPosSelect').addEventListener('change', (e) => {
+        const fibObj = state.drawings.find(d => d.id === state.selectedDrawId && d.type === 'fib');
+        if (fibObj) {
+          fibObj.fibSettings.labelPos = e.target.value;
+          render();
+        }
+      });
+
+      document.querySelectorAll('.fib-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fibObj = state.drawings.find(d => d.id === state.selectedDrawId && d.type === 'fib');
+          if (!fibObj) return;
+          const p = btn.dataset.fibpreset;
+          fibObj.fibSettings.levels.forEach(l => {
+            if (p === 'all') l.enabled = true;
+            else if (p === 'ict') l.enabled = [0, 0.5, 0.618, 0.705, 0.786, 1].includes(l.ratio);
+            else l.enabled = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].includes(l.ratio);
+          });
+          renderFiboModalLevels(fibObj);
+          render();
+        });
+      });
+
+      document.getElementById('fibAddCustomLevelBtn').addEventListener('click', () => {
+        const fibObj = state.drawings.find(d => d.id === state.selectedDrawId && d.type === 'fib');
+        if (!fibObj) return;
+        const val = parseFloat(document.getElementById('fibCustomLevelInput').value);
+        if (!Number.isFinite(val)) return;
+        const exists = fibObj.fibSettings.levels.find(l => Math.abs(l.ratio - val) < 1e-6);
+        if (exists) {
+          exists.enabled = true;
+        } else {
+          fibObj.fibSettings.levels.push({ ratio: val, enabled: true, color: '#38bdf8' });
+        }
+        document.getElementById('fibCustomLevelInput').value = '';
+        renderFiboModalLevels(fibObj);
+        render();
+      });
+
+      document.getElementById('closeFiboBtn').addEventListener('click', () => fiboModal.classList.add('hidden'));
+      document.getElementById('doneFiboBtn').addEventListener('click', () => fiboModal.classList.add('hidden'));
+
+      // Keyboard Shortcuts (Delete selected, Escape cancel tool)
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          deleteSelectedDrawing();
+        } else if (e.key === 'Escape') {
+          state.pendingDraw = null;
+          setActiveTool('cursor');
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          if (state.drawings.length > 0) {
+            state.drawings.pop();
+            state.selectedDrawId = null;
+            syncDrawPropsBar();
+            syncDrawListUI();
+            render();
+          }
+        }
+      });
+
+      // Responsive Resize Observer
+      window.addEventListener('resize', render);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => render()).observe(chartWrapper);
+      }
+
+      // Initial Clean Render (Pair, Timeframe & Prices Hidden until Paste)
+      syncSymbolAndTimeframeUI();
+      syncScaleButtonsUI();
+      syncDrawListUI();
+      render();
+    })();
+  </script>
+</body>
+</html>
