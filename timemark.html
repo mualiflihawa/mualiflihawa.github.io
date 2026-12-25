@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timemark Studio - Editor Watermark Waktu &amp; Lokasi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-orange-500 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification Container (Menggantikan alert()) -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
+
+    <!-- Header Navigasi -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
+                    <!-- Ikon Jam Timemark -->
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Timemark Studio</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Develop By Briptu Mu'alif Lihawa</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <label for="imageUploadInput" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition active:scale-95">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span class="hidden sm:inline">Upload Foto</span>
+                    <span class="sm:hidden">Upload</span>
+                </label>
+                <button id="headerDownloadBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Unduh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- KOLOM KIRI: Area Preview Gambar & Upload -->
+            <section class="lg:col-span-7 xl:col-span-8 lg:sticky lg:top-20 flex flex-col gap-4">
+
+                <!-- Kartu Preview Canvas -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                    <!-- Bar Atas Preview -->
+                    <div class="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-900/70">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-300">Pratinjau Langsung</span>
+                            <span id="imageMetaBadge" class="text-[11px] px-2 py-0.5 rounded-lg bg-slate-800 text-slate-400 font-mono">1280 × 960 px</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="useSampleBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                                Foto Contoh
+                            </button>
+                            <button id="rotateImgBtn" type="button" title="Putar Foto 90°" class="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition active:scale-95">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Putar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dropzone & Canvas Container -->
+                    <div id="dropZone" class="relative bg-slate-950/90 p-3 sm:p-5 flex items-center justify-center min-h-[280px] sm:min-h-[420px] transition-colors">
+                        <!-- Overlay saat drag file -->
+                        <div id="dragOverlay" class="hidden absolute inset-3 z-20 rounded-xl border-2 border-dashed border-orange-400 bg-orange-500/15 backdrop-blur-sm flex-col items-center justify-center text-center p-6 pointer-events-none">
+                            <svg class="w-12 h-12 text-orange-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="text-base font-bold text-white">Lepaskan foto di sini</p>
+                            <p class="text-xs text-orange-200 mt-1">Mendukung JPG, PNG, dan WEBP</p>
+                        </div>
+
+                        <!-- Canvas Render Resolusi Penuh (ditampilkan responsif) -->
+                        <canvas id="previewCanvas" class="max-w-full max-h-[68vh] w-auto h-auto rounded-xl shadow-2xl border border-slate-800/80 object-contain"></canvas>
+                    </div>
+
+                    <!-- Bar Bawah Aksi Cepat & Ekspor -->
+                    <div class="px-4 py-3.5 border-t border-slate-800 bg-slate-900/70 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <input type="file" id="imageUploadInput" accept="image/*" class="hidden">
+                            <label for="imageUploadInput" class="cursor-pointer inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition active:scale-95">
+                                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>Pilih / Ganti Foto</span>
+                            </label>
+
+                            <select id="exportFormat" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="image/jpeg">Format JPG (Kualitas Tinggi)</option>
+                                <option value="image/png">Format PNG (Tanpa Kompresi)</option>
+                            </select>
+                        </div>
+
+                        <button id="mainDownloadBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span>Unduh Gambar Timemark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tips Singkat -->
+                <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 px-4 py-3 flex items-start gap-3 text-xs text-slate-400">
+                    <svg class="w-4 h-4 text-orange-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p>Semua pemrosesan foto dilakukan langsung di browser Anda (privasi terjaga). Anda dapat menyeret (<em>drag &amp; drop</em>) foto langsung ke area pratinjau, atau menempel tautan Google Maps pada kolom Koordinat GPS.</p>
+                </div>
+            </section>
+
+            <!-- KOLOM KANAN: Panel Kontrol & Editor Watermark -->
+            <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+                <!-- Tab Navigasi Editor -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1.5 grid grid-cols-3 gap-1">
+                    <button type="button" data-tab="data" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition bg-orange-500 text-white shadow">
+                        Waktu &amp; Lokasi
+                    </button>
+                    <button type="button" data-tab="details" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800">
+                        Info &amp; Logo
+                    </button>
+                    <button type="button" data-tab="style" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800">
+                        Gaya &amp; Posisi
+                    </button>
+                </div>
+
+                <!-- PANEL 1: WAKTU & LOKASI -->
+                <div id="tab-data" class="tab-panel bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+                    <!-- Bagian Waktu -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span class="w-1.5 h-4 rounded-full bg-orange-500"></span>
+                                Tanggal &amp; Jam
+                            </h2>
+                            <button id="syncNowBtn" type="button" class="text-xs font-semibold text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 px-2.5 py-1 rounded-lg transition active:scale-95">
+                                Waktu Sekarang
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="inputDate" class="block text-[11px] font-medium text-slate-400 mb-1">Tanggal</label>
+                                <input id="inputDate" type="date" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                            <div>
+                                <label for="inputTime" class="block text-[11px] font-medium text-slate-400 mb-1">Jam</label>
+                                <input id="inputTime" type="time" step="1" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="inputTimezone" class="block text-[11px] font-medium text-slate-400 mb-1">Zona Waktu</label>
+                                <select id="inputTimezone" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="WIB">WIB (GMT+7)</option>
+                                    <option value="WITA" selected>WITA (GMT+8)</option>
+                                    <option value="WIT">WIT (GMT+9)</option>
+                                    <option value="">Sembunyikan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="inputDateFormat" class="block text-[11px] font-medium text-slate-400 mb-1">Format Tanggal</label>
+                                <select id="inputDateFormat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="id-long">25 Des 2026</option>
+                                    <option value="slash">25/12/2026</option>
+                                    <option value="dash">2026-12-25</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-4 pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                                <input id="toggleDayName" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <span>Tampilkan Hari</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                                <input id="toggleSeconds" type="checkbox" class="w-4 h-4 rounded accent-orange-500">
+                                <span>Tampilkan Detik</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Bagian Lokasi & GPS -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span class="w-1.5 h-4 rounded-full bg-emerald-500"></span>
+                                Lokasi &amp; GPS
+                            </h2>
+                            <button id="getGpsBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 px-2.5 py-1 rounded-lg transition active:scale-95">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span id="gpsBtnLabel">Deteksi GPS</span>
+                            </button>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <label for="inputAddress" class="text-[11px] font-medium text-slate-400">Alamat / Nama Tempat</label>
+                                <div class="flex items-center gap-2.5">
+                                    <button id="geocodeAddressBtn" type="button" title="Cari koordinat &amp; peta dari alamat" class="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 px-2 py-0.5 rounded-md transition active:scale-95">
+                                        <span id="geocodeBtnLabel">Cari di Peta</span>
+                                    </button>
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400">
+                                        <input id="toggleLocation" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-500">
+                                        <span>Aktif</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <textarea id="inputAddress" rows="2" placeholder="Masukkan alamat lengkap..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none">Jl. Jenderal Sudirman No. 45, Palu Timur, Kota Palu, Sulawesi Tengah</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="inputCoords" class="text-[11px] font-medium text-slate-400">Koordinat GPS</label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                        <input id="toggleCoords" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-500">
+                                        <span>Aktif</span>
+                                    </label>
+                                </div>
+                                <input id="inputCoords" type="text" value="-0.891724° S, 119.870682° E" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="inputWeather" class="text-[11px] font-medium text-slate-400">Cuaca / Ketinggian</label>
+                                    <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                        <input id="toggleWeather" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-500">
+                                        <span>Aktif</span>
+                                    </label>
+                                </div>
+                                <input id="inputWeather" type="text" value="31°C Cerah • 18m dpl" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300">
+                                <input id="toggleMiniMap" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <span>Tampilkan Peta Koordinat (Kiri Atas)</span>
+                            </label>
+                            <span id="mapStatusText" class="text-[10px] font-medium text-slate-400 shrink-0">Memuat peta...</span>
+                        </div>
+
+                        <!-- Kontrol Tambahan Peta: Gaya, Zoom, Muat Ulang & Verifikasi Koordinat -->
+                        <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+                            <div class="grid grid-cols-12 gap-2 items-center">
+                                <select id="inputMapStyle" title="Gaya Peta" class="col-span-6 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="street" selected>Peta Jalan (Esri)</option>
+                                    <option value="satellite">Satelit + Label</option>
+                                    <option value="topo">Topografi</option>
+                                    <option value="osm">OpenStreetMap</option>
+                                </select>
+                                <select id="inputMapZoom" title="Tingkat Zoom Peta" class="col-span-4 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="13">Zoom 13</option>
+                                    <option value="14">Zoom 14</option>
+                                    <option value="15" selected>Zoom 15</option>
+                                    <option value="16">Zoom 16</option>
+                                    <option value="17">Zoom 17</option>
+                                </select>
+                                <button id="reloadMapBtn" type="button" title="Muat Ulang Peta" class="col-span-2 inline-flex items-center justify-center py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-orange-400 transition active:scale-95">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <p id="parsedCoordsHint" class="text-[10px] font-mono text-slate-400 truncate">Pin: -0.891724, 119.870682 • Mendukung desimal, DMS, LS/BT &amp; link Maps</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: INFO, CATATAN & LOGO -->
+                <div id="tab-details" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                        <span class="w-1.5 h-4 rounded-full bg-amber-500"></span>
+                        Detail Laporan &amp; Identitas
+                    </h2>
+
+                    <!-- Status / Badge -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="inputBadgeText" class="text-[11px] font-medium text-slate-400">Label Status / Judul</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                <input id="toggleBadge" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-500">
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                        <input id="inputBadgeText" type="text" value="DOKUMENTASI LAPANGAN" placeholder="Contoh: ABSEN MASUK, CEK PROYEK" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+
+                    <!-- Nama Proyek -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="inputProject" class="text-[11px] font-medium text-slate-400">Nama Proyek / Kegiatan</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                <input id="toggleProject" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-orange-500">
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                        <input id="inputProject" type="text" value="Inspeksi Proyek Lapangan" placeholder="Contoh: Proyek Jembatan Palu" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+
+                    <!-- Nama Petugas -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="inputAuthor" class="text-[11px] font-medium text-slate-400">Nama Petugas / Pelapor</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                <input id="toggleAuthor" type="checkbox" class="w-3.5 h-3.5 rounded accent-orange-500">
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                        <input id="inputAuthor" type="text" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+
+                    <!-- Catatan Tambahan -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="inputNotes" class="text-[11px] font-medium text-slate-400">Catatan Tambahan</label>
+                            <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-slate-400">
+                                <input id="toggleNotes" type="checkbox" class="w-3.5 h-3.5 rounded accent-orange-500">
+                                <span>Aktif</span>
+                            </label>
+                        </div>
+                        <textarea id="inputNotes" rows="2" placeholder="Tambahkan keterangan atau catatan lapangan..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Cap Timemark Kanan Atas -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-200">
+                                <input id="toggleBrandStamp" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <span>Cap Timemark (Kanan Atas)</span>
+                            </label>
+                            <button id="regenCodeBtn" type="button" class="text-[11px] font-semibold text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 px-2.5 py-1 rounded-lg transition active:scale-95">
+                                Reset Teks
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="inputBrandText" class="block text-[11px] font-medium text-slate-400 mb-1">Judul Cap</label>
+                                <input id="inputBrandText" type="text" value="Timemark" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                            <div>
+                                <label for="inputVerifyCode" class="block text-[11px] font-medium text-slate-400 mb-1">Subteks Cap</label>
+                                <input id="inputVerifyCode" type="text" value="Foto 100% akurat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-800">
+
+                    <!-- Logo Perusahaan Opsional -->
+                    <div class="space-y-2.5">
+                        <label class="block text-xs font-semibold text-slate-200">Logo Perusahaan</label>
+                        <div class="flex items-center gap-3">
+                            <div id="logoPreviewBox" class="w-14 h-14 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                                <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0 space-y-1.5">
+                                <p id="logoStatusText" class="text-[11px] text-slate-400 truncate">Opsional (PNG transparan)</p>
+                                <div class="flex items-center gap-2">
+                                    <input id="logoUploadInput" type="file" accept="image/*" class="hidden">
+                                    <label for="logoUploadInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-white transition active:scale-95">
+                                        Upload Logo
+                                    </label>
+                                    <button id="clearLogoBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-xs font-medium text-red-300 transition active:scale-95">
+                                        Hapus
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL 3: GAYA, TEMA & POSISI -->
+                <div id="tab-style" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+                    <!-- Pilihan Template -->
+                    <div class="space-y-2.5">
+                        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="w-1.5 h-4 rounded-full bg-purple-500"></span>
+                            Template Watermark
+                        </h2>
+                        <div class="grid grid-cols-2 gap-2.5" id="templateSelector">
+                            <button type="button" data-template="classic" class="template-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/10 text-left transition">
+                                <p class="text-xs font-bold text-white">Klasik Timemark</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Jam besar + garis aksen vertikal</p>
+                            </button>
+                            <button type="button" data-template="card" class="template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition">
+                                <p class="text-xs font-bold text-white">Kartu Laporan</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Kotak info rapi &amp; profesional</p>
+                            </button>
+                            <button type="button" data-template="attendance" class="template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition">
+                                <p class="text-xs font-bold text-white">Absensi / Shift</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Fokus status kerja &amp; waktu</p>
+                            </button>
+                            <button type="button" data-template="minimal" class="template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition">
+                                <p class="text-xs font-bold text-white">Minimalis Bar</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">Strip tipis di sisi foto</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Posisi Watermark -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-300">Posisi Watermark</label>
+                        <div class="grid grid-cols-2 gap-2" id="positionSelector">
+                            <button type="button" data-pos="tl" class="pos-btn py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition">↖ Kiri Atas</button>
+                            <button type="button" data-pos="tr" class="pos-btn py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition">↗ Kanan Atas</button>
+                            <button type="button" data-pos="bl" class="pos-btn py-2 px-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-xs font-semibold text-white transition">↙ Kiri Bawah</button>
+                            <button type="button" data-pos="br" class="pos-btn py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition">↘ Kanan Bawah</button>
+                        </div>
+                    </div>
+
+                    <!-- Warna Aksen -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-300">Warna Aksen</label>
+                        <div class="flex items-center gap-2.5 flex-wrap" id="colorSelector">
+                            <button type="button" data-color="#f97316" class="color-dot w-8 h-8 rounded-full bg-orange-500 ring-2 ring-white ring-offset-2 ring-offset-slate-900 transition" title="Oranye Timemark"></button>
+                            <button type="button" data-color="#eab308" class="color-dot w-8 h-8 rounded-full bg-yellow-500 hover:scale-110 transition" title="Kuning"></button>
+                            <button type="button" data-color="#10b981" class="color-dot w-8 h-8 rounded-full bg-emerald-500 hover:scale-110 transition" title="Hijau"></button>
+                            <button type="button" data-color="#3b82f6" class="color-dot w-8 h-8 rounded-full bg-blue-500 hover:scale-110 transition" title="Biru"></button>
+                            <button type="button" data-color="#ef4444" class="color-dot w-8 h-8 rounded-full bg-red-500 hover:scale-110 transition" title="Merah"></button>
+                            <button type="button" data-color="#ffffff" class="color-dot w-8 h-8 rounded-full bg-white hover:scale-110 transition" title="Putih"></button>
+                            <input id="customColorInput" type="color" value="#f97316" title="Pilih warna kustom" class="w-8 h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Slider Ukuran & Latar Belakang -->
+                    <div class="space-y-4 pt-1">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="font-medium text-slate-300">Ukuran Watermark</span>
+                                <span id="scaleValLabel" class="font-mono text-orange-400">100%</span>
+                            </div>
+                            <input id="inputScale" type="range" min="65" max="145" value="100" class="w-full accent-orange-500 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="font-medium text-slate-300">Kepekatan Latar Belakang</span>
+                                <span id="bgOpacityValLabel" class="font-mono text-orange-400">62%</span>
+                            </div>
+                            <input id="inputBgOpacity" type="range" min="0" max="95" value="62" class="w-full accent-orange-500 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <label for="inputFontFamily" class="block text-xs font-medium text-slate-300 mb-1.5">Jenis Huruf (Font)</label>
+                            <select id="inputFontFamily" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="Inter, sans-serif">Inter (Modern &amp; Bersih)</option>
+                                <option value="'JetBrains Mono', monospace">JetBrains Mono (Teknis / Digital)</option>
+                                <option value="Arial, Helvetica, sans-serif">Arial (Klasik)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * ========================================================================
+         * TIMEMARK STUDIO - APLIKASI EDITOR WATERMARK WAKTU & LOKASI
+         * Seluruh pemrosesan gambar menggunakan HTML5 Canvas secara lokal.
+         * Peta koordinat diambil melalui ubin ArcGIS/OSM yang mendukung CORS.
+         * ========================================================================
+         */
+
+        // State utama aplikasi
+        const appState = {
+            image: null,            // HTMLImageElement atau Canvas contoh
+            imageObjectUrl: null,   // Object URL untuk pembersihan memori
+            isSample: true,
+            rotation: 0,            // 0, 90, 180, 270
+            logoImage: null,        // Logo perusahaan opsional
+            logoObjectUrl: null,    // Object URL logo untuk pembersihan memori
+            template: 'classic',    // 'classic' | 'card' | 'attendance' | 'minimal'
+            position: 'bl',         // 'tl' | 'tr' | 'bl' | 'br'
+            accentColor: '#f97316',
+            scale: 1.0,
+            bgOpacity: 0.62,
+            fontFamily: 'Inter, sans-serif',
+
+            // Data Waktu
+            date: '',
+            time: '',
+            timezone: 'WITA',
+            dateFormat: 'id-long',
+            showDayName: true,
+            showSeconds: false,
+
+            // Data Lokasi & Peta
+            showLocation: true,
+            address: 'Jl. Jenderal Sudirman No. 45, Palu Timur, Kota Palu, Sulawesi Tengah',
+            showCoords: true,
+            coords: '-0.891724° S, 119.870682° E',
+            showWeather: true,
+            weather: '31°C Cerah • 18m dpl',
+            showMiniMap: true,
+            mapStyle: 'street',     // 'street' | 'satellite' | 'topo' | 'osm'
+            mapZoom: 15,
+
+            // Detail Laporan & Cap Kanan Atas
+            showBadge: true,
+            badgeText: 'DOKUMENTASI LAPANGAN',
+            showProject: true,
+            project: 'Inspeksi Proyek Lapangan',
+            showAuthor: false,
+            author: '',
+            showNotes: false,
+            notes: '',
+
+            showBrandStamp: true,
+            brandText: 'Timemark',
+            verifyCode: 'Foto 100% akurat'
+        };
+
+        // Referensi elemen Canvas utama
+        const canvas = document.getElementById('previewCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Nama hari & bulan Bahasa Indonesia
+        const ID_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        // Cache & state peta mini koordinat
+        const tileCache = new Map();
+        const mapState = {
+            status: 'idle',         // 'idle' | 'loading' | 'ready' | 'invalid' | 'error'
+            lat: -0.891724,
+            lng: 119.870682,
+            zoom: 15,
+            style: 'street',
+            providerName: '',
+            lastError: '',
+            canvas: null,           // Offscreen canvas peta siap gambar
+            reqId: 0
+        };
+        let mapDebounceTimer = null;
+        let isInitialized = false;
+
+        /**
+         * Menampilkan notifikasi toast non-blocking (menggantikan alert())
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const colors = {
+                success: 'bg-emerald-900/95 border-emerald-500/50 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-500/50 text-rose-100',
+                info: 'bg-slate-800/95 border-slate-600/70 text-slate-100'
+            };
+            const dotColors = {
+                success: 'bg-emerald-400',
+                error: 'bg-rose-400',
+                info: 'bg-orange-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
+
+            const dot = document.createElement('span');
+            dot.className = `w-2 h-2 rounded-full shrink-0 mt-1 ${dotColors[type] || dotColors.info}`;
+            const text = document.createElement('span');
+            text.textContent = message;
+
+            toast.appendChild(dot);
+            toast.appendChild(text);
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-1');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        /**
+         * Helper menggambar path rounded rectangle yang kompatibel di semua browser
+         */
+        function roundRectPath(context, x, y, width, height, radius) {
+            const r = Math.min(radius, width / 2, height / 2);
+            context.beginPath();
+            context.moveTo(x + r, y);
+            context.lineTo(x + width - r, y);
+            context.quadraticCurveTo(x + width, y, x + width, y + r);
+            context.lineTo(x + width, y + height - r);
+            context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+            context.lineTo(x + r, y + height);
+            context.quadraticCurveTo(x, y + height, x, y + height - r);
+            context.lineTo(x, y + r);
+            context.quadraticCurveTo(x, y, x + r, y);
+            context.closePath();
+        }
+
+        /**
+         * Membungkus teks panjang menjadi beberapa baris sesuai maxWidth
+         */
+        function wrapTextLines(context, text, maxWidth, maxLines = 4) {
+            if (!text) return [];
+            const paragraphs = String(text).split(/\r?\n/);
+            const lines = [];
+
+            for (const paragraph of paragraphs) {
+                const words = paragraph.trim().split(/\s+/).filter(Boolean);
+                if (words.length === 0) continue;
+
+                let currentLine = words[0];
+                for (let i = 1; i < words.length; i++) {
+                    const candidate = `${currentLine} ${words[i]}`;
+                    if (context.measureText(candidate).width <= maxWidth) {
+                        currentLine = candidate;
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                        if (lines.length >= maxLines - 1) break;
+                    }
+                }
+                lines.push(currentLine);
+                if (lines.length >= maxLines) break;
+            }
+
+            if (lines.length > maxLines) {
+                lines.length = maxLines;
+            }
+            return lines;
+        }
+
+        /**
+         * Membuat foto contoh ilustrasi lapangan di offscreen canvas
+         */
+        function createSampleScene() {
+            const sc = document.createElement('canvas');
+            sc.width = 1280;
+            sc.height = 960;
+            const sctx = sc.getContext('2d');
+
+            // Langit cerah tropis
+            const skyGrad = sctx.createLinearGradient(0, 0, 0, 560);
+            skyGrad.addColorStop(0, '#0c4a6e');
+            skyGrad.addColorStop(0.45, '#0284c7');
+            skyGrad.addColorStop(0.85, '#7dd3fc');
+            skyGrad.addColorStop(1, '#e0f2fe');
+            sctx.fillStyle = skyGrad;
+            sctx.fillRect(0, 0, sc.width, sc.height);
+
+            // Cahaya matahari lembut
+            const sunGrad = sctx.createRadialGradient(990, 180, 18, 990, 180, 210);
+            sunGrad.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+            sunGrad.addColorStop(0.28, 'rgba(253, 224, 71, 0.45)');
+            sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            sctx.fillStyle = sunGrad;
+            sctx.fillRect(720, 0, 560, 420);
+
+            // Awan halus
+            const drawCloud = (cx, cy, scale) => {
+                sctx.fillStyle = 'rgba(255,255,255,0.75)';
+                sctx.beginPath();
+                sctx.arc(cx, cy, 34 * scale, 0, Math.PI * 2);
+                sctx.arc(cx + 38 * scale, cy - 12 * scale, 42 * scale, 0, Math.PI * 2);
+                sctx.arc(cx + 80 * scale, cy, 32 * scale, 0, Math.PI * 2);
+                sctx.arc(cx + 42 * scale, cy + 12 * scale, 30 * scale, 0, Math.PI * 2);
+                sctx.fill();
+            };
+            drawCloud(190, 175, 1.1);
+            drawCloud(580, 130, 0.9);
+            drawCloud(1020, 290, 0.8);
+
+            // Pegunungan latar belakang
+            sctx.fillStyle = '#335c67';
+            sctx.beginPath();
+            sctx.moveTo(0, 535);
+            sctx.lineTo(180, 405);
+            sctx.lineTo(390, 480);
+            sctx.lineTo(640, 380);
+            sctx.lineTo(890, 470);
+            sctx.lineTo(1110, 395);
+            sctx.lineTo(1280, 465);
+            sctx.lineTo(1280, 610);
+            sctx.lineTo(0, 610);
+            sctx.closePath();
+            sctx.fill();
+
+            sctx.fillStyle = '#2d6a4f';
+            sctx.beginPath();
+            sctx.moveTo(0, 565);
+            sctx.lineTo(250, 465);
+            sctx.lineTo(520, 520);
+            sctx.lineTo(790, 455);
+            sctx.lineTo(1080, 515);
+            sctx.lineTo(1280, 475);
+            sctx.lineTo(1280, 625);
+            sctx.lineTo(0, 625);
+            sctx.closePath();
+            sctx.fill();
+
+            // Deretan gedung kota / proyek
+            const buildings = [
+                { x: 60, y: 405, w: 135, h: 215, c: '#cbd5e1' },
+                { x: 215, y: 340, w: 115, h: 280, c: '#94a3b8' },
+                { x: 350, y: 430, w: 120, h: 190, c: '#e2e8f0' },
+                { x: 745, y: 365, w: 155, h: 255, c: '#cbd5e1' },
+                { x: 920, y: 310, w: 130, h: 310, c: '#64748b' },
+                { x: 1070, y: 410, w: 150, h: 210, c: '#cbd5e1' }
+            ];
+            buildings.forEach((b) => {
+                sctx.fillStyle = b.c;
+                sctx.fillRect(b.x, b.y, b.w, b.h);
+                sctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+                for (let wy = b.y + 18; wy < b.y + b.h - 24; wy += 28) {
+                    for (let wx = b.x + 14; wx < b.x + b.w - 18; wx += 26) {
+                        sctx.fillRect(wx, wy, 14, 16);
+                    }
+                }
+            });
+
+            // Struktur rangka / crane proyek di tengah
+            sctx.strokeStyle = '#f97316';
+            sctx.lineWidth = 6;
+            sctx.beginPath();
+            sctx.moveTo(575, 620);
+            sctx.lineTo(575, 250);
+            sctx.moveTo(540, 265);
+            sctx.lineTo(760, 265);
+            sctx.moveTo(575, 265);
+            sctx.lineTo(680, 220);
+            sctx.lineTo(760, 265);
+            sctx.stroke();
+
+            sctx.lineWidth = 2.5;
+            sctx.beginPath();
+            sctx.moveTo(725, 265);
+            sctx.lineTo(725, 385);
+            sctx.stroke();
+
+            // Trotoar & lapangan kerja
+            sctx.fillStyle = '#94a3b8';
+            sctx.fillRect(0, 610, sc.width, 55);
+            sctx.fillStyle = '#475569';
+            sctx.fillRect(0, 665, sc.width, 295);
+
+            // Tekstur halus aspal
+            const roadGrad = sctx.createLinearGradient(0, 665, 0, 960);
+            roadGrad.addColorStop(0, '#334155');
+            roadGrad.addColorStop(1, '#0f172a');
+            sctx.fillStyle = roadGrad;
+            sctx.fillRect(0, 665, sc.width, 295);
+
+            // Marka jalan perspektif
+            sctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+            sctx.beginPath();
+            sctx.moveTo(626, 668);
+            sctx.lineTo(654, 668);
+            sctx.lineTo(684, 745);
+            sctx.lineTo(596, 745);
+            sctx.closePath();
+            sctx.fill();
+
+            sctx.beginPath();
+            sctx.moveTo(618, 790);
+            sctx.lineTo(662, 790);
+            sctx.lineTo(705, 920);
+            sctx.lineTo(575, 920);
+            sctx.closePath();
+            sctx.fill();
+
+            // Garis bahu jalan oranye/kuning
+            sctx.strokeStyle = '#fbbf24';
+            sctx.lineWidth = 8;
+            sctx.beginPath();
+            sctx.moveTo(260, 665);
+            sctx.lineTo(-40, 960);
+            sctx.moveTo(1020, 665);
+            sctx.lineTo(1320, 960);
+            sctx.stroke();
+
+            // Kerucut pengaman (traffic cones)
+            const drawCone = (x, y, s) => {
+                sctx.fillStyle = '#ea580c';
+                sctx.beginPath();
+                sctx.moveTo(x, y - 52 * s);
+                sctx.lineTo(x + 22 * s, y);
+                sctx.lineTo(x - 22 * s, y);
+                sctx.closePath();
+                sctx.fill();
+                sctx.fillStyle = '#f8fafc';
+                sctx.beginPath();
+                sctx.moveTo(x - 8 * s, y - 30 * s);
+                sctx.lineTo(x + 8 * s, y - 30 * s);
+                sctx.lineTo(x + 12 * s, y - 20 * s);
+                sctx.lineTo(x - 12 * s, y - 20 * s);
+                sctx.closePath();
+                sctx.fill();
+                sctx.fillStyle = '#1e293b';
+                sctx.fillRect(x - 26 * s, y, 52 * s, 7 * s);
+            };
+            drawCone(860, 725, 0.9);
+            drawCone(955, 760, 1.05);
+
+            // Label halus sudut bawah kanan hanya pada scene contoh
+            sctx.fillStyle = 'rgba(255,255,255,0.22)';
+            sctx.font = '600 18px Inter, sans-serif';
+            sctx.textAlign = 'right';
+            sctx.fillText('Foto Contoh — Unggah foto Anda sendiri untuk mengedit', 1245, 932);
+            sctx.textAlign = 'left';
+
+            return sc;
+        }
+
+        /**
+         * Sinkronisasi input tanggal & jam ke waktu perangkat saat ini
+         */
+        function syncCurrentDateTime(showMessage = false) {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const sec = String(now.getSeconds()).padStart(2, '0');
+
+            appState.date = `${yyyy}-${mm}-${dd}`;
+            appState.time = `${hh}:${min}:${sec}`;
+
+            const dateEl = document.getElementById('inputDate');
+            const timeEl = document.getElementById('inputTime');
+            if (dateEl) dateEl.value = appState.date;
+            if (timeEl) timeEl.value = appState.time;
+
+            // Sesuaikan zona waktu otomatis bila offset Indonesia
+            const offsetMin = -now.getTimezoneOffset();
+            let autoTz = '';
+            if (offsetMin === 420) autoTz = 'WIB';
+            else if (offsetMin === 480) autoTz = 'WITA';
+            else if (offsetMin === 540) autoTz = 'WIT';
+            if (autoTz) {
+                appState.timezone = autoTz;
+                const tzEl = document.getElementById('inputTimezone');
+                if (tzEl) tzEl.value = autoTz;
+            }
+
+            if (showMessage) {
+                renderCanvas();
+                showToast('Tanggal & jam disinkronkan ke waktu sekarang.', 'success');
+            }
+        }
+
+        /**
+         * Memformat tanggal sesuai opsi bahasa/format & hari
+         */
+        function getFormattedDate() {
+            if (!appState.date) return '';
+            const parts = appState.date.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return appState.date;
+
+            const [y, m, d] = parts;
+            const dateObj = new Date(y, m - 1, d);
+            const dayName = ID_DAYS[dateObj.getDay()] || '';
+            const dd = String(d).padStart(2, '0');
+            const mm = String(m).padStart(2, '0');
+
+            let formatted = '';
+            if (appState.dateFormat === 'slash') {
+                formatted = `${dd}/${mm}/${y}`;
+            } else if (appState.dateFormat === 'dash') {
+                formatted = `${y}-${mm}-${dd}`;
+            } else {
+                const monthShort = ID_MONTHS_SHORT[m - 1] || '';
+                formatted = `${d} ${monthShort} ${y}`;
+            }
+
+            return appState.showDayName && dayName ? `${dayName}, ${formatted}` : formatted;
+        }
+
+        /**
+         * Memformat jam sesuai opsi detik
+         */
+        function getFormattedTime() {
+            if (!appState.time) return '00:00';
+            const parts = appState.time.split(':');
+            const hh = (parts[0] || '00').padStart(2, '0');
+            const mm = (parts[1] || '00').padStart(2, '0');
+            const ss = (parts[2] || '00').padStart(2, '0');
+            return appState.showSeconds ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+        }
+
+        /**
+         * Normalisasi teks koordinat (decode URL, minus Unicode, spasi tak terlihat)
+         */
+        function normalizeCoordInput(rawInput) {
+            return String(rawInput || '')
+                .replace(/%2C/gi, ',')
+                .replace(/%20/gi, ' ')
+                .replace(/%2B/gi, '+')
+                .replace(/[\u2212\u2013\u2014]/g, '-')
+                .replace(/\u00A0/g, ' ')
+                .trim();
+        }
+
+        /**
+         * Mendeteksi tautan pendek Google Maps yang tidak memuat angka koordinat
+         */
+        function isShortGoogleMapsUrl(rawInput) {
+            return /(?:maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(rawInput || ''));
+        }
+
+        /**
+         * Parser koordinat fleksibel:
+         * Mendukung desimal bertanda, minus Unicode, koma desimal Indonesia, LU/LS/BT/BB,
+         * N/S/E/W di depan maupun belakang, DMS/DDM, label Lat/Lon, dan tautan Google Maps.
+         */
+        function parseCoordinates(rawInput) {
+            if (!rawInput || typeof rawInput !== 'string') return null;
+            const raw = normalizeCoordInput(rawInput);
+            if (!raw) return null;
+
+            const isValidPair = (lat, lng) => (
+                Number.isFinite(lat) && Number.isFinite(lng) &&
+                lat >= -85.0511 && lat <= 85.0511 &&
+                lng >= -180 && lng <= 180
+            );
+
+            const finalizePair = (a, b) => {
+                let lat = a;
+                let lng = b;
+                if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
+                    const tmp = lat;
+                    lat = lng;
+                    lng = tmp;
+                }
+                return isValidPair(lat, lng) ? { lat, lng } : null;
+            };
+
+            const applyDirection = (num, dir) => {
+                const d = (dir || '').toUpperCase();
+                if (d === 'S' || d === 'LS' || d === 'W' || d === 'BB') return -Math.abs(num);
+                if (d === 'N' || d === 'LU' || d === 'E' || d === 'BT') return Math.abs(num);
+                return num;
+            };
+
+            const orderByDirection = (first, second) => {
+                const isLngDir = (d) => d === 'E' || d === 'W' || d === 'BT' || d === 'BB';
+                const isLatDir = (d) => d === 'N' || d === 'S' || d === 'LU' || d === 'LS';
+                if (isLngDir(first.dir) && isLatDir(second.dir)) {
+                    return [second, first];
+                }
+                return [first, second];
+            };
+
+            // 1. Pola URL Google Maps lengkap
+            const urlPatterns = [
+                /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+                /@(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/,
+                /[?&](?:q|query|ll|center|sll)=(?:loc:)?(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/i,
+                /\/(?:place|search|dir\/[^/]*)\/(-?\d+(?:\.\d+)?),[\s+]*(-?\d+(?:\.\d+)?)/i
+            ];
+            for (const pattern of urlPatterns) {
+                const m = raw.match(pattern);
+                if (m) {
+                    const res = finalizePair(parseFloat(m[1]), parseFloat(m[2]));
+                    if (res) return res;
+                }
+            }
+
+            // 2. Format DMS / DDM dengan arah di depan maupun belakang
+            const dmsRegex = /(LU|LS|BT|BB|N|S|E|W)?\s*([+-]?\d+(?:[.,]\d+)?)\s*[°ºd]\s*(\d+(?:[.,]\d+)?)?\s*['’′m]?\s*(\d+(?:[.,]\d+)?)?\s*["”″]?\s*(LU|LS|BT|BB|N|S|E|W)?/gi;
+            const dmsMatches = [];
+            let dm;
+            while ((dm = dmsRegex.exec(raw)) !== null) {
+                if (dm[3] === undefined && dm[4] === undefined) continue;
+                const deg = parseFloat(dm[2].replace(',', '.'));
+                const min = dm[3] ? parseFloat(dm[3].replace(',', '.')) : 0;
+                const sec = dm[4] ? parseFloat(dm[4].replace(',', '.')) : 0;
+                if (!Number.isFinite(deg) || min >= 60 || sec >= 60) continue;
+
+                const dir = (dm[5] || dm[1] || '').toUpperCase();
+                let val = Math.abs(deg) + (min / 60) + (sec / 3600);
+                if (dir === 'S' || dir === 'LS' || dir === 'W' || dir === 'BB') {
+                    val = -val;
+                } else if (!dir && deg < 0) {
+                    val = -val;
+                }
+                dmsMatches.push({ val, dir });
+            }
+            if (dmsMatches.length >= 2) {
+                const [first, second] = orderByDirection(dmsMatches[0], dmsMatches[1]);
+                const res = finalizePair(first.val, second.val);
+                if (res) return res;
+            }
+
+            // Bersihkan label umum, kurung, dan simbol derajat
+            const cleaned = raw
+                .replace(/\b(?:lat|latitude|lintang|lon|lng|long|longitude|bujur)\s*[:=]?/gi, ' ')
+                .replace(/[()[\]°º]/g, ' ');
+
+            // 3. Format koma desimal Indonesia
+            const idCommaRegex = /(LU|LS|BT|BB|N|S|E|W)?\s*([+-]?\d+,\d{2,})\s*(LU|LS|BT|BB|N|S|E|W)?/gi;
+            const idTokens = [];
+            let ic;
+            while ((ic = idCommaRegex.exec(cleaned)) !== null) {
+                const num = parseFloat(ic[2].replace(',', '.'));
+                if (!Number.isFinite(num)) continue;
+                const dir = (ic[3] || ic[1] || '').toUpperCase();
+                idTokens.push({ val: applyDirection(num, dir), dir });
+            }
+            if (idTokens.length >= 2) {
+                const [first, second] = orderByDirection(idTokens[0], idTokens[1]);
+                const res = finalizePair(first.val, second.val);
+                if (res) return res;
+            }
+
+            // 4. Pola umum desimal bertitik
+            const tokenRegex = /(LU|LS|BT|BB|N|S|E|W)?\s*([+-]?\d+(?:\.\d+)?)\s*(LU|LS|BT|BB|N|S|E|W)?/gi;
+            const tokens = [];
+            let tm;
+            while ((tm = tokenRegex.exec(cleaned)) !== null) {
+                if (tm[2] === undefined) continue;
+                const numRaw = parseFloat(tm[2]);
+                if (!Number.isFinite(numRaw)) continue;
+                const dir = (tm[3] || tm[1] || '').toUpperCase();
+                const hasDecimal = tm[2].includes('.');
+                tokens.push({
+                    val: applyDirection(numRaw, dir),
+                    dir,
+                    scored: hasDecimal || Boolean(dir)
+                });
+            }
+
+            const preferredTokens = tokens.filter((t) => t.scored);
+            const candidateTokens = preferredTokens.length >= 2 ? preferredTokens : tokens;
+            if (candidateTokens.length >= 2) {
+                const [first, second] = orderByDirection(candidateTokens[0], candidateTokens[1]);
+                const res = finalizePair(first.val, second.val);
+                if (res) return res;
+            }
+
+            return null;
+        }
+
+        /**
+         * Konversi koordinat (lat, lng) ke indeks ubin Web Mercator pecahan
+         */
+        function latLngToTileFloat(lat, lng, zoom) {
+            const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
+            const latRad = (clampedLat * Math.PI) / 180;
+            const n = Math.pow(2, zoom);
+            const x = ((lng + 180) / 360) * n;
+            const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+            return { x, y };
+        }
+
+        /**
+         * Daftar penyedia ubin peta berdasarkan gaya (dengan cadangan multi-server CORS aman)
+         */
+        function getTileProviders(style) {
+            const esriStreet = {
+                name: 'Esri Street',
+                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`
+            };
+            const esriStreetAlt = {
+                name: 'Esri Alt',
+                url: (z, x, y) => `https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`
+            };
+            const esriTopo = {
+                name: 'Esri Topo',
+                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`
+            };
+            const esriSat = {
+                name: 'Esri Satelit',
+                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+                overlayUrl: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`
+            };
+            const osmDe = {
+                name: 'OSM DE',
+                url: (z, x, y) => `https://tile.openstreetmap.de/${z}/${x}/${y}.png`
+            };
+            const osmFr = {
+                name: 'OSM France',
+                url: (z, x, y) => `https://${['a', 'b', 'c'][(x + y) % 3]}.tile.openstreetmap.fr/osmfr/${z}/${x}/${y}.png`
+            };
+            const osmHot = {
+                name: 'OSM HOT',
+                url: (z, x, y) => `https://${['a', 'b', 'c'][(x + y) % 3]}.tile.openstreetmap.fr/hot/${z}/${x}/${y}.png`
+            };
+            const osmMain = {
+                name: 'OpenStreetMap',
+                url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
+            };
+
+            if (style === 'satellite') return [esriSat, esriStreet, esriTopo, osmDe];
+            if (style === 'topo') return [esriTopo, esriStreet, osmDe, osmFr];
+            if (style === 'osm') return [osmDe, osmFr, osmHot, osmMain, esriStreet];
+            return [esriStreet, esriStreetAlt, osmDe, osmFr, esriTopo, osmMain];
+        }
+
+        /**
+         * Helper memuat elemen <img> dengan Referer standar agar tidak diblokir server peta
+         */
+        function loadImageElement(url, timeoutMs = 4500) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.referrerPolicy = 'strict-origin-when-cross-origin';
+                let settled = false;
+
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    img.onload = null;
+                    img.onerror = null;
+                    img.src = '';
+                    reject(new Error('Timeout'));
+                }, timeoutMs);
+
+                img.onload = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve(img);
+                };
+
+                img.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    reject(new Error('CORS/Img gagal'));
+                };
+
+                img.src = url;
+            });
+        }
+
+        /**
+         * Memuat satu ubin peta secara aman untuk Canvas (tanpa tainted canvas & tahan CSP)
+         */
+        function loadTileSafe(url) {
+            if (tileCache.has(url)) return tileCache.get(url);
+
+            const promise = (async () => {
+                try {
+                    return await loadImageElement(url, 4500);
+                } catch (_imgErr) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 4500);
+                    try {
+                        const res = await fetch(url, {
+                            mode: 'cors',
+                            credentials: 'omit',
+                            referrerPolicy: 'strict-origin-when-cross-origin',
+                            signal: controller.signal
+                        });
+                        clearTimeout(timer);
+
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+                        if (contentType && !contentType.includes('image')) {
+                            throw new Error('Respons bukan gambar');
+                        }
+
+                        const blob = await res.blob();
+                        if (typeof createImageBitmap === 'function') {
+                            return await createImageBitmap(blob);
+                        }
+
+                        const objectUrl = URL.createObjectURL(blob);
+                        return await new Promise((resolve, reject) => {
+                            const img = new Image();
+                            img.onload = () => {
+                                URL.revokeObjectURL(objectUrl);
+                                resolve(img);
+                            };
+                            img.onerror = () => {
+                                URL.revokeObjectURL(objectUrl);
+                                reject(new Error('Decode gagal'));
+                            };
+                            img.src = objectUrl;
+                        });
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+            })();
+
+            tileCache.set(url, promise);
+            promise.catch(() => {
+                tileCache.delete(url);
+            });
+            return promise;
+        }
+
+        /**
+         * Memperbarui label status peta & tooltip diagnostik di Panel 1
+         */
+        function updateMapStatusUI(text, tone = 'muted', tooltip = '') {
+            const el = document.getElementById('mapStatusText');
+            if (!el) return;
+            const toneClass = {
+                ok: 'text-emerald-400',
+                loading: 'text-amber-400',
+                error: 'text-rose-400',
+                muted: 'text-slate-400'
+            };
+            el.className = `text-[10px] font-medium shrink-0 ${toneClass[tone] || toneClass.muted}`;
+            el.textContent = text;
+            el.title = tooltip || text;
+        }
+
+        /**
+         * Merakit ubin peta menjadi satu offscreen canvas terpusat tepat di titik (lat, lng)
+         */
+        async function buildMapTileCanvas(lat, lng, zoom, style, provider) {
+            const size = 384;
+            const tileSize = 256;
+            const n = Math.pow(2, zoom);
+            const center = latLngToTileFloat(lat, lng, zoom);
+            const centerTileX = Math.floor(center.x);
+            const centerTileY = Math.floor(center.y);
+            const offsetX = (center.x - centerTileX) * tileSize;
+            const offsetY = (center.y - centerTileY) * tileSize;
+            const baseOriginX = Math.round(size / 2 - offsetX);
+            const baseOriginY = Math.round(size / 2 - offsetY);
+
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = size;
+            offCanvas.height = size;
+            const octx = offCanvas.getContext('2d');
+            octx.fillStyle = '#0f172a';
+            octx.fillRect(0, 0, size, size);
+
+            const tasks = [];
+            for (let dy = -1; dy <= 1; dy++) {
+                for (let dx = -1; dx <= 1; dx++) {
+                    const tx = ((centerTileX + dx) % n + n) % n;
+                    const ty = centerTileY + dy;
+                    if (ty < 0 || ty >= n) continue;
+
+                    const drawX = baseOriginX + dx * tileSize;
+                    const drawY = baseOriginY + dy * tileSize;
+                    if (drawX + tileSize <= 0 || drawX >= size || drawY + tileSize <= 0 || drawY >= size) continue;
+
+                    tasks.push({ tx, ty, drawX, drawY });
+                }
+            }
+
+            let loadedCount = 0;
+            let lastErrMsg = '';
+            await Promise.all(tasks.map(async (t) => {
+                try {
+                    const baseImg = await loadTileSafe(provider.url(zoom, t.tx, t.ty));
+                    octx.drawImage(baseImg, t.drawX, t.drawY, tileSize, tileSize);
+                    loadedCount++;
+
+                    if (provider.overlayUrl) {
+                        try {
+                            const overlayImg = await loadTileSafe(provider.overlayUrl(zoom, t.tx, t.ty));
+                            octx.drawImage(overlayImg, t.drawX, t.drawY, tileSize, tileSize);
+                        } catch (_ovErr) {
+                            // Lapisan label opsional, abaikan bila gagal
+                        }
+                    }
+                } catch (err) {
+                    lastErrMsg = err && err.message ? err.message : 'Gagal memuat ubin';
+                }
+            }));
+
+            if (loadedCount === 0) {
+                throw new Error(lastErrMsg || 'Tidak ada ubin berhasil dimuat');
+            }
+            return offCanvas;
+        }
+
+        /**
+         * Memicu pembaruan peta mini sesuai teks koordinat terbaru
+         */
+        async function updateMiniMap(coordText, force = false) {
+            const hintEl = document.getElementById('parsedCoordsHint');
+
+            if (isShortGoogleMapsUrl(coordText)) {
+                mapState.status = 'invalid';
+                mapState.canvas = null;
+                mapState.lastError = 'Link pendek tidak memuat angka koordinat';
+                if (hintEl) {
+                    hintEl.textContent = 'Link pendek maps.app.goo.gl tidak memuat angka • Buka di Maps lalu salin koordinatnya';
+                    hintEl.className = 'text-[10px] font-mono text-amber-400 truncate';
+                }
+                updateMapStatusUI('Gunakan koordinat angka', 'error', mapState.lastError);
+                renderCanvas();
+                return;
+            }
+
+            const parsed = parseCoordinates(coordText);
+            if (!parsed) {
+                mapState.status = 'invalid';
+                mapState.canvas = null;
+                mapState.lastError = 'Format koordinat tidak dikenali';
+                if (hintEl) {
+                    hintEl.textContent = 'Format belum dikenali • Contoh: -3.3186, 114.5944 atau klik Cari di Peta';
+                    hintEl.className = 'text-[10px] font-mono text-rose-400 truncate';
+                }
+                updateMapStatusUI('Koordinat tidak valid', 'error', mapState.lastError);
+                renderCanvas();
+                return;
+            }
+
+            if (hintEl) {
+                hintEl.textContent = `Pin: ${parsed.lat.toFixed(6)}, ${parsed.lng.toFixed(6)} • Mendukung desimal, DMS, LS/BT & link Maps`;
+                hintEl.className = 'text-[10px] font-mono text-emerald-400/90 truncate';
+            }
+
+            if (!appState.showMiniMap) {
+                updateMapStatusUI('Peta nonaktif', 'muted');
+                return;
+            }
+
+            const coordsChanged = (
+                Math.abs(parsed.lat - mapState.lat) >= 1e-6 ||
+                Math.abs(parsed.lng - mapState.lng) >= 1e-6
+            );
+            const sameMap = (
+                !coordsChanged &&
+                appState.mapZoom === mapState.zoom &&
+                appState.mapStyle === mapState.style &&
+                mapState.status === 'ready' &&
+                mapState.canvas
+            );
+            if (!force && sameMap) return;
+
+            const currentReq = ++mapState.reqId;
+            if (coordsChanged) {
+                mapState.canvas = null;
+            }
+            mapState.status = 'loading';
+            mapState.lastError = '';
+            mapState.lat = parsed.lat;
+            mapState.lng = parsed.lng;
+            mapState.zoom = appState.mapZoom;
+            mapState.style = appState.mapStyle;
+            updateMapStatusUI('Memuat peta...', 'loading');
+            renderCanvas();
+
+            const providers = getTileProviders(appState.mapStyle);
+            let errorDetail = '';
+            for (const provider of providers) {
+                if (currentReq !== mapState.reqId) return;
+                try {
+                    const resultCanvas = await buildMapTileCanvas(parsed.lat, parsed.lng, appState.mapZoom, appState.mapStyle, provider);
+                    if (currentReq !== mapState.reqId) return;
+                    mapState.canvas = resultCanvas;
+                    mapState.providerName = provider.name;
+                    mapState.status = 'ready';
+                    mapState.lastError = '';
+                    updateMapStatusUI(`Aktif (${provider.name})`, 'ok', `Sumber ubin: ${provider.name}`);
+                    renderCanvas();
+                    return;
+                } catch (err) {
+                    errorDetail = `${provider.name}: ${err && err.message ? err.message : 'gagal'}`;
+                }
+            }
+
+            if (currentReq !== mapState.reqId) return;
+            mapState.status = 'error';
+            mapState.canvas = null;
+            mapState.lastError = errorDetail || 'Semua server peta diblokir/offline';
+            if (hintEl) {
+                hintEl.textContent = `Gagal memuat ubin (${mapState.lastError}) • Coba ganti gaya peta atau muat ulang`;
+                hintEl.className = 'text-[10px] font-mono text-rose-400 truncate';
+            }
+            updateMapStatusUI('Offline / diblokir', 'error', mapState.lastError);
+            renderCanvas();
+        }
+
+        /**
+         * Menggambar peta koordinat di sudut kiri atas
+         * Mengembalikan tinggi area yang ditempati agar watermark posisi TL tidak bertabrakan
+         */
+        function drawTopLeftMiniMap(pad, unit) {
+            if (!appState.showMiniMap) return 0;
+
+            const boxSize = Math.round(Math.max(130, Math.min(260, 178 * unit)));
+            const radius = Math.round(14 * unit);
+            const x = pad;
+            const y = pad;
+
+            ctx.save();
+            // Bayangan luar kotak peta
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 16 * unit;
+            ctx.shadowOffsetY = 5 * unit;
+            ctx.fillStyle = '#0f172a';
+            roundRectPath(ctx, x, y, boxSize, boxSize, radius);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            roundRectPath(ctx, x, y, boxSize, boxSize, radius);
+            ctx.clip();
+
+            if (mapState.canvas && mapState.status === 'ready') {
+                ctx.drawImage(mapState.canvas, x, y, boxSize, boxSize);
+            } else {
+                // Latar fallback grid koordinat ketika loading / offline / invalid
+                const bgGrad = ctx.createLinearGradient(x, y, x + boxSize, y + boxSize);
+                bgGrad.addColorStop(0, '#1e293b');
+                bgGrad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(x, y, boxSize, boxSize);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+                ctx.lineWidth = Math.max(1, unit);
+                const step = boxSize / 5;
+                for (let i = 1; i < 5; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + i * step, y);
+                    ctx.lineTo(x + i * step, y + boxSize);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + i * step);
+                    ctx.lineTo(x + boxSize, y + i * step);
+                    ctx.stroke();
+                }
+
+                // Teks status ringkas di atas pin
+                const fallbackLabel = mapState.status === 'loading'
+                    ? 'Memuat peta...'
+                    : (mapState.status === 'invalid' ? 'Koordinat invalid' : 'Peta offline');
+                ctx.font = `600 ${Math.round(11 * unit)}px ${appState.fontFamily}`;
+                ctx.fillStyle = mapState.status === 'error' ? '#fda4af' : '#cbd5e1';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(fallbackLabel, x + boxSize / 2, y + 10 * unit);
+            }
+
+            // Pin lokasi di tengah persis titik koordinat
+            const cx = x + boxSize / 2;
+            const cy = y + boxSize / 2;
+
+            // Lingkaran radar halus
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18 * unit, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.2, 1.5 * unit);
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.7)';
+            ctx.stroke();
+
+            // Ikon pin tetes air
+            const pinR = 8 * unit;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.bezierCurveTo(cx - pinR * 1.45, cy - pinR * 1.2, cx - pinR * 1.35, cy - pinR * 2.55, cx, cy - pinR * 2.55);
+            ctx.bezierCurveTo(cx + pinR * 1.35, cy - pinR * 2.55, cx + pinR * 1.45, cy - pinR * 1.2, cx, cy);
+            ctx.closePath();
+            ctx.fillStyle = '#f97316';
+            ctx.fill();
+            ctx.lineWidth = Math.max(1.4, 1.8 * unit);
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy - pinR * 1.55, pinR * 0.42, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            // Pita label koordinat di bagian bawah peta
+            const stripH = Math.round(24 * unit);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.fillRect(x, y + boxSize - stripH, boxSize, stripH);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = `600 ${Math.round(9.5 * unit)}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const coordChip = (mapState.status === 'invalid')
+                ? 'Cek format GPS'
+                : `${mapState.lat.toFixed(4)}, ${mapState.lng.toFixed(4)}`;
+            ctx.fillText(coordChip, x + boxSize / 2, y + boxSize - stripH / 2 + 0.5);
+
+            ctx.restore();
+
+            // Bingkai luar putih tipis
+            ctx.save();
+            ctx.lineWidth = Math.max(2, 2.5 * unit);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            roundRectPath(ctx, x, y, boxSize, boxSize, radius);
+            ctx.stroke();
+            ctx.restore();
+
+            return boxSize;
+        }
+
+        /**
+         * Menggambar cap "Timemark" (Time oranye, mark putih) + "Foto 100% akurat" di sudut kanan atas
+         */
+        function drawTopRightBrandStamp(cw, pad, unit) {
+            if (!appState.showBrandStamp) return 0;
+
+            const rawTitle = (appState.brandText || '').trim();
+            const rawSub = (appState.verifyCode || '').trim();
+            if (!rawTitle && !rawSub) return 0;
+
+            const titleFontSize = Math.round(27 * unit);
+            const subFontSize = Math.round(12.5 * unit);
+            const padX = Math.round(14 * unit);
+            const padY = Math.round(9 * unit);
+
+            // Pecah bagian oranye & putih (default: "Time" oranye + "mark" putih)
+            let partOrange = rawTitle;
+            let partWhite = '';
+            const tmMatch = rawTitle.match(/^(time)(mark.*)$/i);
+            if (tmMatch) {
+                partOrange = tmMatch[1];
+                partWhite = tmMatch[2];
+            } else if (rawTitle.includes(' ')) {
+                const firstSpace = rawTitle.indexOf(' ');
+                partOrange = rawTitle.slice(0, firstSpace);
+                partWhite = rawTitle.slice(firstSpace);
+            }
+
+            ctx.save();
+            ctx.font = `800 ${titleFontSize}px ${appState.fontFamily}`;
+            const wOrange = partOrange ? ctx.measureText(partOrange).width : 0;
+            const wWhite = partWhite ? ctx.measureText(partWhite).width : 0;
+            const titleW = wOrange + wWhite;
+
+            ctx.font = `600 ${subFontSize}px ${appState.fontFamily}`;
+            const subW = rawSub ? ctx.measureText(rawSub).width : 0;
+
+            const contentW = Math.max(titleW, subW);
+            const boxW = contentW + padX * 2;
+            const titleH = rawTitle ? titleFontSize * 1.12 : 0;
+            const subH = rawSub ? subFontSize * 1.25 : 0;
+            const gap = (rawTitle && rawSub) ? Math.round(3 * unit) : 0;
+            const boxH = padY * 2 + titleH + gap + subH;
+
+            const boxX = cw - pad - boxW;
+            const boxY = pad;
+
+            // Latar belakang kaca gelap lembut agar terbaca jelas di langit terang
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 12 * unit;
+            ctx.fillStyle = `rgba(15, 23, 42, ${Math.max(0.28, appState.bgOpacity * 0.65)})`;
+            roundRectPath(ctx, boxX, boxY, boxW, boxH, Math.round(12 * unit));
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = Math.max(1, unit);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            roundRectPath(ctx, boxX, boxY, boxW, boxH, Math.round(12 * unit));
+            ctx.stroke();
+
+            // Judul Cap rata kanan di dalam kartu
+            const rightTextX = boxX + boxW - padX;
+            let cursorY = boxY + padY;
+
+            if (rawTitle) {
+                ctx.font = `800 ${titleFontSize}px ${appState.fontFamily}`;
+                ctx.textBaseline = 'top';
+                ctx.textAlign = 'left';
+
+                const startX = rightTextX - titleW;
+                if (partOrange) {
+                    ctx.fillStyle = '#f97316';
+                    ctx.fillText(partOrange, startX, cursorY);
+                }
+                if (partWhite) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(partWhite, startX + wOrange, cursorY);
+                }
+                cursorY += titleH + gap;
+            }
+
+            if (rawSub) {
+                ctx.font = `600 ${subFontSize}px ${appState.fontFamily}`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+                ctx.fillText(rawSub, rightTextX, cursorY);
+            }
+
+            ctx.restore();
+            return boxH;
+        }
+
+        /**
+         * Menggambar logo perusahaan di sudut bawah yang kosong agar tidak bertabrakan
+         */
+        function drawOptionalLogo(cw, ch, pad, unit) {
+            if (!appState.logoImage) return;
+
+            const maxLogoSize = Math.round(92 * unit);
+            const natW = appState.logoImage.naturalWidth || appState.logoImage.width || 1;
+            const natH = appState.logoImage.naturalHeight || appState.logoImage.height || 1;
+            const ratio = Math.min(maxLogoSize / natW, maxLogoSize / natH);
+            const drawW = Math.round(natW * ratio);
+            const drawH = Math.round(natH * ratio);
+
+            // Jika watermark di kanan bawah, taruh logo di kiri bawah; sebaliknya di kanan bawah
+            const placeLeft = appState.position === 'br';
+            const x = placeLeft ? pad : cw - pad - drawW;
+            const y = ch - pad - drawH;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 10 * unit;
+            ctx.drawImage(appState.logoImage, x, y, drawW, drawH);
+            ctx.restore();
+        }
+
+        /**
+         * Mengumpulkan daftar baris metadata aktif (alamat, koordinat, cuaca, proyek, petugas, catatan)
+         */
+        function getActiveInfoLines() {
+            const lines = [];
+            if (appState.showProject && appState.project.trim()) {
+                lines.push({ icon: '•', label: '', text: appState.project.trim(), bold: true, color: '#ffffff' });
+            }
+            if (appState.showLocation && appState.address.trim()) {
+                lines.push({ icon: '📍', label: '', text: appState.address.trim(), bold: false, color: '#f1f5f9' });
+            }
+            if (appState.showCoords && appState.coords.trim()) {
+                lines.push({ icon: '🧭', label: '', text: appState.coords.trim(), bold: false, color: '#e2e8f0', mono: true });
+            }
+            if (appState.showWeather && appState.weather.trim()) {
+                lines.push({ icon: '☀', label: '', text: appState.weather.trim(), bold: false, color: '#fde68a' });
+            }
+            if (appState.showAuthor && appState.author.trim()) {
+                lines.push({ icon: '👤', label: 'Petugas: ', text: appState.author.trim(), bold: false, color: '#e2e8f0' });
+            }
+            if (appState.showNotes && appState.notes.trim()) {
+                lines.push({ icon: '📝', label: '', text: appState.notes.trim(), bold: false, color: '#cbd5e1' });
+            }
+            return lines;
+        }
+
+        /**
+         * Menghitung koordinat X/Y watermark utama agar tidak menutupi peta kiri atas atau cap kanan atas
+         */
+        function computeWatermarkAnchor(cw, ch, boxW, boxH, pad, topLeftMapH, topRightStampH, unit) {
+            const gap = Math.round(14 * unit);
+            let x = pad;
+            let y = ch - pad - boxH;
+
+            if (appState.position === 'tr') {
+                x = cw - pad - boxW;
+                y = pad + (topRightStampH > 0 ? topRightStampH + gap : 0);
+            } else if (appState.position === 'tl') {
+                x = pad;
+                y = pad + (topLeftMapH > 0 ? topLeftMapH + gap : 0);
+            } else if (appState.position === 'br') {
+                x = cw - pad - boxW;
+                y = ch - pad - boxH;
+            }
+
+            // Pastikan selalu berada di dalam batas canvas
+            x = Math.max(pad, Math.min(cw - pad - boxW, x));
+            y = Math.max(pad, Math.min(ch - pad - boxH, y));
+            return { x, y };
+        }
+
+        /**
+         * Template 1: Klasik Timemark (jam besar + garis aksen vertikal)
+         */
+        function drawTemplateClassic(cw, ch, pad, unit, topLeftMapH, topRightStampH) {
+            const maxBoxW = Math.min(Math.round(580 * unit), cw - pad * 2);
+            const padX = Math.round(18 * unit);
+            const padY = Math.round(14 * unit);
+            const barW = Math.round(6 * unit);
+            const barGap = Math.round(14 * unit);
+            const innerW = Math.max(120, maxBoxW - padX * 2 - barW - barGap);
+
+            const timeStr = getFormattedTime();
+            const tzStr = appState.timezone ? ` ${appState.timezone}` : '';
+            const dateStr = getFormattedDate();
+            const badgeStr = (appState.showBadge && appState.badgeText.trim()) ? appState.badgeText.trim().toUpperCase() : '';
+            const items = getActiveInfoLines();
+
+            const badgeFs = Math.round(11 * unit);
+            const timeFs = Math.round(54 * unit);
+            const tzFs = Math.round(18 * unit);
+            const dateFs = Math.round(18 * unit);
+            const metaFs = Math.round(14.5 * unit);
+            const metaLH = Math.round(21 * unit);
+
+            // Ukur seluruh teks yang sudah dibungkus
+            const wrappedItems = [];
+            let measuredMaxW = 0;
+
+            if (badgeStr) {
+                ctx.font = `800 ${badgeFs}px ${appState.fontFamily}`;
+                measuredMaxW = Math.max(measuredMaxW, ctx.measureText(badgeStr).width + 20 * unit);
+            }
+
+            ctx.font = `800 ${timeFs}px ${appState.fontFamily}`;
+            const timeW = ctx.measureText(timeStr).width;
+            ctx.font = `700 ${tzFs}px ${appState.fontFamily}`;
+            const tzW = tzStr ? ctx.measureText(tzStr).width : 0;
+            measuredMaxW = Math.max(measuredMaxW, timeW + tzW);
+
+            if (dateStr) {
+                ctx.font = `600 ${dateFs}px ${appState.fontFamily}`;
+                measuredMaxW = Math.max(measuredMaxW, ctx.measureText(dateStr).width);
+            }
+
+            for (const item of items) {
+                const fontFam = item.mono ? '"JetBrains Mono", monospace' : appState.fontFamily;
+                const fontWeight = item.bold ? '700' : '500';
+                ctx.font = `${fontWeight} ${metaFs}px ${fontFam}`;
+                const prefix = item.label || '';
+                const lines = wrapTextLines(ctx, prefix + item.text, innerW - 22 * unit, 3);
+                lines.forEach((ln) => {
+                    measuredMaxW = Math.max(measuredMaxW, ctx.measureText(ln).width + 22 * unit);
+                });
+                wrappedItems.push({ item, lines, fontFam, fontWeight });
+            }
+
+            const contentW = Math.min(innerW, Math.max(220 * unit, measuredMaxW));
+            const boxW = contentW + padX * 2 + barW + barGap;
+
+            let totalH = padY * 2;
+            if (badgeStr) totalH += badgeFs + 14 * unit;
+            totalH += timeFs * 0.96;
+            if (dateStr) totalH += 6 * unit + dateFs * 1.15;
+            if (wrappedItems.length > 0) totalH += 10 * unit;
+            for (const wi of wrappedItems) {
+                totalH += wi.lines.length * metaLH + 4 * unit;
+            }
+
+            const { x, y } = computeWatermarkAnchor(cw, ch, boxW, totalH, pad, topLeftMapH, topRightStampH, unit);
+
+            // Latar belakang translucent
+            if (appState.bgOpacity > 0.01) {
+                ctx.save();
+                ctx.fillStyle = `rgba(15, 23, 42, ${appState.bgOpacity})`;
+                roundRectPath(ctx, x, y, boxW, totalH, Math.round(14 * unit));
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // Garis aksen vertikal kiri
+            ctx.save();
+            ctx.fillStyle = appState.accentColor;
+            roundRectPath(ctx, x + padX, y + padY, barW, totalH - padY * 2, barW / 2);
+            ctx.fill();
+            ctx.restore();
+
+            const tx = x + padX + barW + barGap;
+            let ty = y + padY;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+            ctx.shadowBlur = appState.bgOpacity < 0.25 ? 6 * unit : 0;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+
+            // Badge status
+            if (badgeStr) {
+                ctx.font = `800 ${badgeFs}px ${appState.fontFamily}`;
+                const bW = ctx.measureText(badgeStr).width + 18 * unit;
+                const bH = badgeFs + 10 * unit;
+                ctx.fillStyle = appState.accentColor;
+                roundRectPath(ctx, tx, ty, bW, bH, Math.round(6 * unit));
+                ctx.fill();
+                ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff';
+                ctx.fillText(badgeStr, tx + 9 * unit, ty + 5 * unit);
+                ty += bH + 6 * unit;
+            }
+
+            // Jam utama + zona waktu
+            ctx.font = `800 ${timeFs}px ${appState.fontFamily}`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(timeStr, tx, ty - 2 * unit);
+            if (tzStr) {
+                ctx.font = `700 ${tzFs}px ${appState.fontFamily}`;
+                ctx.fillStyle = appState.accentColor;
+                ctx.fillText(tzStr, tx + timeW + 2 * unit, ty + (timeFs - tzFs) * 0.72);
+            }
+            ty += timeFs * 0.96;
+
+            // Tanggal
+            if (dateStr) {
+                ty += 6 * unit;
+                ctx.font = `600 ${dateFs}px ${appState.fontFamily}`;
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(dateStr, tx, ty);
+                ty += dateFs * 1.15;
+            }
+
+            // Metadata
+            if (wrappedItems.length > 0) ty += 10 * unit;
+            for (const wi of wrappedItems) {
+                ctx.font = `${wi.fontWeight} ${metaFs}px ${wi.fontFam}`;
+                ctx.fillStyle = wi.item.color;
+                ctx.fillText(wi.item.icon, tx, ty);
+                wi.lines.forEach((line, idx) => {
+                    ctx.fillText(line, tx + 22 * unit, ty + idx * metaLH);
+                });
+                ty += wi.lines.length * metaLH + 4 * unit;
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Template 2: Kartu Laporan (kotak terstruktur dengan header warna aksen)
+         */
+        function drawTemplateCard(cw, ch, pad, unit, topLeftMapH, topRightStampH) {
+            const boxW = Math.min(Math.round(520 * unit), cw - pad * 2);
+            const padX = Math.round(18 * unit);
+            const padY = Math.round(13 * unit);
+            const innerW = Math.max(120, boxW - padX * 2);
+
+            const badgeStr = (appState.showBadge && appState.badgeText.trim())
+                ? appState.badgeText.trim().toUpperCase()
+                : 'LAPORAN TIMEMARK';
+            const timeStr = `${getFormattedTime()}${appState.timezone ? ` ${appState.timezone}` : ''}`;
+            const dateStr = getFormattedDate();
+            const items = getActiveInfoLines();
+
+            const headerFs = Math.round(12.5 * unit);
+            const timeFs = Math.round(36 * unit);
+            const dateFs = Math.round(15 * unit);
+            const metaFs = Math.round(14 * unit);
+            const metaLH = Math.round(20 * unit);
+
+            const wrappedItems = items.map((item) => {
+                const fontFam = item.mono ? '"JetBrains Mono", monospace' : appState.fontFamily;
+                const fontWeight = item.bold ? '700' : '500';
+                ctx.font = `${fontWeight} ${metaFs}px ${fontFam}`;
+                const lines = wrapTextLines(ctx, (item.label || '') + item.text, innerW - 22 * unit, 3);
+                return { item, lines, fontFam, fontWeight };
+            });
+
+            const headerH = Math.round(36 * unit);
+            let bodyH = padY * 2 + timeFs * 1.15;
+            if (dateStr) bodyH += dateFs * 1.25 + 4 * unit;
+            if (wrappedItems.length > 0) bodyH += 12 * unit;
+            wrappedItems.forEach((wi) => {
+                bodyH += wi.lines.length * metaLH + 5 * unit;
+            });
+
+            const totalH = headerH + bodyH;
+            const { x, y } = computeWatermarkAnchor(cw, ch, boxW, totalH, pad, topLeftMapH, topRightStampH, unit);
+            const radius = Math.round(14 * unit);
+
+            ctx.save();
+            // Wadah kartu
+            ctx.shadowColor = 'rgba(0,0,0,0.4)';
+            ctx.shadowBlur = 16 * unit;
+            ctx.fillStyle = `rgba(15, 23, 42, ${Math.max(0.25, appState.bgOpacity)})`;
+            roundRectPath(ctx, x, y, boxW, totalH, radius);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            roundRectPath(ctx, x, y, boxW, totalH, radius);
+            ctx.clip();
+
+            // Header strip
+            ctx.fillStyle = appState.accentColor;
+            ctx.fillRect(x, y, boxW, headerH);
+            ctx.font = `800 ${headerFs}px ${appState.fontFamily}`;
+            ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeStr, x + padX, y + headerH / 2 + 0.5);
+
+            // Isi kartu
+            let cy = y + headerH + padY;
+            ctx.textBaseline = 'top';
+            ctx.font = `800 ${timeFs}px ${appState.fontFamily}`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(timeStr, x + padX, cy);
+            cy += timeFs * 1.15;
+
+            if (dateStr) {
+                ctx.font = `600 ${dateFs}px ${appState.fontFamily}`;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(dateStr, x + padX, cy);
+                cy += dateFs * 1.25 + 4 * unit;
+            }
+
+            if (wrappedItems.length > 0) {
+                ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.fillRect(x + padX, cy + 4 * unit, innerW, Math.max(1, unit));
+                cy += 12 * unit;
+            }
+
+            wrappedItems.forEach((wi) => {
+                ctx.font = `${wi.fontWeight} ${metaFs}px ${wi.fontFam}`;
+                ctx.fillStyle = wi.item.color;
+                ctx.fillText(wi.item.icon, x + padX, cy);
+                wi.lines.forEach((line, idx) => {
+                    ctx.fillText(line, x + padX + 22 * unit, cy + idx * metaLH);
+                });
+                cy += wi.lines.length * metaLH + 5 * unit;
+            });
+
+            ctx.restore();
+
+            // Border halus kartu
+            ctx.save();
+            ctx.lineWidth = Math.max(1, unit);
+            ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+            roundRectPath(ctx, x, y, boxW, totalH, radius);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * Template 3: Absensi / Shift (fokus pada status kerja & jam kontras)
+         */
+        function drawTemplateAttendance(cw, ch, pad, unit, topLeftMapH, topRightStampH) {
+            const boxW = Math.min(Math.round(470 * unit), cw - pad * 2);
+            const padX = Math.round(18 * unit);
+            const padY = Math.round(14 * unit);
+            const innerW = Math.max(120, boxW - padX * 2);
+
+            const statusStr = (appState.showBadge && appState.badgeText.trim())
+                ? appState.badgeText.trim().toUpperCase()
+                : 'ABSENSI';
+            const timeStr = getFormattedTime();
+            const tzStr = appState.timezone || '';
+            const dateStr = getFormattedDate();
+            const items = getActiveInfoLines();
+
+            const statusFs = Math.round(13 * unit);
+            const timeFs = Math.round(46 * unit);
+            const dateFs = Math.round(15.5 * unit);
+            const metaFs = Math.round(13.5 * unit);
+            const metaLH = Math.round(19 * unit);
+
+            const wrappedItems = items.map((item) => {
+                const fontFam = item.mono ? '"JetBrains Mono", monospace' : appState.fontFamily;
+                const fontWeight = item.bold ? '700' : '500';
+                ctx.font = `${fontWeight} ${metaFs}px ${fontFam}`;
+                const lines = wrapTextLines(ctx, (item.label || '') + item.text, innerW - 20 * unit, 2);
+                return { item, lines, fontFam, fontWeight };
+            });
+
+            let totalH = padY * 2 + statusFs + 18 * unit + timeFs * 1.05;
+            if (dateStr) totalH += dateFs * 1.2 + 6 * unit;
+            if (wrappedItems.length > 0) totalH += 8 * unit;
+            wrappedItems.forEach((wi) => {
+                totalH += wi.lines.length * metaLH + 4 * unit;
+            });
+
+            const { x, y } = computeWatermarkAnchor(cw, ch, boxW, totalH, pad, topLeftMapH, topRightStampH, unit);
+
+            ctx.save();
+            ctx.fillStyle = `rgba(15, 23, 42, ${Math.max(0.3, appState.bgOpacity)})`;
+            roundRectPath(ctx, x, y, boxW, totalH, Math.round(16 * unit));
+            ctx.fill();
+            ctx.lineWidth = Math.max(2, 2.2 * unit);
+            ctx.strokeStyle = appState.accentColor;
+            roundRectPath(ctx, x, y, boxW, totalH, Math.round(16 * unit));
+            ctx.stroke();
+
+            let cy = y + padY;
+            ctx.textBaseline = 'top';
+            ctx.textAlign = 'left';
+
+            // Pill status + titik indikator
+            ctx.font = `800 ${statusFs}px ${appState.fontFamily}`;
+            const pillW = ctx.measureText(statusStr).width + 32 * unit;
+            const pillH = statusFs + 12 * unit;
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            roundRectPath(ctx, x + padX, cy, pillW, pillH, pillH / 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + padX + 12 * unit, cy + pillH / 2, 4.5 * unit, 0, Math.PI * 2);
+            ctx.fillStyle = appState.accentColor;
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(statusStr, x + padX + 22 * unit, cy + 6 * unit);
+
+            if (tzStr) {
+                ctx.textAlign = 'right';
+                ctx.font = `700 ${Math.round(14 * unit)}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = appState.accentColor;
+                ctx.fillText(tzStr, x + boxW - padX, cy + 5 * unit);
+                ctx.textAlign = 'left';
+            }
+            cy += pillH + 8 * unit;
+
+            // Jam besar
+            ctx.font = `800 ${timeFs}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(timeStr, x + padX, cy);
+            cy += timeFs * 1.05;
+
+            if (dateStr) {
+                ctx.font = `600 ${dateFs}px ${appState.fontFamily}`;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(dateStr, x + padX, cy);
+                cy += dateFs * 1.2 + 6 * unit;
+            }
+
+            if (wrappedItems.length > 0) {
+                ctx.fillStyle = 'rgba(255,255,255,0.18)';
+                ctx.fillRect(x + padX, cy, innerW, Math.max(1, unit));
+                cy += 8 * unit;
+            }
+
+            wrappedItems.forEach((wi) => {
+                ctx.font = `${wi.fontWeight} ${metaFs}px ${wi.fontFam}`;
+                ctx.fillStyle = wi.item.color;
+                ctx.fillText(wi.item.icon, x + padX, cy);
+                wi.lines.forEach((line, idx) => {
+                    ctx.fillText(line, x + padX + 20 * unit, cy + idx * metaLH);
+                });
+                cy += wi.lines.length * metaLH + 4 * unit;
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * Template 4: Minimalis Bar (strip tipis & elegan di sisi bawah/atas foto)
+         */
+        function drawTemplateMinimal(cw, ch, pad, unit, topLeftMapH, topRightStampH) {
+            const isTop = appState.position === 'tl' || appState.position === 'tr';
+            const barH = Math.round(78 * unit);
+            const y = isTop
+                ? Math.max(pad + (topLeftMapH || topRightStampH ? Math.max(topLeftMapH, topRightStampH) + 12 * unit : 0), 0)
+                : ch - barH;
+
+            ctx.save();
+            ctx.fillStyle = `rgba(15, 23, 42, ${Math.max(0.35, appState.bgOpacity)})`;
+            ctx.fillRect(0, y, cw, barH);
+            ctx.fillStyle = appState.accentColor;
+            ctx.fillRect(0, isTop ? y + barH - Math.max(3, 3 * unit) : y, cw, Math.max(3, 3 * unit));
+
+            const timeStr = `${getFormattedTime()}${appState.timezone ? ` ${appState.timezone}` : ''}`;
+            const dateStr = getFormattedDate();
+            const subParts = [];
+            if (appState.showProject && appState.project.trim()) subParts.push(appState.project.trim());
+            if (appState.showLocation && appState.address.trim()) subParts.push(appState.address.trim());
+            if (appState.showCoords && appState.coords.trim()) subParts.push(appState.coords.trim());
+            if (appState.showWeather && appState.weather.trim()) subParts.push(appState.weather.trim());
+            if (appState.showAuthor && appState.author.trim()) subParts.push(appState.author.trim());
+            const rightText = subParts.join('  •  ');
+
+            // Kiri: Jam + Tanggal
+            const timeFs = Math.round(28 * unit);
+            const dateFs = Math.round(13.5 * unit);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.font = `800 ${timeFs}px ${appState.fontFamily}`;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(timeStr, pad, y + 14 * unit);
+            const leftW = ctx.measureText(timeStr).width;
+
+            if (dateStr) {
+                ctx.font = `600 ${dateFs}px ${appState.fontFamily}`;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText(dateStr, pad, y + 14 * unit + timeFs * 1.08);
+            }
+
+            // Kanan: Alamat/Info ringkas
+            if (rightText) {
+                const maxRightW = Math.max(120, cw - pad * 2 - leftW - 36 * unit);
+                ctx.font = `500 ${Math.round(13.5 * unit)}px ${appState.fontFamily}`;
+                ctx.fillStyle = '#f1f5f9';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                const lines = wrapTextLines(ctx, rightText, maxRightW, 2);
+                const startY = y + barH / 2 - ((lines.length - 1) * 18 * unit) / 2;
+                lines.forEach((ln, idx) => {
+                    ctx.fillText(ln, cw - pad, startY + idx * 18 * unit);
+                });
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Merender seluruh lapisan gambar, peta kiri atas, cap kanan atas, watermark & logo ke Canvas utama
+         */
+        function renderCanvas() {
+            if (!appState.image || !canvas || !ctx) return;
+
+            try {
+                const srcW = appState.image.naturalWidth || appState.image.width || 1280;
+                const srcH = appState.image.naturalHeight || appState.image.height || 960;
+                const rot = ((appState.rotation % 360) + 360) % 360;
+                const isSideways = rot === 90 || rot === 270;
+
+                const cw = isSideways ? srcH : srcW;
+                const ch = isSideways ? srcW : srcH;
+
+                if (canvas.width !== cw || canvas.height !== ch) {
+                    canvas.width = cw;
+                    canvas.height = ch;
+                }
+
+                // Update badge resolusi foto
+                const metaEl = document.getElementById('imageMetaBadge');
+                if (metaEl) metaEl.textContent = `${cw} × ${ch} px`;
+
+                // 1. Gambar foto dasar dengan rotasi
+                ctx.clearRect(0, 0, cw, ch);
+                ctx.save();
+                ctx.translate(cw / 2, ch / 2);
+                ctx.rotate((rot * Math.PI) / 180);
+                ctx.drawImage(appState.image, -srcW / 2, -srcH / 2, srcW, srcH);
+                ctx.restore();
+
+                // Skala proporsional terhadap dimensi gambar
+                const baseDim = Math.min(cw, ch);
+                const unit = Math.max(0.5, (baseDim / 960) * appState.scale);
+                const pad = Math.round(Math.max(16, baseDim * 0.032));
+
+                // 2. Peta Koordinat Asli di Sudut Kiri Atas
+                const topLeftMapH = drawTopLeftMiniMap(pad, unit);
+
+                // 3. Cap "Timemark" (Time oranye, mark putih) + "Foto 100% akurat" di Sudut Kanan Atas
+                const topRightStampH = drawTopRightBrandStamp(cw, pad, unit);
+
+                // 4. Watermark Utama sesuai Template
+                if (appState.template === 'card') {
+                    drawTemplateCard(cw, ch, pad, unit, topLeftMapH, topRightStampH);
+                } else if (appState.template === 'attendance') {
+                    drawTemplateAttendance(cw, ch, pad, unit, topLeftMapH, topRightStampH);
+                } else if (appState.template === 'minimal') {
+                    drawTemplateMinimal(cw, ch, pad, unit, topLeftMapH, topRightStampH);
+                } else {
+                    drawTemplateClassic(cw, ch, pad, unit, topLeftMapH, topRightStampH);
+                }
+
+                // 5. Logo Perusahaan Opsional di sudut bawah yang kosong
+                drawOptionalLogo(cw, ch, pad, unit);
+            } catch (err) {
+                console.error('Render error:', err);
+                showToast('Terjadi kendala saat merender pratinjau.', 'error');
+            }
+        }
+
+        /**
+         * Deteksi GPS perangkat & konversi otomatis ke alamat (Nominatim + cadangan Photon)
+         */
+        function detectDeviceGPS() {
+            const labelEl = document.getElementById('gpsBtnLabel');
+            if (!navigator.geolocation) {
+                showToast('Browser Anda tidak mendukung deteksi GPS.', 'error');
+                return;
+            }
+
+            if (labelEl) labelEl.textContent = 'Mendeteksi...';
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    try {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        const latDir = lat < 0 ? 'S' : 'N';
+                        const lngDir = lng < 0 ? 'W' : 'E';
+                        const coordStr = `${lat.toFixed(6)}° ${latDir}, ${lng.toFixed(6)}° ${lngDir}`;
+
+                        appState.coords = coordStr;
+                        const coordInput = document.getElementById('inputCoords');
+                        if (coordInput) coordInput.value = coordStr;
+
+                        updateMiniMap(coordStr, true);
+
+                        // Ambil alamat jika tersedia (Nominatim dengan cadangan Photon)
+                        let foundAddr = '';
+                        try {
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=id`, {
+                                headers: { Accept: 'application/json' },
+                                referrerPolicy: 'strict-origin-when-cross-origin'
+                            });
+                            if (res.ok) {
+                                const data = await res.json();
+                                if (data && data.display_name) foundAddr = data.display_name;
+                            }
+                        } catch (_geoErr) {
+                            // Lanjut ke cadangan Photon
+                        }
+
+                        if (!foundAddr) {
+                            try {
+                                const pRes = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`);
+                                if (pRes.ok) {
+                                    const pData = await pRes.json();
+                                    const props = pData && pData.features && pData.features[0] && pData.features[0].properties;
+                                    if (props) {
+                                        foundAddr = [props.name, props.street, props.city || props.county, props.state, props.country]
+                                            .filter(Boolean)
+                                            .join(', ');
+                                    }
+                                }
+                            } catch (_pErr) {
+                                // Koordinat tetap terisi meski reverse geocoding gagal
+                            }
+                        }
+
+                        if (foundAddr) {
+                            appState.address = foundAddr;
+                            const addrInput = document.getElementById('inputAddress');
+                            if (addrInput) addrInput.value = foundAddr;
+                        }
+
+                        renderCanvas();
+                        showToast('Lokasi GPS berhasil dideteksi!', 'success');
+                    } catch (_innerErr) {
+                        showToast('Koordinat terbaca, tetapi alamat gagal diperbarui.', 'info');
+                    } finally {
+                        if (labelEl) labelEl.textContent = 'Deteksi GPS';
+                    }
+                },
+                (err) => {
+                    if (labelEl) labelEl.textContent = 'Deteksi GPS';
+                    let msg = 'Gagal mendapatkan lokasi GPS.';
+                    if (err && err.code === 1) msg = 'Izin lokasi ditolak di browser Anda.';
+                    else if (err && err.code === 2) msg = 'Sinyal lokasi tidak tersedia.';
+                    else if (err && err.code === 3) msg = 'Waktu permintaan GPS habis.';
+                    showToast(msg, 'error');
+                },
+                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+            );
+        }
+
+        /**
+         * Mencari koordinat GPS dari teks alamat & langsung memindahkan pin peta
+         */
+        async function geocodeAddressToMap() {
+            const addrEl = document.getElementById('inputAddress');
+            const labelEl = document.getElementById('geocodeBtnLabel');
+            const query = addrEl ? addrEl.value.trim() : '';
+            if (!query) {
+                showToast('Isi alamat atau nama tempat terlebih dahulu.', 'error');
+                return;
+            }
+
+            if (labelEl) labelEl.textContent = 'Mencari...';
+            let coords = null;
+
+            // 1. Photon Komoot (tanpa API key, ramah CORS)
+            try {
+                const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`);
+                if (pRes.ok) {
+                    const pData = await pRes.json();
+                    const geom = pData && pData.features && pData.features[0] && pData.features[0].geometry;
+                    if (geom && Array.isArray(geom.coordinates) && geom.coordinates.length >= 2) {
+                        coords = { lat: Number(geom.coordinates[1]), lng: Number(geom.coordinates[0]) };
+                    }
+                }
+            } catch (_err) {
+                // Coba cadangan Nominatim
+            }
+
+            // 2. Cadangan Nominatim OpenStreetMap
+            if (!coords) {
+                try {
+                    const nRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1&accept-language=id`, {
+                        headers: { Accept: 'application/json' },
+                        referrerPolicy: 'strict-origin-when-cross-origin'
+                    });
+                    if (nRes.ok) {
+                        const nData = await nRes.json();
+                        if (Array.isArray(nData) && nData[0]) {
+                            coords = { lat: parseFloat(nData[0].lat), lng: parseFloat(nData[0].lon) };
+                        }
+                    }
+                } catch (_err) {
+                    // Biarkan null untuk pesan error
+                }
+            }
+
+            if (labelEl) labelEl.textContent = 'Cari di Peta';
+
+            if (!coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lng)) {
+                showToast('Alamat tidak ditemukan. Coba tulis nama jalan/kota yang lebih ringkas atau masukkan koordinat angka.', 'error');
+                return;
+            }
+
+            const latDir = coords.lat < 0 ? 'S' : 'N';
+            const lngDir = coords.lng < 0 ? 'W' : 'E';
+            const coordStr = `${coords.lat.toFixed(6)}° ${latDir}, ${coords.lng.toFixed(6)}° ${lngDir}`;
+            appState.coords = coordStr;
+            const coordInput = document.getElementById('inputCoords');
+            if (coordInput) coordInput.value = coordStr;
+
+            updateMiniMap(coordStr, true);
+            renderCanvas();
+            showToast(`Peta dipindahkan ke ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}.`, 'success');
+        }
+
+        /**
+         * Mengembalikan teks cap kanan atas ke default "Timemark" & "Foto 100% akurat"
+         */
+        function resetBrandStampText() {
+            appState.brandText = 'Timemark';
+            appState.verifyCode = 'Foto 100% akurat';
+            const brandInput = document.getElementById('inputBrandText');
+            const verifyInput = document.getElementById('inputVerifyCode');
+            if (brandInput) brandInput.value = appState.brandText;
+            if (verifyInput) verifyInput.value = appState.verifyCode;
+            renderCanvas();
+            showToast('Teks cap dikembalikan ke default.', 'info');
+        }
+
+        /**
+         * Memuat file gambar unggahan pengguna ke canvas
+         */
+        function handleImageFile(file) {
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('Pilih file gambar yang valid (JPG, PNG, WEBP).', 'error');
+                return;
+            }
+
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                if (appState.imageObjectUrl) {
+                    URL.revokeObjectURL(appState.imageObjectUrl);
+                }
+                appState.imageObjectUrl = objectUrl;
+                appState.image = img;
+                appState.isSample = false;
+                appState.rotation = 0;
+                renderCanvas();
+                showToast(`Foto "${file.name}" berhasil dimuat.`, 'success');
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                showToast('Gagal membaca file gambar tersebut.', 'error');
+            };
+            img.src = objectUrl;
+        }
+
+        /**
+         * Memuat file logo perusahaan opsional
+         */
+        function handleLogoFile(file) {
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                showToast('Pilih file logo gambar (disarankan PNG transparan).', 'error');
+                return;
+            }
+
+            const objectUrl = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                if (appState.logoObjectUrl) {
+                    URL.revokeObjectURL(appState.logoObjectUrl);
+                }
+                appState.logoObjectUrl = objectUrl;
+                appState.logoImage = img;
+
+                const box = document.getElementById('logoPreviewBox');
+                const status = document.getElementById('logoStatusText');
+                const clearBtn = document.getElementById('clearLogoBtn');
+                if (box) {
+                    box.innerHTML = '';
+                    const thumb = document.createElement('img');
+                    thumb.src = objectUrl;
+                    thumb.alt = 'Logo';
+                    thumb.className = 'w-full h-full object-contain p-1';
+                    box.appendChild(thumb);
+                }
+                if (status) status.textContent = file.name;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+
+                renderCanvas();
+                showToast('Logo perusahaan ditambahkan.', 'success');
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                showToast('Gagal memuat gambar logo.', 'error');
+            };
+            img.src = objectUrl;
+        }
+
+        /**
+         * Menghapus logo perusahaan
+         */
+        function clearLogo() {
+            if (appState.logoObjectUrl) {
+                URL.revokeObjectURL(appState.logoObjectUrl);
+                appState.logoObjectUrl = null;
+            }
+            appState.logoImage = null;
+            const logoInput = document.getElementById('logoUploadInput');
+            const box = document.getElementById('logoPreviewBox');
+            const status = document.getElementById('logoStatusText');
+            const clearBtn = document.getElementById('clearLogoBtn');
+            if (logoInput) logoInput.value = '';
+            if (box) {
+                box.innerHTML = '<svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>';
+            }
+            if (status) status.textContent = 'Opsional (PNG transparan)';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderCanvas();
+            showToast('Logo dihapus.', 'info');
+        }
+
+        /**
+         * Mengunduh gambar hasil canvas dengan resolusi penuh
+         */
+        function downloadResultImage() {
+            if (!appState.image) {
+                showToast('Belum ada gambar untuk diunduh.', 'error');
+                return;
+            }
+
+            try {
+                const formatEl = document.getElementById('exportFormat');
+                const mimeType = formatEl ? formatEl.value : 'image/jpeg';
+                const ext = mimeType === 'image/png' ? 'png' : 'jpg';
+                const quality = mimeType === 'image/jpeg' ? 0.94 : undefined;
+                const dataUrl = canvas.toDataURL(mimeType, quality);
+
+                const safeDate = (appState.date || 'foto').replace(/[^0-9-]/g, '');
+                const safeTime = (appState.time || '').slice(0, 5).replace(':', '');
+                const link = document.createElement('a');
+                link.download = `timemark-${safeDate}${safeTime ? `-${safeTime}` : ''}.${ext}`;
+                link.href = dataUrl;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                showToast(`Gambar berhasil diunduh (.${ext}).`, 'success');
+            } catch (err) {
+                console.error('Export error:', err);
+                showToast('Gagal mengunduh gambar karena pembatasan CORS browser.', 'error');
+            }
+        }
+
+        /**
+         * Menghubungkan seluruh event listener antarmuka
+         */
+        function bindEventListeners() {
+            // Navigasi Tab
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.tab;
+                    document.querySelectorAll('.tab-btn').forEach((b) => {
+                        const active = b.dataset.tab === target;
+                        b.className = active
+                            ? 'tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition bg-orange-500 text-white shadow'
+                            : 'tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition text-slate-400 hover:text-white hover:bg-slate-800';
+                    });
+                    document.querySelectorAll('.tab-panel').forEach((panel) => {
+                        panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+                    });
+                });
+            });
+
+            // Upload foto, sampel & rotasi
+            document.getElementById('imageUploadInput').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleImageFile(e.target.files[0]);
+                }
+            });
+            document.getElementById('useSampleBtn').addEventListener('click', () => {
+                if (appState.imageObjectUrl) {
+                    URL.revokeObjectURL(appState.imageObjectUrl);
+                    appState.imageObjectUrl = null;
+                }
+                appState.image = createSampleScene();
+                appState.isSample = true;
+                appState.rotation = 0;
+                renderCanvas();
+                showToast('Menggunakan foto contoh.', 'info');
+            });
+            document.getElementById('rotateImgBtn').addEventListener('click', () => {
+                appState.rotation = (appState.rotation + 90) % 360;
+                renderCanvas();
+            });
+
+            // Drag & Drop pada area preview
+            const dropZone = document.getElementById('dropZone');
+            const dragOverlay = document.getElementById('dragOverlay');
+            ['dragenter', 'dragover'].forEach((evt) => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dragOverlay.classList.remove('hidden');
+                    dragOverlay.classList.add('flex');
+                });
+            });
+            ['dragleave', 'drop'].forEach((evt) => {
+                dropZone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (evt === 'drop' || !dropZone.contains(e.relatedTarget)) {
+                        dragOverlay.classList.add('hidden');
+                        dragOverlay.classList.remove('flex');
+                    }
+                });
+            });
+            dropZone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) handleImageFile(file);
+            });
+
+            // Unduh
+            document.getElementById('headerDownloadBtn').addEventListener('click', downloadResultImage);
+            document.getElementById('mainDownloadBtn').addEventListener('click', downloadResultImage);
+
+            // Tombol aksi waktu, GPS, geocode, cap & logo
+            document.getElementById('syncNowBtn').addEventListener('click', () => syncCurrentDateTime(true));
+            document.getElementById('getGpsBtn').addEventListener('click', detectDeviceGPS);
+            document.getElementById('geocodeAddressBtn').addEventListener('click', geocodeAddressToMap);
+            document.getElementById('regenCodeBtn').addEventListener('click', resetBrandStampText);
+            document.getElementById('logoUploadInput').addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    handleLogoFile(e.target.files[0]);
+                }
+            });
+            document.getElementById('clearLogoBtn').addEventListener('click', clearLogo);
+
+            // Binding input teks/select/checkbox sederhana
+            const bindValue = (id, key, eventName = 'input') => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener(eventName, (e) => {
+                    appState[key] = e.target.value;
+                    renderCanvas();
+                });
+            };
+            const bindCheck = (id, key, afterFn = null) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('change', (e) => {
+                    appState[key] = e.target.checked;
+                    if (afterFn) afterFn(e.target.checked);
+                    renderCanvas();
+                });
+            };
+
+            bindValue('inputDate', 'date', 'change');
+            bindValue('inputTime', 'time', 'input');
+            bindValue('inputTimezone', 'timezone', 'change');
+            bindValue('inputDateFormat', 'dateFormat', 'change');
+            bindCheck('toggleDayName', 'showDayName');
+            bindCheck('toggleSeconds', 'showSeconds');
+
+            bindCheck('toggleLocation', 'showLocation');
+            bindValue('inputAddress', 'address', 'input');
+            bindCheck('toggleCoords', 'showCoords');
+            bindCheck('toggleWeather', 'showWeather');
+            bindValue('inputWeather', 'weather', 'input');
+
+            // Koordinat dengan debounce untuk memuat peta
+            const coordsInput = document.getElementById('inputCoords');
+            coordsInput.addEventListener('input', (e) => {
+                appState.coords = e.target.value;
+                renderCanvas();
+                clearTimeout(mapDebounceTimer);
+                mapDebounceTimer = setTimeout(() => {
+                    updateMiniMap(appState.coords, false);
+                }, 450);
+            });
+            coordsInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(mapDebounceTimer);
+                    updateMiniMap(appState.coords, true);
+                }
+            });
+
+            // Toggle & kontrol peta
+            bindCheck('toggleMiniMap', 'showMiniMap', (enabled) => {
+                if (enabled) {
+                    updateMiniMap(appState.coords, false);
+                } else {
+                    updateMapStatusUI('Peta nonaktif', 'muted');
+                }
+            });
+            document.getElementById('inputMapStyle').addEventListener('change', (e) => {
+                appState.mapStyle = e.target.value;
+                updateMiniMap(appState.coords, true);
+            });
+            document.getElementById('inputMapZoom').addEventListener('change', (e) => {
+                appState.mapZoom = parseInt(e.target.value, 10) || 15;
+                updateMiniMap(appState.coords, true);
+            });
+            document.getElementById('reloadMapBtn').addEventListener('click', () => {
+                tileCache.clear();
+                updateMiniMap(appState.coords, true);
+            });
+
+            // Panel Detail & Cap Kanan Atas
+            bindCheck('toggleBadge', 'showBadge');
+            bindValue('inputBadgeText', 'badgeText', 'input');
+            bindCheck('toggleProject', 'showProject');
+            bindValue('inputProject', 'project', 'input');
+            bindCheck('toggleAuthor', 'showAuthor');
+            bindValue('inputAuthor', 'author', 'input');
+            bindCheck('toggleNotes', 'showNotes');
+            bindValue('inputNotes', 'notes', 'input');
+            bindCheck('toggleBrandStamp', 'showBrandStamp');
+            bindValue('inputBrandText', 'brandText', 'input');
+            bindValue('inputVerifyCode', 'verifyCode', 'input');
+
+            // Pemilihan Template
+            document.querySelectorAll('.template-card').forEach((card) => {
+                card.addEventListener('click', () => {
+                    appState.template = card.dataset.template;
+                    document.querySelectorAll('.template-card').forEach((c) => {
+                        const active = c.dataset.template === appState.template;
+                        c.className = active
+                            ? 'template-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/10 text-left transition'
+                            : 'template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition';
+                    });
+                    renderCanvas();
+                });
+            });
+
+            // Pemilihan Posisi
+            document.querySelectorAll('.pos-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    appState.position = btn.dataset.pos;
+                    document.querySelectorAll('.pos-btn').forEach((b) => {
+                        const active = b.dataset.pos === appState.position;
+                        b.className = active
+                            ? 'pos-btn py-2 px-3 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-xs font-semibold text-white transition'
+                            : 'pos-btn py-2 px-3 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition';
+                    });
+                    renderCanvas();
+                });
+            });
+
+            // Pemilihan Warna Aksen
+            const customColorInput = document.getElementById('customColorInput');
+            const applyAccentColor = (hex) => {
+                appState.accentColor = hex;
+                customColorInput.value = hex;
+                document.querySelectorAll('.color-dot').forEach((dot) => {
+                    const active = dot.dataset.color.toLowerCase() === hex.toLowerCase();
+                    dot.classList.toggle('ring-2', active);
+                    dot.classList.toggle('ring-white', active);
+                    dot.classList.toggle('ring-offset-2', active);
+                    dot.classList.toggle('ring-offset-slate-900', active);
+                });
+                renderCanvas();
+            };
+            document.querySelectorAll('.color-dot').forEach((dot) => {
+                dot.addEventListener('click', () => applyAccentColor(dot.dataset.color));
+            });
+            customColorInput.addEventListener('input', (e) => applyAccentColor(e.target.value));
+
+            // Slider Skala & Opasitas Latar + Font
+            document.getElementById('inputScale').addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10) || 100;
+                appState.scale = val / 100;
+                document.getElementById('scaleValLabel').textContent = `${val}%`;
+                renderCanvas();
+            });
+            document.getElementById('inputBgOpacity').addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                appState.bgOpacity = (Number.isFinite(val) ? val : 62) / 100;
+                document.getElementById('bgOpacityValLabel').textContent = `${Math.round(appState.bgOpacity * 100)}%`;
+                renderCanvas();
+            });
+            bindValue('inputFontFamily', 'fontFamily', 'change');
+        }
+
+        /**
+         * Inisialisasi aplikasi saat halaman siap
+         */
+        function initApp() {
+            if (isInitialized) return;
+            isInitialized = true;
+
+            try {
+                syncCurrentDateTime(false);
+                appState.image = createSampleScene();
+                bindEventListeners();
+                renderCanvas();
+                updateMiniMap(appState.coords, true);
+
+                // Gambar ulang setelah Google Fonts selesai dimuat agar tipografi presisi
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => {
+                        renderCanvas();
+                    }).catch(() => {});
+                }
+            } catch (err) {
+                console.error('Init error:', err);
+                showToast('Terjadi kesalahan saat memulai aplikasi.', 'error');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
