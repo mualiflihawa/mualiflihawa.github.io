@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth overflow-x-clip">
+<html lang="id" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -22,36 +22,86 @@
             }
         };
     </script>
+    <style>
+        :root {
+            --mobile-bar-height: 84px;
+        }
+
+        /* Mencegah auto-zoom pada input/select/textarea di iOS Safari */
+        @media (max-width: 767px) {
+            input,
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Ruang aman bawah dinamis agar input paling bawah tidak tertutup menu melayang di HP/Tablet */
+        @media (max-width: 1023px) {
+            #mainContent {
+                padding-bottom: calc(var(--mobile-bar-height, 84px) + 36px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+
+            input,
+            select,
+            textarea,
+            button,
+            .tab-panel {
+                scroll-margin-bottom: calc(var(--mobile-bar-height, 84px) + 28px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        /* Area aman bawah untuk bar aksi melayang mobile */
+        #mobileBottomBar {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+        }
+
+        /* Kustomisasi scrollbar halus pada desktop */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans min-h-screen antialiased selection:bg-orange-500 selection:text-white overflow-x-clip">
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen overflow-x-hidden antialiased selection:bg-[#ebb305] selection:text-black">
 
     <!-- Toast Notification Container (Menggantikan alert()) -->
     <div id="toastContainer" class="fixed top-3 left-3 right-3 sm:left-auto sm:top-4 sm:right-4 z-50 flex flex-col gap-2 sm:max-w-xs sm:w-full pointer-events-none"></div>
 
     <!-- Header Navigasi -->
     <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-[#ebb305] flex items-center justify-center shadow-lg shadow-[#ebb305]/20 shrink-0">
                     <!-- Ikon Jam Timemark -->
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">Timemark Studio</h1>
-                    <p class="text-[11px] sm:text-xs text-slate-400 leading-tight truncate">Develop By Briptu Mu'alif Lihawa</p>
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight">Timemark Studio</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 leading-snug">Develop By Briptu Mu'alif Lihawa</p>
                 </div>
             </div>
 
             <div class="hidden sm:flex items-center gap-2 shrink-0">
                 <label for="imageUploadInput" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-slate-200 transition active:scale-95 touch-manipulation">
-                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#ebb305]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
                     <span>Upload Foto</span>
                 </label>
-                <button id="headerDownloadBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition active:scale-95 touch-manipulation">
+                <button id="headerDownloadBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#ebb305] hover:bg-[#f5c418] text-xs sm:text-sm font-semibold text-black shadow-lg shadow-[#ebb305]/25 transition active:scale-95 touch-manipulation">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -62,11 +112,11 @@
     </header>
 
     <!-- Konten Utama -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-5 lg:py-7 pb-24 lg:pb-7">
+    <main id="mainContent" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-5 lg:pt-7 pb-36 lg:pb-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
 
             <!-- KOLOM KIRI: Area Preview Gambar & Upload -->
-            <section id="previewSection" class="min-w-0 lg:col-span-7 xl:col-span-8 lg:sticky lg:top-20 scroll-mt-16 lg:scroll-mt-20 flex flex-col gap-3 sm:gap-4">
+            <section id="previewSection" class="min-w-0 lg:col-span-7 xl:col-span-8 lg:sticky lg:top-20 scroll-mt-20 flex flex-col gap-3 sm:gap-4">
 
                 <!-- Kartu Preview Canvas -->
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
@@ -93,12 +143,12 @@
                     <!-- Dropzone & Canvas Container -->
                     <div id="dropZone" class="relative bg-slate-950/90 p-2.5 sm:p-5 flex items-center justify-center min-h-[220px] sm:min-h-[420px] overflow-hidden transition-colors">
                         <!-- Overlay saat drag file -->
-                        <div id="dragOverlay" class="hidden absolute inset-3 z-20 rounded-xl border-2 border-dashed border-orange-400 bg-orange-500/15 backdrop-blur-sm flex-col items-center justify-center text-center p-6 pointer-events-none">
-                            <svg class="w-12 h-12 text-orange-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <div id="dragOverlay" class="hidden absolute inset-3 z-20 rounded-xl border-2 border-dashed border-[#ebb305] bg-[#ebb305]/15 backdrop-blur-sm flex-col items-center justify-center text-center p-6 pointer-events-none">
+                            <svg class="w-12 h-12 text-[#ebb305] mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                             </svg>
                             <p class="text-base font-bold text-white">Lepaskan foto di sini</p>
-                            <p class="text-xs text-orange-200 mt-1">Mendukung JPG, PNG, dan WEBP</p>
+                            <p class="text-xs text-[#fde68a] mt-1">Mendukung JPG, PNG, dan WEBP</p>
                         </div>
 
                         <!-- Canvas Render Resolusi Penuh (ditampilkan responsif) -->
@@ -110,20 +160,20 @@
                         <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 min-w-0">
                             <input type="file" id="imageUploadInput" accept="image/*" class="hidden">
                             <label for="imageUploadInput" class="cursor-pointer inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition active:scale-95 min-h-[42px] sm:min-h-0 touch-manipulation truncate">
-                                <svg class="w-4 h-4 text-orange-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-[#ebb305] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                                 <span class="sm:hidden">Ganti Foto</span>
                                 <span class="hidden sm:inline">Pilih / Ganti Foto</span>
                             </label>
 
-                            <select id="exportFormat" class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-[13px] sm:text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[42px] sm:min-h-0">
+                            <select id="exportFormat" class="w-full sm:w-auto min-w-0 px-2.5 sm:px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-[13px] sm:text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ebb305] min-h-[42px] sm:min-h-0">
                                 <option value="image/jpeg">Format JPG (Kualitas Tinggi)</option>
                                 <option value="image/png">Format PNG (Tanpa Kompresi)</option>
                             </select>
                         </div>
 
-                        <button id="mainDownloadBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition active:scale-95 min-h-[44px] sm:min-h-0 touch-manipulation">
+                        <button id="mainDownloadBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 rounded-xl bg-[#ebb305] hover:bg-[#f5c418] text-sm font-bold text-black shadow-lg shadow-[#ebb305]/20 transition active:scale-95 min-h-[44px] sm:min-h-0 touch-manipulation">
                             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
@@ -134,7 +184,7 @@
 
                 <!-- Tips Singkat -->
                 <div class="rounded-2xl bg-slate-900/60 border border-slate-800/80 px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-start gap-2.5 sm:gap-3 text-[11px] sm:text-xs text-slate-400">
-                    <svg class="w-4 h-4 text-orange-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#ebb305] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <p>Semua pemrosesan foto dilakukan langsung di browser Anda (privasi terjaga). <span class="hidden sm:inline">Anda dapat menyeret (<em>drag &amp; drop</em>) foto langsung ke area pratinjau, atau menempel tautan Google Maps pada kolom Koordinat GPS.</span><span class="sm:hidden">Gunakan tab di bawah untuk mengedit waktu, lokasi, logo, dan gaya.</span></p>
@@ -145,8 +195,8 @@
             <section class="min-w-0 lg:col-span-5 xl:col-span-4 flex flex-col gap-3 sm:gap-4">
 
                 <!-- Tab Navigasi Editor (Menempel di bawah header saat scroll di HP) -->
-                <div class="sticky top-14 sm:top-16 lg:static z-20 bg-slate-900/95 lg:bg-slate-900 backdrop-blur-md lg:backdrop-blur-none border border-slate-800 rounded-2xl p-1 sm:p-1.5 grid grid-cols-3 gap-1 shadow-xl shadow-slate-950/60 lg:shadow-none">
-                    <button type="button" data-tab="data" class="tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation bg-orange-500 text-white shadow">
+                <div class="sticky top-[58px] sm:top-16 lg:static z-20 bg-slate-900/95 lg:bg-slate-900 backdrop-blur-md lg:backdrop-blur-none border border-slate-800 rounded-2xl p-1 sm:p-1.5 grid grid-cols-3 gap-1 shadow-xl shadow-slate-950/60 lg:shadow-none">
+                    <button type="button" data-tab="data" class="tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation bg-[#ebb305] text-black shadow">
                         Waktu &amp; Lokasi
                     </button>
                     <button type="button" data-tab="details" class="tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation text-slate-400 hover:text-white hover:bg-slate-800">
@@ -158,15 +208,15 @@
                 </div>
 
                 <!-- PANEL 1: WAKTU & LOKASI -->
-                <div id="tab-data" class="tab-panel bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 sm:space-y-5">
+                <div id="tab-data" class="tab-panel bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 sm:space-y-5 shadow-xl">
                     <!-- Bagian Waktu -->
                     <div class="space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                                <span class="w-1.5 h-4 rounded-full bg-orange-500"></span>
+                                <span class="w-1.5 h-4 rounded-full bg-[#ebb305]"></span>
                                 Tanggal &amp; Jam
                             </h2>
-                            <button id="syncNowBtn" type="button" class="text-xs font-semibold text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
+                            <button id="syncNowBtn" type="button" class="text-xs font-semibold text-[#ebb305] hover:text-[#fde047] bg-[#ebb305]/10 hover:bg-[#ebb305]/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
                                 Waktu Sekarang
                             </button>
                         </div>
@@ -174,18 +224,18 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="min-w-0">
                                 <label for="inputDate" class="block text-[11px] font-medium text-slate-400 mb-1">Tanggal</label>
-                                <input id="inputDate" type="date" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <input id="inputDate" type="date" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                             </div>
                             <div class="min-w-0">
                                 <label for="inputTime" class="block text-[11px] font-medium text-slate-400 mb-1">Jam</label>
-                                <input id="inputTime" type="time" step="1" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <input id="inputTime" type="time" step="1" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="min-w-0">
                                 <label for="inputTimezone" class="block text-[11px] font-medium text-slate-400 mb-1">Zona Waktu</label>
-                                <select id="inputTimezone" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <select id="inputTimezone" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                                     <option value="WIB">WIB (GMT+7)</option>
                                     <option value="WITA" selected>WITA (GMT+8)</option>
                                     <option value="WIT">WIT (GMT+9)</option>
@@ -194,7 +244,7 @@
                             </div>
                             <div class="min-w-0">
                                 <label for="inputDateFormat" class="block text-[11px] font-medium text-slate-400 mb-1">Format Tanggal</label>
-                                <select id="inputDateFormat" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <select id="inputDateFormat" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                                     <option value="id-long">25 Des 2026</option>
                                     <option value="slash">25/12/2026</option>
                                     <option value="dash">2026-12-25</option>
@@ -204,11 +254,11 @@
 
                         <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
                             <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300 py-1 touch-manipulation">
-                                <input id="toggleDayName" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <input id="toggleDayName" type="checkbox" checked class="w-4 h-4 rounded accent-[#ebb305]">
                                 <span>Tampilkan Hari</span>
                             </label>
                             <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300 py-1 touch-manipulation">
-                                <input id="toggleSeconds" type="checkbox" class="w-4 h-4 rounded accent-orange-500">
+                                <input id="toggleSeconds" type="checkbox" class="w-4 h-4 rounded accent-[#ebb305]">
                                 <span>Tampilkan Detik</span>
                             </label>
                         </div>
@@ -240,12 +290,12 @@
                                         <span id="geocodeBtnLabel">Cari di Peta</span>
                                     </button>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                        <input id="toggleLocation" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                        <input id="toggleLocation" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                         <span>Aktif</span>
                                     </label>
                                 </div>
                             </div>
-                            <textarea id="inputAddress" rows="2" placeholder="Masukkan alamat lengkap..." class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none">Jl. Jenderal Sudirman No. 45, Palu Timur, Kota Palu, Sulawesi Tengah</textarea>
+                            <textarea id="inputAddress" rows="2" placeholder="Masukkan alamat lengkap..." class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#ebb305] resize-none">Jl. Jenderal Sudirman No. 45, Palu Timur, Kota Palu, Sulawesi Tengah</textarea>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -253,27 +303,27 @@
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="inputCoords" class="text-[11px] font-medium text-slate-400">Koordinat GPS</label>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                        <input id="toggleCoords" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                        <input id="toggleCoords" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                         <span>Aktif</span>
                                     </label>
                                 </div>
-                                <input id="inputCoords" type="text" value="-0.891724° S, 119.870682° E" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <input id="inputCoords" type="text" value="-0.891724° S, 119.870682° E" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center justify-between mb-1">
                                     <label for="inputWeather" class="text-[11px] font-medium text-slate-400">Cuaca / Ketinggian</label>
                                     <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                        <input id="toggleWeather" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                        <input id="toggleWeather" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                         <span>Aktif</span>
                                     </label>
                                 </div>
-                                <input id="inputWeather" type="text" value="31°C Cerah • 18m dpl" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <input id="inputWeather" type="text" value="31°C Cerah • 18m dpl" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-slate-300 py-1 touch-manipulation">
-                                <input id="toggleMiniMap" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <input id="toggleMiniMap" type="checkbox" checked class="w-4 h-4 rounded accent-[#ebb305]">
                                 <span>Tampilkan Peta Koordinat (Kiri Atas)</span>
                             </label>
                             <span id="mapStatusText" class="text-[10px] font-medium text-slate-400 shrink-0">Memuat peta...</span>
@@ -282,47 +332,48 @@
                         <!-- Kontrol Tambahan Peta: Gaya, Zoom, Muat Ulang & Verifikasi Koordinat -->
                         <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
                             <div class="grid grid-cols-12 gap-2 items-center">
-                                <select id="inputMapStyle" title="Gaya Peta" class="col-span-12 sm:col-span-6 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[40px] sm:min-h-0">
+                                <select id="inputMapStyle" title="Gaya Peta" class="col-span-12 sm:col-span-6 px-2.5 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ebb305] min-h-[40px] sm:min-h-0">
                                     <option value="street" selected>Peta Jalan (Esri)</option>
                                     <option value="satellite">Satelit + Label</option>
                                     <option value="topo">Topografi</option>
                                     <option value="osm">OpenStreetMap</option>
                                 </select>
-                                <select id="inputMapZoom" title="Tingkat Zoom Peta" class="col-span-9 sm:col-span-4 px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 min-h-[40px] sm:min-h-0">
+                                <select id="inputMapZoom" title="Tingkat Zoom Peta" class="col-span-9 sm:col-span-4 px-2.5 sm:px-2 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-[11px] font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#ebb305] min-h-[40px] sm:min-h-0">
                                     <option value="13">Zoom 13</option>
                                     <option value="14">Zoom 14</option>
                                     <option value="15" selected>Zoom 15</option>
                                     <option value="16">Zoom 16</option>
                                     <option value="17">Zoom 17</option>
                                 </select>
-                                <button id="reloadMapBtn" type="button" title="Muat Ulang Peta" class="col-span-3 sm:col-span-2 inline-flex items-center justify-center py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-orange-400 transition active:scale-95 min-h-[40px] sm:min-h-0 touch-manipulation">
+                                <button id="reloadMapBtn" type="button" title="Muat Ulang Peta" class="col-span-3 sm:col-span-2 inline-flex items-center justify-center py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[#ebb305] transition active:scale-95 min-h-[40px] sm:min-h-0 touch-manipulation">
                                     <svg class="w-4 h-4 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                     </svg>
                                 </button>
                             </div>
-                            <p id="parsedCoordsHint" class="text-[10px] font-mono text-slate-400 break-words sm:truncate">Pin: -0.891724, 119.870682 • Mendukung desimal, DMS, LS/BT &amp; link Maps</p>
+                            <p id="parsedCoordsHint" class="text-[10px] font-mono text-slate-400 break-words sm:truncate">Pin: -0.891724, 119.870682 • Desimal, DMS, LS/BT &amp; link Maps</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- PANEL 2: INFO, CATATAN & LOGO -->
-                <div id="tab-details" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4">
+                <div id="tab-details" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 shadow-xl">
                     <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                        <span class="w-1.5 h-4 rounded-full bg-amber-500"></span>
+                        <span class="w-1.5 h-4 rounded-full bg-[#ebb305]"></span>
                         Detail Laporan &amp; Identitas
                     </h2>
 
-                    <!-- Status / Badge -->
+                    <!-- Status / Badge (Default Nonaktif) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label for="inputBadgeText" class="text-[11px] font-medium text-slate-400">Label Status / Judul</label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                <input id="toggleBadge" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
-                                <span>Aktif</span>
+                                <input id="toggleBadge" type="checkbox" class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
+                                <span id="badgeToggleLabel">Aktif</span>
                             </label>
                         </div>
-                        <input id="inputBadgeText" type="text" value="DOKUMENTASI LAPANGAN" placeholder="Contoh: ABSEN MASUK, CEK PROYEK" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <input id="inputBadgeText" type="text" value="Polisi Bersama Masyarakat" placeholder="Contoh: Polisi Bersama Masyarakat" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#ebb305] opacity-55 transition-opacity">
+                        <p id="badgeStatusHint" class="text-[10px] text-slate-500 mt-1">Default nonaktif. Centang &ldquo;Aktif&rdquo; untuk menampilkan label berwarna #EBB305.</p>
                     </div>
 
                     <!-- Nama Proyek -->
@@ -330,11 +381,11 @@
                         <div class="flex items-center justify-between mb-1">
                             <label for="inputProject" class="text-[11px] font-medium text-slate-400">Nama Proyek / Kegiatan</label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                <input id="toggleProject" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                <input id="toggleProject" type="checkbox" checked class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                 <span>Aktif</span>
                             </label>
                         </div>
-                        <input id="inputProject" type="text" value="Inspeksi Proyek Lapangan" placeholder="Contoh: Proyek Jembatan Palu" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <input id="inputProject" type="text" value="Kegiatan Quick Wins" placeholder="Contoh: Kegiatan Quick Wins" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                     </div>
 
                     <!-- Nama Petugas -->
@@ -342,11 +393,11 @@
                         <div class="flex items-center justify-between mb-1">
                             <label for="inputAuthor" class="text-[11px] font-medium text-slate-400">Nama Petugas / Pelapor</label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                <input id="toggleAuthor" type="checkbox" class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                <input id="toggleAuthor" type="checkbox" class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                 <span>Aktif</span>
                             </label>
                         </div>
-                        <input id="inputAuthor" type="text" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <input id="inputAuthor" type="text" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                     </div>
 
                     <!-- Catatan Tambahan -->
@@ -354,35 +405,46 @@
                         <div class="flex items-center justify-between mb-1">
                             <label for="inputNotes" class="text-[11px] font-medium text-slate-400">Catatan Tambahan</label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400 py-0.5 touch-manipulation">
-                                <input id="toggleNotes" type="checkbox" class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-orange-500">
+                                <input id="toggleNotes" type="checkbox" class="w-4 h-4 sm:w-3.5 sm:h-3.5 rounded accent-[#ebb305]">
                                 <span>Aktif</span>
                             </label>
                         </div>
-                        <textarea id="inputNotes" rows="2" placeholder="Tambahkan keterangan atau catatan lapangan..." class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
+                        <textarea id="inputNotes" rows="2" placeholder="Tambahkan keterangan atau catatan lapangan..." class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#ebb305] resize-none"></textarea>
                     </div>
 
                     <hr class="border-slate-800">
 
-                    <!-- Cap Timemark Kanan Atas -->
+                    <!-- Cap Timemark Kanan Atas (Hanya warna teks "Time" yang dapat diubah) -->
                     <div class="space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-200 py-0.5 touch-manipulation">
-                                <input id="toggleBrandStamp" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <input id="toggleBrandStamp" type="checkbox" checked class="w-4 h-4 rounded accent-[#ebb305]">
                                 <span>Cap Timemark (Kanan Atas)</span>
                             </label>
-                            <button id="regenCodeBtn" type="button" class="text-[11px] font-semibold text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
-                                Reset Teks
+                            <button id="resetBrandColorBtn" type="button" class="text-[11px] font-semibold text-[#ebb305] hover:text-[#fde047] bg-[#ebb305]/10 hover:bg-[#ebb305]/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
+                                Reset Warna
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div class="min-w-0">
-                                <label for="inputBrandText" class="block text-[11px] font-medium text-slate-400 mb-1">Judul Cap</label>
-                                <input id="inputBrandText" type="text" value="Timemark" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-medium text-slate-400">Warna Teks &ldquo;Time&rdquo;</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="brandTimeColorHex" class="text-[10px] font-mono text-slate-400">#EBB305</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700/80 text-xs font-extrabold tracking-tight leading-none">
+                                        <span id="brandTimePreviewPart" style="color: #ebb305;">Time</span><span class="text-white">mark</span>
+                                    </span>
+                                </div>
                             </div>
-                            <div class="min-w-0">
-                                <label for="inputVerifyCode" class="block text-[11px] font-medium text-slate-400 mb-1">Subteks Cap</label>
-                                <input id="inputVerifyCode" type="text" value="Foto 100% akurat" class="w-full min-w-0 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <div class="flex items-center gap-2.5 flex-wrap" id="brandTimeColorSelector">
+                                <button type="button" data-color="#ebb305" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#ebb305] ring-2 ring-white ring-offset-2 ring-offset-slate-950 transition touch-manipulation" title="Kuning Emas Default (#EBB305)"></button>
+                                <button type="button" data-color="#f97316" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-orange-500 hover:scale-110 transition touch-manipulation" title="Oranye"></button>
+                                <button type="button" data-color="#10b981" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-emerald-500 hover:scale-110 transition touch-manipulation" title="Hijau"></button>
+                                <button type="button" data-color="#3b82f6" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-blue-500 hover:scale-110 transition touch-manipulation" title="Biru"></button>
+                                <button type="button" data-color="#ef4444" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-red-500 hover:scale-110 transition touch-manipulation" title="Merah"></button>
+                                <button type="button" data-color="#06b6d4" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-cyan-500 hover:scale-110 transition touch-manipulation" title="Cyan"></button>
+                                <button type="button" data-color="#ffffff" class="brand-time-dot w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-white hover:scale-110 transition touch-manipulation" title="Putih"></button>
+                                <input id="inputBrandTimeColor" type="color" value="#ebb305" title="Pilih warna kustom teks Time" class="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-transparent border border-slate-700 cursor-pointer touch-manipulation">
                             </div>
                         </div>
                     </div>
@@ -393,17 +455,17 @@
                     <div class="space-y-2.5">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-200 py-0.5 touch-manipulation">
-                                <input id="toggleBottomVerify" type="checkbox" checked class="w-4 h-4 rounded accent-orange-500">
+                                <input id="toggleBottomVerify" type="checkbox" checked class="w-4 h-4 rounded accent-[#ebb305]">
                                 <span>Kode Verifikasi (Kanan Bawah)</span>
                             </label>
-                            <button id="regenBottomVerifyBtn" type="button" class="text-[11px] font-semibold text-orange-400 hover:text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
+                            <button id="regenBottomVerifyBtn" type="button" class="text-[11px] font-semibold text-[#ebb305] hover:text-[#fde047] bg-[#ebb305]/10 hover:bg-[#ebb305]/20 px-2.5 py-1.5 sm:py-1 rounded-lg transition active:scale-95 touch-manipulation">
                                 Acak Baru
                             </button>
                         </div>
 
                         <div>
                             <label for="inputBottomVerifyCode" class="block text-[11px] font-medium text-slate-400 mb-1">Kode 16 Karakter (Otomatis Berubah Tiap Upload)</label>
-                            <input id="inputBottomVerifyCode" type="text" maxlength="16" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono tracking-wider uppercase text-white focus:outline-none focus:ring-2 focus:ring-orange-500" placeholder="16 karakter huruf &amp; angka">
+                            <input id="inputBottomVerifyCode" type="text" maxlength="16" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono tracking-wider uppercase text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]" placeholder="16 karakter huruf &amp; angka">
                             <p class="text-[10px] text-slate-400 mt-1 break-words">Tampil di kanan bawah sebagai <span class="font-mono text-slate-300">KODE16KARAKTER - Timemark Verified</span></p>
                         </div>
                     </div>
@@ -436,7 +498,7 @@
                 </div>
 
                 <!-- PANEL 3: GAYA, TEMA & POSISI -->
-                <div id="tab-style" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 sm:space-y-5">
+                <div id="tab-style" class="tab-panel hidden bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 space-y-4 sm:space-y-5 shadow-xl">
                     <!-- Pilihan Template -->
                     <div class="space-y-2.5">
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -444,7 +506,7 @@
                             Template Watermark
                         </h2>
                         <div class="grid grid-cols-2 gap-2.5" id="templateSelector">
-                            <button type="button" data-template="classic" class="template-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/10 text-left transition touch-manipulation">
+                            <button type="button" data-template="classic" class="template-card p-3 rounded-xl border-2 border-[#ebb305] bg-[#ebb305]/10 text-left transition touch-manipulation">
                                 <p class="text-xs font-bold text-white">Klasik Timemark</p>
                                 <p class="text-[11px] text-slate-400 mt-0.5">Jam besar + garis aksen vertikal</p>
                             </button>
@@ -469,7 +531,7 @@
                         <div class="grid grid-cols-2 gap-2" id="positionSelector">
                             <button type="button" data-pos="tl" class="pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition touch-manipulation">↖ Kiri Atas</button>
                             <button type="button" data-pos="tr" class="pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition touch-manipulation">↗ Kanan Atas</button>
-                            <button type="button" data-pos="bl" class="pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-xs font-semibold text-white transition touch-manipulation">↙ Kiri Bawah</button>
+                            <button type="button" data-pos="bl" class="pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border-2 border-[#ebb305] bg-[#ebb305]/15 text-xs font-semibold text-white transition touch-manipulation">↙ Kiri Bawah</button>
                             <button type="button" data-pos="br" class="pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition touch-manipulation">↘ Kanan Bawah</button>
                         </div>
                     </div>
@@ -478,13 +540,13 @@
                     <div class="space-y-2">
                         <label class="block text-xs font-semibold text-slate-300">Warna Aksen</label>
                         <div class="flex items-center gap-3 sm:gap-2.5 flex-wrap" id="colorSelector">
-                            <button type="button" data-color="#f97316" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-orange-500 ring-2 ring-white ring-offset-2 ring-offset-slate-900 transition touch-manipulation" title="Oranye Timemark"></button>
-                            <button type="button" data-color="#eab308" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-yellow-500 hover:scale-110 transition touch-manipulation" title="Kuning"></button>
+                            <button type="button" data-color="#ebb305" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-[#ebb305] ring-2 ring-white ring-offset-2 ring-offset-slate-900 transition touch-manipulation" title="Kuning Emas Default (#EBB305)"></button>
+                            <button type="button" data-color="#f97316" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-orange-500 hover:scale-110 transition touch-manipulation" title="Oranye"></button>
                             <button type="button" data-color="#10b981" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-emerald-500 hover:scale-110 transition touch-manipulation" title="Hijau"></button>
                             <button type="button" data-color="#3b82f6" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-blue-500 hover:scale-110 transition touch-manipulation" title="Biru"></button>
                             <button type="button" data-color="#ef4444" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-red-500 hover:scale-110 transition touch-manipulation" title="Merah"></button>
                             <button type="button" data-color="#ffffff" class="color-dot w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-white hover:scale-110 transition touch-manipulation" title="Putih"></button>
-                            <input id="customColorInput" type="color" value="#f97316" title="Pilih warna kustom" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer touch-manipulation">
+                            <input id="customColorInput" type="color" value="#ebb305" title="Pilih warna kustom" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-transparent border border-slate-700 cursor-pointer touch-manipulation">
                         </div>
                     </div>
 
@@ -493,22 +555,22 @@
                         <div>
                             <div class="flex justify-between text-xs mb-1.5">
                                 <span class="font-medium text-slate-300">Ukuran Watermark</span>
-                                <span id="scaleValLabel" class="font-mono text-orange-400">100%</span>
+                                <span id="scaleValLabel" class="font-mono text-[#ebb305]">100%</span>
                             </div>
-                            <input id="inputScale" type="range" min="65" max="145" value="100" class="w-full h-7 sm:h-auto accent-orange-500 cursor-pointer touch-manipulation">
+                            <input id="inputScale" type="range" min="65" max="145" value="100" class="w-full h-7 sm:h-auto accent-[#ebb305] cursor-pointer touch-manipulation">
                         </div>
 
                         <div>
                             <div class="flex justify-between text-xs mb-1.5">
                                 <span class="font-medium text-slate-300">Kepekatan Latar Belakang</span>
-                                <span id="bgOpacityValLabel" class="font-mono text-orange-400">62%</span>
+                                <span id="bgOpacityValLabel" class="font-mono text-[#ebb305]">62%</span>
                             </div>
-                            <input id="inputBgOpacity" type="range" min="0" max="95" value="62" class="w-full h-7 sm:h-auto accent-orange-500 cursor-pointer touch-manipulation">
+                            <input id="inputBgOpacity" type="range" min="0" max="95" value="62" class="w-full h-7 sm:h-auto accent-[#ebb305] cursor-pointer touch-manipulation">
                         </div>
 
                         <div>
                             <label for="inputFontFamily" class="block text-xs font-medium text-slate-300 mb-1.5">Jenis Huruf (Font)</label>
-                            <select id="inputFontFamily" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            <select id="inputFontFamily" class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-slate-950 border border-slate-700 text-base sm:text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#ebb305]">
                                 <option value="Inter, sans-serif">Inter (Modern &amp; Bersih)</option>
                                 <option value="'JetBrains Mono', monospace">JetBrains Mono (Teknis / Digital)</option>
                                 <option value="Arial, Helvetica, sans-serif">Arial (Klasik)</option>
@@ -517,15 +579,17 @@
                     </div>
                 </div>
 
+                <!-- Spacer pengaman agar garis tepi dan bayangan kartu terakhir selalu terlihat di atas bar melayang mobile -->
+                <div class="h-6 lg:hidden shrink-0" aria-hidden="true"></div>
             </section>
         </div>
     </main>
 
-    <!-- Bar Aksi Cepat Khusus Handphone & Tablet -->
-    <nav aria-label="Aksi cepat mobile" class="fixed bottom-0 inset-x-0 z-30 lg:hidden bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.45)]">
+    <!-- Bar Aksi Cepat Melayang Khusus Handphone & Tablet -->
+    <nav id="mobileBottomBar" aria-label="Aksi cepat mobile" class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-3 pt-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.5)]">
         <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
             <label for="imageUploadInput" class="cursor-pointer inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition active:scale-95 min-h-[44px] touch-manipulation">
-                <svg class="w-4 h-4 text-orange-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#ebb305] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
                 <span>Upload</span>
@@ -537,7 +601,7 @@
                 </svg>
                 <span>Lihat Foto</span>
             </button>
-            <button id="mobileDownloadBtn" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-xs font-bold text-white shadow-lg shadow-orange-500/25 transition active:scale-95 min-h-[44px] touch-manipulation">
+            <button id="mobileDownloadBtn" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#ebb305] hover:bg-[#f5c418] text-xs font-bold text-black shadow-lg shadow-[#ebb305]/25 transition active:scale-95 min-h-[44px] touch-manipulation">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
@@ -565,7 +629,7 @@
             logoObjectUrl: null,    // Object URL logo untuk pembersihan memori
             template: 'classic',    // 'classic' | 'card' | 'attendance' | 'minimal'
             position: 'bl',         // 'tl' | 'tr' | 'bl' | 'br'
-            accentColor: '#f97316',
+            accentColor: '#ebb305',
             scale: 1.0,
             bgOpacity: 0.62,
             fontFamily: 'Inter, sans-serif',
@@ -589,11 +653,11 @@
             mapStyle: 'street',     // 'street' | 'satellite' | 'topo' | 'osm'
             mapZoom: 15,
 
-            // Detail Laporan & Cap Kanan Atas
-            showBadge: true,
-            badgeText: 'DOKUMENTASI LAPANGAN',
+            // Detail Laporan & Cap Kanan Atas (Label Status default NONAKTIF)
+            showBadge: false,
+            badgeText: 'Polisi Bersama Masyarakat',
             showProject: true,
-            project: 'Inspeksi Proyek Lapangan',
+            project: 'Kegiatan Quick Wins',
             showAuthor: false,
             author: '',
             showNotes: false,
@@ -602,152 +666,180 @@
             showBrandStamp: true,
             brandText: 'Timemark',
             verifyCode: 'Foto 100% akurat',
+            brandTimeColor: '#ebb305',
 
             // Kode verifikasi acak 16 karakter di kanan bawah
             showBottomVerify: true,
             bottomVerifyCode: ''
         };
 
-        // Konstanta nama hari & bulan Bahasa Indonesia
+        // Referensi elemen canvas utama & penjaga inisialisasi tunggal
+        let canvas = null;
+        let ctx = null;
+        let isInitialized = false;
+
+        // Nama hari & bulan bahasa Indonesia
         const ID_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
         const ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-        // Referensi elemen Canvas utama
-        let canvas = null;
-        let ctx = null;
-        let isAppInitialized = false;
-
-        // Cache & State Peta Koordinat
+        // Cache ubin peta & state pemuatan peta koordinat
         const tileCache = new Map();
-        const MAX_TILE_CACHE = 120;
-        const mapState = {
-            lat: null,
-            lng: null,
-            zoom: 15,
-            style: 'street',
-            canvas: null,
-            status: 'idle',         // 'idle' | 'loading' | 'ready' | 'error' | 'invalid'
-            providerLabel: '',
-            errorDetail: '',
-            reqId: 0
-        };
+        const MAX_TILE_CACHE = 80;
         let mapDebounceTimer = null;
+        const mapState = {
+            reqId: 0,
+            status: 'loading',      // 'loading' | 'ready' | 'error' | 'invalid' | 'hidden'
+            message: 'Memuat peta...',
+            errorDetail: '',
+            parsed: null,           // { lat, lng, swapped? }
+            providerName: '',
+            mapCanvas: null,
+            mapZoom: 15,
+            mapStyle: 'street',
+            renderedLat: null,
+            renderedLng: null
+        };
 
         /**
-         * Menampilkan notifikasi toast di sudut kanan atas (pengganti alert())
+         * Mengukur tinggi bar melayang mobile (#mobileBottomBar) dan memperbarui variabel CSS
+         * --mobile-bar-height agar ruang bawah selalu aman bahkan jika teks tombol membungkus.
+         */
+        function updateMobileBarSpacing() {
+            const bar = document.getElementById('mobileBottomBar');
+            if (!bar) return;
+            const style = window.getComputedStyle(bar);
+            if (style.display !== 'none' && style.visibility !== 'hidden') {
+                const rect = bar.getBoundingClientRect();
+                if (rect.height > 0) {
+                    document.documentElement.style.setProperty('--mobile-bar-height', `${Math.ceil(rect.height)}px`);
+                }
+            }
+        }
+
+        /**
+         * Menampilkan notifikasi toast di layar (menggantikan alert())
          */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             if (!container) return;
 
             const colors = {
-                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100',
-                error: 'bg-red-950/95 border-red-500/50 text-red-100',
-                info: 'bg-slate-900/95 border-slate-600/60 text-slate-100'
-            };
-            const dotColors = {
-                success: 'bg-emerald-400',
-                error: 'bg-red-400',
-                info: 'bg-orange-400'
+                success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+                error: 'bg-red-950/95 border-red-500/60 text-red-100',
+                info: 'bg-slate-900/95 border-slate-600/70 text-slate-100'
             };
 
-            const toast = document.createElement('div');
-            toast.className = `pointer-events-auto flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium transition-all duration-300 opacity-0 translate-y-2 ${colors[type] || colors.info}`;
-
-            const dot = document.createElement('span');
-            dot.className = `w-2 h-2 rounded-full mt-1 shrink-0 ${dotColors[type] || dotColors.info}`;
-
-            const textSpan = document.createElement('span');
-            textSpan.className = 'leading-relaxed';
-            textSpan.textContent = message;
-
-            toast.appendChild(dot);
-            toast.appendChild(textSpan);
-            container.appendChild(toast);
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-medium transition-all duration-300 opacity-0 -translate-y-2 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
 
             requestAnimationFrame(() => {
-                toast.classList.remove('opacity-0', 'translate-y-2');
+                el.classList.remove('opacity-0', '-translate-y-2');
             });
 
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 320);
+                el.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => el.remove(), 300);
             }, 3400);
         }
 
         /**
-         * Membuat path persegi panjang bersudut bulat pada Canvas 2D
+         * Mengubah kode warna hex (#RRGGBB atau #RGB) menjadi format rgba()
          */
-        function roundRectPath(context, x, y, w, h, r) {
-            const radius = Math.max(0, Math.min(r, w / 2, h / 2));
-            context.beginPath();
-            context.moveTo(x + radius, y);
-            context.lineTo(x + w - radius, y);
-            context.quadraticCurveTo(x + w, y, x + w, y + radius);
-            context.lineTo(x + w, y + h - radius);
-            context.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-            context.lineTo(x + radius, y + h);
-            context.quadraticCurveTo(x, y + h, x, y + h - radius);
-            context.lineTo(x, y + radius);
-            context.quadraticCurveTo(x, y, x + radius, y);
-            context.closePath();
+        function hexToRgba(hex, alpha = 1) {
+            let clean = String(hex || '#ebb305').replace('#', '').trim();
+            if (clean.length === 3) {
+                clean = clean.split('').map((ch) => ch + ch).join('');
+            }
+            if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+                clean = 'ebb305';
+            }
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
         }
 
         /**
-         * Membungkus teks panjang menjadi beberapa baris sesuai lebar maksimum
+         * Menentukan warna teks paling kontras (hitam atau putih) terhadap warna latar hex
          */
-        function wrapTextLines(context, text, maxWidth) {
-            const clean = String(text || '').replace(/\r/g, '');
-            const paragraphs = clean.split('\n');
-            const lines = [];
+        function getContrastTextColor(hex) {
+            let clean = String(hex || '#ebb305').replace('#', '').trim();
+            if (clean.length === 3) {
+                clean = clean.split('').map((ch) => ch + ch).join('');
+            }
+            if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+                clean = 'ebb305';
+            }
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+            return yiq >= 145 ? '#000000' : '#ffffff';
+        }
 
-            for (const para of paragraphs) {
-                const words = para.trim().split(/\s+/).filter(Boolean);
-                if (words.length === 0) continue;
+        /**
+         * Membentuk path persegi panjang dengan sudut membulat pada konteks canvas
+         */
+        function roundRectPath(targetCtx, x, y, width, height, radius) {
+            const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+            targetCtx.beginPath();
+            targetCtx.moveTo(x + r, y);
+            targetCtx.arcTo(x + width, y, x + width, y + height, r);
+            targetCtx.arcTo(x + width, y + height, x, y + height, r);
+            targetCtx.arcTo(x, y + height, x, y, r);
+            targetCtx.arcTo(x, y, x + width, y, r);
+            targetCtx.closePath();
+        }
 
-                let current = words[0];
-                for (let i = 1; i < words.length; i++) {
-                    const candidate = `${current} ${words[i]}`;
-                    if (context.measureText(candidate).width <= maxWidth) {
-                        current = candidate;
+        /**
+         * Membungkus teks panjang menjadi beberapa baris agar muat dalam maxWidth
+         */
+        function wrapTextLines(targetCtx, text, maxWidth) {
+            const raw = String(text || '').trim();
+            if (!raw) return [];
+            const paragraphs = raw.split(/\r?\n/);
+            const result = [];
+
+            paragraphs.forEach((paragraph) => {
+                const words = paragraph.split(/\s+/).filter(Boolean);
+                if (words.length === 0) return;
+
+                let currentLine = '';
+                words.forEach((word) => {
+                    const candidate = currentLine ? `${currentLine} ${word}` : word;
+                    if (targetCtx.measureText(candidate).width <= maxWidth) {
+                        currentLine = candidate;
                     } else {
-                        lines.push(current);
-                        // Pecah kata yang lebih panjang dari maxWidth
-                        if (context.measureText(words[i]).width > maxWidth) {
+                        if (currentLine) {
+                            result.push(currentLine);
+                            currentLine = '';
+                        }
+                        if (targetCtx.measureText(word).width <= maxWidth) {
+                            currentLine = word;
+                        } else {
                             let chunk = '';
-                            for (const ch of words[i]) {
-                                if (context.measureText(chunk + ch).width > maxWidth && chunk) {
-                                    lines.push(chunk);
+                            for (const ch of word) {
+                                if (chunk && targetCtx.measureText(chunk + ch).width > maxWidth) {
+                                    result.push(chunk);
                                     chunk = ch;
                                 } else {
                                     chunk += ch;
                                 }
                             }
-                            current = chunk;
-                        } else {
-                            current = words[i];
+                            currentLine = chunk;
                         }
                     }
-                }
-                if (current) lines.push(current);
-            }
-            return lines;
+                });
+                if (currentLine) result.push(currentLine);
+            });
+
+            return result;
         }
 
         /**
-         * Mengubah hex color ke rgba string
-         */
-        function hexToRgba(hex, alpha) {
-            const clean = String(hex || '#f97316').replace('#', '');
-            if (clean.length !== 6) return `rgba(249, 115, 22, ${alpha})`;
-            const r = parseInt(clean.slice(0, 2), 16) || 249;
-            const g = parseInt(clean.slice(2, 4), 16) || 115;
-            const b = parseInt(clean.slice(4, 6), 16) || 22;
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        /**
-         * Menghasilkan gambar ilustrasi pemandangan lapangan bawaan (1280x960)
+         * Membuat foto contoh bertema dokumentasi lapangan menggunakan Canvas
          */
         function createSampleScene() {
             const sc = document.createElement('canvas');
@@ -755,593 +847,633 @@
             sc.height = 960;
             const sctx = sc.getContext('2d');
 
-            // Langit senja hangat
-            const sky = sctx.createLinearGradient(0, 0, 0, 560);
-            sky.addColorStop(0, '#0ea5e9');
-            sky.addColorStop(0.55, '#7dd3fc');
-            sky.addColorStop(1, '#fed7aa');
-            sctx.fillStyle = sky;
-            sctx.fillRect(0, 0, 1280, 960);
+            // Langit senja/pagi cerah
+            const skyGrad = sctx.createLinearGradient(0, 0, 0, 560);
+            skyGrad.addColorStop(0, '#0f294a');
+            skyGrad.addColorStop(0.52, '#2d6ea3');
+            skyGrad.addColorStop(1, '#f3b778');
+            sctx.fillStyle = skyGrad;
+            sctx.fillRect(0, 0, 1280, 560);
 
-            // Matahari halus
-            const sun = sctx.createRadialGradient(890, 240, 18, 890, 240, 175);
-            sun.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
-            sun.addColorStop(0.4, 'rgba(254, 215, 170, 0.45)');
-            sun.addColorStop(1, 'rgba(254, 215, 170, 0)');
-            sctx.fillStyle = sun;
-            sctx.fillRect(680, 40, 420, 420);
+            // Pendar matahari hangat
+            const sunGrad = sctx.createRadialGradient(930, 290, 18, 930, 290, 240);
+            sunGrad.addColorStop(0, 'rgba(255, 247, 214, 0.96)');
+            sunGrad.addColorStop(0.28, 'rgba(255, 209, 130, 0.5)');
+            sunGrad.addColorStop(1, 'rgba(255, 190, 110, 0)');
+            sctx.fillStyle = sunGrad;
+            sctx.fillRect(650, 40, 560, 500);
 
             // Awan tipis
-            sctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-            const drawCloud = (cx, cy, s) => {
+            sctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+            [
+                [260, 190, 120, 28],
+                [350, 180, 95, 22],
+                [640, 240, 140, 24],
+                [1060, 175, 110, 22]
+            ].forEach(([cx, cy, rx, ry]) => {
                 sctx.beginPath();
-                sctx.arc(cx, cy, 34 * s, 0, Math.PI * 2);
-                sctx.arc(cx + 32 * s, cy - 12 * s, 40 * s, 0, Math.PI * 2);
-                sctx.arc(cx + 72 * s, cy - 2 * s, 32 * s, 0, Math.PI * 2);
-                sctx.arc(cx + 98 * s, cy + 8 * s, 22 * s, 0, Math.PI * 2);
+                sctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
                 sctx.fill();
-            };
-            drawCloud(280, 180, 1.0);
-            drawCloud(610, 130, 0.85);
-            drawCloud(960, 290, 0.72);
-
-            // Pegunungan jauh
-            sctx.fillStyle = '#64748b';
-            sctx.beginPath();
-            sctx.moveTo(0, 520);
-            sctx.lineTo(180, 390);
-            sctx.lineTo(390, 465);
-            sctx.lineTo(620, 350);
-            sctx.lineTo(860, 455);
-            sctx.lineTo(1090, 370);
-            sctx.lineTo(1280, 460);
-            sctx.lineTo(1280, 960);
-            sctx.lineTo(0, 960);
-            sctx.closePath();
-            sctx.fill();
-
-            // Perbukitan tengah
-            sctx.fillStyle = '#334155';
-            sctx.beginPath();
-            sctx.moveTo(0, 575);
-            sctx.quadraticCurveTo(260, 470, 540, 545);
-            sctx.quadraticCurveTo(860, 620, 1280, 495);
-            sctx.lineTo(1280, 960);
-            sctx.lineTo(0, 960);
-            sctx.closePath();
-            sctx.fill();
-
-            // Siluet bangunan/gedung lapangan
-            const buildings = [
-                [140, 470, 95, 160],
-                [250, 435, 120, 195],
-                [385, 485, 85, 145],
-                [510, 415, 105, 215],
-                [630, 460, 130, 170],
-                [820, 445, 95, 185],
-                [930, 405, 115, 225],
-                [1065, 465, 95, 165]
-            ];
-            buildings.forEach(([bx, by, bw, bh]) => {
-                sctx.fillStyle = '#1e293b';
-                sctx.fillRect(bx, by, bw, bh);
-                // Jendela kecil menyala
-                sctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
-                for (let wx = bx + 12; wx < bx + bw - 14; wx += 18) {
-                    for (let wy = by + 16; wy < by + bh - 40; wy += 24) {
-                        if ((wx + wy) % 3 !== 0) {
-                            sctx.fillRect(wx, wy, 9, 12);
-                        }
-                    }
-                }
             });
 
-            // Hamparan hijau lapangan
-            const grass = sctx.createLinearGradient(0, 595, 0, 960);
-            grass.addColorStop(0, '#365314');
-            grass.addColorStop(1, '#14532d');
-            sctx.fillStyle = grass;
-            sctx.fillRect(0, 595, 1280, 365);
-
-            // Jalan aspal perspektif di tengah
-            const roadGrad = sctx.createLinearGradient(0, 595, 0, 960);
-            roadGrad.addColorStop(0, '#475569');
-            roadGrad.addColorStop(1, '#1e293b');
-            sctx.fillStyle = roadGrad;
+            // Perbukitan jauh
+            sctx.fillStyle = '#1e3a5f';
             sctx.beginPath();
-            sctx.moveTo(575, 595);
-            sctx.lineTo(715, 595);
-            sctx.lineTo(1060, 960);
-            sctx.lineTo(250, 960);
+            sctx.moveTo(0, 540);
+            sctx.quadraticCurveTo(220, 385, 470, 475);
+            sctx.quadraticCurveTo(730, 345, 980, 460);
+            sctx.quadraticCurveTo(1160, 395, 1280, 455);
+            sctx.lineTo(1280, 620);
+            sctx.lineTo(0, 620);
+            sctx.closePath();
+            sctx.fill();
+
+            // Perbukitan dekat
+            sctx.fillStyle = '#162d3d';
+            sctx.beginPath();
+            sctx.moveTo(0, 560);
+            sctx.quadraticCurveTo(320, 445, 620, 540);
+            sctx.quadraticCurveTo(960, 440, 1280, 520);
+            sctx.lineTo(1280, 650);
+            sctx.lineTo(0, 650);
+            sctx.closePath();
+            sctx.fill();
+
+            // Siluet gedung inspeksi proyek
+            sctx.fillStyle = '#1e293b';
+            sctx.fillRect(140, 405, 210, 195);
+            sctx.fillRect(380, 355, 175, 245);
+            sctx.fillStyle = '#334155';
+            sctx.fillRect(140, 405, 210, 12);
+            sctx.fillRect(380, 355, 175, 14);
+
+            // Jendela gedung menyala hangat
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    sctx.fillStyle = (r + c) % 3 === 0 ? 'rgba(253, 224, 71, 0.72)' : 'rgba(148, 163, 184, 0.35)';
+                    sctx.fillRect(166 + c * 42, 434 + r * 36, 26, 20);
+                }
+            }
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 3; c++) {
+                    sctx.fillStyle = (r * 2 + c) % 2 === 0 ? 'rgba(251, 191, 36, 0.65)' : 'rgba(148, 163, 184, 0.3)';
+                    sctx.fillRect(408 + c * 44, 386 + r * 38, 28, 22);
+                }
+            }
+
+            // Hamparan tanah / halaman
+            const groundGrad = sctx.createLinearGradient(0, 560, 0, 960);
+            groundGrad.addColorStop(0, '#334155');
+            groundGrad.addColorStop(0.28, '#1e293b');
+            groundGrad.addColorStop(1, '#0f172a');
+            sctx.fillStyle = groundGrad;
+            sctx.fillRect(0, 560, 1280, 400);
+
+            // Jalan aspal perspektif
+            sctx.fillStyle = '#27303f';
+            sctx.beginPath();
+            sctx.moveTo(520, 560);
+            sctx.lineTo(790, 560);
+            sctx.lineTo(1230, 960);
+            sctx.lineTo(180, 960);
             sctx.closePath();
             sctx.fill();
 
             // Marka jalan putus-putus
-            sctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
-            sctx.lineWidth = 6;
-            sctx.setLineDash([28, 24]);
+            sctx.strokeStyle = 'rgba(248, 250, 252, 0.62)';
+            sctx.lineWidth = 8;
+            sctx.setLineDash([34, 28]);
             sctx.beginPath();
-            sctx.moveTo(645, 608);
-            sctx.lineTo(655, 955);
+            sctx.moveTo(655, 575);
+            sctx.lineTo(705, 955);
             sctx.stroke();
             sctx.setLineDash([]);
 
-            // Label halus di tengah atas agar sudut kanan bawah bersih untuk kode verifikasi
-            sctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
-            sctx.font = '600 17px Inter, sans-serif';
+            // Garis tepi jalan kuning emas tipis
+            sctx.strokeStyle = 'rgba(235, 179, 5, 0.55)';
+            sctx.lineWidth = 4;
+            sctx.beginPath();
+            sctx.moveTo(526, 562);
+            sctx.lineTo(192, 958);
+            sctx.moveTo(784, 562);
+            sctx.lineTo(1218, 958);
+            sctx.stroke();
+
+            // Pepohonan siluet di kanan
+            [
+                [990, 565, 56],
+                [1085, 560, 72],
+                [1190, 568, 50]
+            ].forEach(([tx, ty, rad]) => {
+                sctx.fillStyle = '#0f172a';
+                sctx.fillRect(tx - 6, ty - 10, 12, 36);
+                sctx.fillStyle = '#14532d';
+                sctx.beginPath();
+                sctx.arc(tx, ty - rad * 0.58, rad, 0, Math.PI * 2);
+                sctx.fill();
+            });
+
+            // Pill penanda foto contoh di tengah atas agar tidak bertabrakan dengan peta atau cap kanan atas
+            const badgeText = 'FOTO CONTOH • KLIK UPLOAD UNTUK FOTO ASLI';
+            sctx.save();
+            sctx.font = '700 16px Inter, sans-serif';
+            const bw = sctx.measureText(badgeText).width + 36;
+            const bh = 38;
+            const bx = (sc.width - bw) / 2;
+            const by = 26;
+            sctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+            roundRectPath(sctx, bx, by, bw, bh, 19);
+            sctx.fill();
+            sctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+            sctx.lineWidth = 1.2;
+            sctx.stroke();
+            sctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
             sctx.textAlign = 'center';
-            sctx.textBaseline = 'top';
-            sctx.fillText('Foto Contoh — Unggah foto Anda sendiri untuk mengedit', 640, 26);
-            sctx.textAlign = 'left';
+            sctx.textBaseline = 'middle';
+            sctx.fillText(badgeText, sc.width / 2, by + bh / 2 + 0.5);
+            sctx.restore();
 
             return sc;
         }
 
         /**
-         * Menyelaraskan input tanggal & jam ke waktu saat ini
+         * Menyelaraskan tanggal dan jam ke waktu perangkat saat ini
          */
-        function syncCurrentDateTime(triggerRender = true) {
+        function syncCurrentDateTime(showMessage = false) {
             const now = new Date();
-            const pad2 = (n) => String(n).padStart(2, '0');
-            appState.date = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-            appState.time = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const sec = String(now.getSeconds()).padStart(2, '0');
 
-            const dateEl = document.getElementById('inputDate');
-            const timeEl = document.getElementById('inputTime');
-            if (dateEl) dateEl.value = appState.date;
-            if (timeEl) timeEl.value = appState.time;
+            appState.date = `${yyyy}-${mm}-${dd}`;
+            appState.time = `${hh}:${min}:${sec}`;
 
-            if (triggerRender) {
+            const dateInput = document.getElementById('inputDate');
+            if (dateInput) dateInput.value = appState.date;
+            const timeInput = document.getElementById('inputTime');
+            if (timeInput) timeInput.value = appState.time;
+
+            if (showMessage) {
                 renderCanvas();
-                showToast('Waktu disinkronkan ke saat ini.', 'info');
+                showToast('Tanggal & jam disinkronkan ke waktu sekarang.', 'success');
             }
         }
 
         /**
-         * Memformat tanggal sesuai pilihan user dan opsi tampilkan hari
-         */
-        function getFormattedDate() {
-            const raw = appState.date;
-            if (!raw) return '';
-            const parts = raw.split('-').map(Number);
-            if (parts.length !== 3 || parts.some(Number.isNaN)) return raw;
-
-            const [year, month, day] = parts;
-            const dObj = new Date(year, month - 1, day);
-            const pad2 = (n) => String(n).padStart(2, '0');
-
-            let dateStr = '';
-            if (appState.dateFormat === 'slash') {
-                dateStr = `${pad2(day)}/${pad2(month)}/${year}`;
-            } else if (appState.dateFormat === 'dash') {
-                dateStr = `${year}-${pad2(month)}-${pad2(day)}`;
-            } else {
-                dateStr = `${pad2(day)} ${ID_MONTHS_SHORT[month - 1] || ''} ${year}`;
-            }
-
-            if (appState.showDayName && !Number.isNaN(dObj.getTime())) {
-                return `${ID_DAYS[dObj.getDay()]}, ${dateStr}`;
-            }
-            return dateStr;
-        }
-
-        /**
-         * Memformat jam sesuai opsi tampilkan detik & zona waktu
+         * Mengembalikan bagian jam dan zona waktu sesuai opsi tampilan detik
          */
         function getFormattedTimeParts() {
-            const raw = (appState.time || '00:00:00').split(':');
-            const hh = String(raw[0] || '00').padStart(2, '0');
-            const mm = String(raw[1] || '00').padStart(2, '0');
-            const ss = String(raw[2] || '00').padStart(2, '0');
-            return {
-                clock: appState.showSeconds ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`,
-                tz: appState.timezone || ''
-            };
+            const raw = (appState.time || '00:00:00').trim();
+            const segments = raw.split(':');
+            const hh = String(segments[0] || '00').padStart(2, '0');
+            const mm = String(segments[1] || '00').padStart(2, '0');
+            const ss = String(segments[2] || '00').padStart(2, '0');
+            const clock = appState.showSeconds ? `${hh}:${mm}:${ss}` : `${hh}:${mm}`;
+            return { clock, tz: (appState.timezone || '').trim() };
         }
 
         /**
-         * Memformat nilai angka koordinat ke tampilan derajat + arah mata angin
+         * Memformat tanggal sesuai pilihan format Indonesia, garis miring, atau tanda hubung
+         */
+        function getFormattedDate() {
+            if (!appState.date) return '';
+            const parts = appState.date.split('-').map((n) => parseInt(n, 10));
+            if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return appState.date;
+            const [y, m, d] = parts;
+            const dt = new Date(y, m - 1, d);
+            const dd = String(d).padStart(2, '0');
+            const mm = String(m).padStart(2, '0');
+
+            let dateBody = `${d} ${ID_MONTHS_SHORT[m - 1] || mm} ${y}`;
+            if (appState.dateFormat === 'slash') {
+                dateBody = `${dd}/${mm}/${y}`;
+            } else if (appState.dateFormat === 'dash') {
+                dateBody = `${y}-${mm}-${dd}`;
+            }
+
+            if (appState.showDayName && !Number.isNaN(dt.getTime())) {
+                return `${ID_DAYS[dt.getDay()]}, ${dateBody}`;
+            }
+            return dateBody;
+        }
+
+        /**
+         * Memformat angka koordinat desimal ke tampilan standar (° N/S, ° E/W)
          */
         function formatCoordsDisplay(lat, lng) {
             const latDir = lat < 0 ? 'S' : 'N';
             const lngDir = lng < 0 ? 'W' : 'E';
-            return `${lat.toFixed(6)}° ${latDir}, ${lng.toFixed(6)}° ${lngDir}`;
+            return `${lat.toFixed(6)}° ${latDir}, ${Math.abs(lng).toFixed(6)}° ${lngDir}`;
         }
 
         /**
-         * Memvalidasi rentang lintang (-90..90) dan bujur (-180..180) dengan auto-swap bila terbalik
+         * Membaca berbagai format koordinat: desimal bertanda, koma desimal Indonesia,
+         * label LU/LS/BT/BB atau N/S/E/W (depan/belakang), DMS, Lat/Lon, maupun tautan Google Maps
          */
-        function normalizeLatLng(a, b) {
-            let lat = Number(a);
-            let lng = Number(b);
-            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-
-            if (Math.abs(lat) > 90 && Math.abs(lng) <= 90 && Math.abs(lat) <= 180) {
-                const tmp = lat;
-                lat = lng;
-                lng = tmp;
+        function parseCoordinates(rawInput) {
+            if (!rawInput || !String(rawInput).trim()) {
+                return null;
             }
-            if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-            return { lat, lng };
-        }
 
-        /**
-         * Mengurai berbagai format koordinat GPS:
-         * - Desimal bertanda: -0.891724, 119.870682
-         * - Koma desimal Indonesia: -3,318607, 114,594378
-         * - Dengan arah mata angin (depan/belakang): -0.891724° S, 119.870682° E / LS 0,8917 BT 119,8707
-         * - Format DMS: 0°53'30.2"S 119°52'14.4"E
-         * - Label Lat/Lon
-         * - Tautan Google Maps (@lat,lng, !3d..!4d.., ?q=.., /place/..)
-         */
-        function parseCoordinates(rawText) {
-            if (!rawText || typeof rawText !== 'string') return null;
+            let text = String(rawInput)
+                .replace(/[\u2212\u2013\u2014]/g, '-')
+                .replace(/\u00A0/g, ' ')
+                .trim();
 
-            let text = rawText.trim();
-            if (!text) return null;
-
-            // Dekode URI jika user menempel URL ter-encode (%2C, %C2%B0, dll.)
             try {
-                if (/%[0-9A-Fa-f]{2}/.test(text)) {
-                    text = decodeURIComponent(text);
-                }
+                if (text.includes('%')) text = decodeURIComponent(text);
             } catch (_uriErr) {
-                // Abaikan bila string bukan URI valid
+                // Gunakan teks asli jika decoding URI gagal
             }
 
-            // Deteksi tautan pendek Google Maps yang tidak memuat koordinat langsung
-            if (/^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(text) && !/@-?\d+\.\d+,-?\d+\.\d+/.test(text) && !/!3d-?\d+\.\d+!4d-?\d+\.\d+/.test(text)) {
-                return { error: 'short_url' };
+            const isValid = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+            const buildPair = (a, b, strictOrder = false) => {
+                if (isValid(a, b)) return { lat: a, lng: b, swapped: false };
+                if (!strictOrder && isValid(b, a)) return { lat: b, lng: a, swapped: true };
+                return null;
+            };
+            const dirSign = (dir) => {
+                const d = String(dir || '').toUpperCase();
+                if (d === 'S' || d === 'LS' || d === 'W' || d === 'BB') return -1;
+                if (d === 'N' || d === 'LU' || d === 'E' || d === 'BT') return 1;
+                return 0;
+            };
+            const isLatDir = (dir) => /^(N|S|LU|LS)$/i.test(String(dir || ''));
+            const isLngDir = (dir) => /^(E|W|BT|BB)$/i.test(String(dir || ''));
+
+            // 1. Tautan Google Maps (!3d...!4d..., @lat,lng, ?q=, /place/, /search/, loc:)
+            const urlPin = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i);
+            if (urlPin) {
+                const res = buildPair(parseFloat(urlPin[1]), parseFloat(urlPin[2]), true);
+                if (res) return res;
+            }
+            const urlQuery = text.match(/(?:[?&](?:q|query|ll|sll|center|daddr|destination)=|\/(?:place|search|dir)\/|loc:)\s*(-?\d+(?:\.\d+)?)(?:\s*,\s*|\s+)(-?\d+(?:\.\d+)?)/i);
+            if (urlQuery) {
+                const res = buildPair(parseFloat(urlQuery[1]), parseFloat(urlQuery[2]), true);
+                if (res) return res;
+            }
+            const urlAt = text.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
+            if (urlAt) {
+                const res = buildPair(parseFloat(urlAt[1]), parseFloat(urlAt[2]), true);
+                if (res) return res;
+            }
+            if (/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(text)) {
+                return {
+                    isShortLink: true,
+                    error: 'Tautan pendek Google Maps tidak berisi angka koordinat. Buka tautan lalu salin angka koordinatnya.'
+                };
             }
 
-            // Normalisasi tanda minus Unicode & tanda kutip DMS
-            text = text
-                .replace(/[−–—]/g, '-')
-                .replace(/[′’‘]/g, "'")
-                .replace(/[″”“]/g, '"')
-                .replace(/[º˚]/g, '°');
-
-            // 1. Google Maps pin akurat (!3dLAT!4dLNG)
-            const gmapsPin = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/i);
-            if (gmapsPin) return normalizeLatLng(gmapsPin[1], gmapsPin[2]);
-
-            // 2. Google Maps query parameter (?q=lat,lng, ll=, center=, loc:)
-            const gmapsQuery = text.match(/(?:[?&](?:q|query|ll|center)=|loc:)\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)/i);
-            if (gmapsQuery) return normalizeLatLng(gmapsQuery[1], gmapsQuery[2]);
-
-            // 3. Google Maps path (@lat,lng, /place/lat,lng, /search/lat,lng)
-            const gmapsPath = text.match(/(?:@|\/place\/|\/search\/)\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
-            if (gmapsPath) return normalizeLatLng(gmapsPath[1], gmapsPath[2]);
-
-            // 4. Format DMS (mis. 0°53'30.2"S, 119°52'14.4"E atau LS 0°53'30" BT 119°52'14")
-            const dmsRegex = /(?:^|[\s,;])(LU|LS|BT|BB|[NSEW])?\s*(-?\d{1,3})\s*°\s*(\d{1,2})(?:\s*(?:'|m|menit)\s*(\d{1,2}(?:[.,]\d+)?))?\s*(?:"|detik)?\s*(LU|LS|BT|BB|[NSEW])?(?=$|[\s,;])/gi;
-            const dmsMatches = [];
+            // 2. Format DMS (derajat, menit, detik) dengan arah di depan atau di belakang
+            const dmsRegex = /(LU|LS|BT|BB|[NSEW])?[\s.:-]*(\d{1,3})\s*[°ºd]\s*(\d{1,2})\s*['’′m]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["”″]|''|s(?![a-z]))\s*)?(LU|LS|BT|BB|[NSEW])?(?![a-z])/gi;
+            const dmsTokens = [];
             let dm;
             while ((dm = dmsRegex.exec(text)) !== null) {
-                const preDir = (dm[1] || '').toUpperCase();
-                const postDir = (dm[5] || '').toUpperCase();
-                const dir = postDir || preDir;
-                const deg = Math.abs(parseFloat(dm[2]));
-                const min = parseFloat(dm[3] || '0');
-                const sec = parseFloat((dm[4] || '0').replace(',', '.'));
+                const pre = dm[1] || '';
+                const post = dm[5] || '';
+                const deg = parseFloat(dm[2]);
+                const min = parseFloat(dm[3]);
+                const sec = dm[4] ? parseFloat(dm[4].replace(',', '.')) : 0;
                 if (min >= 60 || sec >= 60) continue;
-                let val = deg + min / 60 + sec / 3600;
-                if (dir === 'S' || dir === 'LS' || dir === 'W' || dir === 'BB' || (!dir && parseFloat(dm[2]) < 0)) {
-                    val = -val;
+                const dir = post || pre;
+                const s = dirSign(dir);
+                const val = (deg + min / 60 + sec / 3600) * (s !== 0 ? s : 1);
+                dmsTokens.push({ val, dir });
+            }
+            if (dmsTokens.length >= 2) {
+                const first = dmsTokens[0];
+                const second = dmsTokens[1];
+                if (isLngDir(first.dir) && isLatDir(second.dir)) {
+                    const res = buildPair(second.val, first.val, true);
+                    if (res) return res;
                 }
-                dmsMatches.push({ val, dir });
+                const res = buildPair(first.val, second.val, false);
+                if (res) return res;
             }
-            if (dmsMatches.length >= 2) {
-                let first = dmsMatches[0];
-                let second = dmsMatches[1];
-                // Bila user menuliskan bujur lebih dulu dengan label E/W/BT/BB
-                if (['E', 'W', 'BT', 'BB'].includes(first.dir) && ['N', 'S', 'LU', 'LS'].includes(second.dir)) {
-                    const tmp = first;
-                    first = second;
-                    second = tmp;
+
+            // 3. Desimal dengan penunjuk arah (N/S/E/W/LU/LS/BT/BB) di depan atau belakang
+            const dirDecRegex = /(LU|LS|BT|BB|[NSEW])?\s*([-+]?\d{1,3}(?:[.,]\d+)?)\s*(?:°|º)?\s*(LU|LS|BT|BB|[NSEW])?(?![a-z])/gi;
+            const dirTokens = [];
+            let hasExplicitDir = false;
+            let rm;
+            while ((rm = dirDecRegex.exec(text)) !== null) {
+                const prevChar = rm.index > 0 ? text[rm.index - 1] : '';
+                const pre = (rm[1] && !/[a-zA-Z]/.test(prevChar)) ? rm[1] : '';
+                const post = rm[3] || '';
+                const dir = post || pre;
+                if (!dir) continue;
+                hasExplicitDir = true;
+                const rawNum = parseFloat(rm[2].replace(',', '.'));
+                const val = Math.abs(rawNum) * dirSign(dir);
+                dirTokens.push({ val, dir });
+            }
+            if (hasExplicitDir && dirTokens.length >= 2) {
+                const first = dirTokens[0];
+                const second = dirTokens[1];
+                if (isLngDir(first.dir) && isLatDir(second.dir)) {
+                    const res = buildPair(second.val, first.val, true);
+                    if (res) return res;
                 }
-                return normalizeLatLng(first.val, second.val);
+                const res = buildPair(first.val, second.val, false);
+                if (res) return res;
             }
 
-            // 5. Label Lat / Lon / Lng eksplisit (mendukung desimal koma Indonesia)
-            const latLabelMatch = text.match(/(?:lat(?:itude)?|lintang)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*°?\s*(LU|LS|[NS])?/i);
-            const lngLabelMatch = text.match(/(?:lon(?:g(?:itude)?)?|lng|bujur)\s*[:=]?\s*(-?\d+(?:[.,]\d+)?)\s*°?\s*(BT|BB|[EW])?/i);
-            if (latLabelMatch && lngLabelMatch) {
-                let lat = parseFloat(latLabelMatch[1].replace(',', '.'));
-                let lng = parseFloat(lngLabelMatch[1].replace(',', '.'));
-                const latDir = (latLabelMatch[2] || '').toUpperCase();
-                const lngDir = (lngLabelMatch[2] || '').toUpperCase();
-                if (latDir === 'S' || latDir === 'LS') lat = -Math.abs(lat);
-                if (latDir === 'N' || latDir === 'LU') lat = Math.abs(lat);
-                if (lngDir === 'W' || lngDir === 'BB') lng = -Math.abs(lng);
-                if (lngDir === 'E' || lngDir === 'BT') lng = Math.abs(lng);
-                return normalizeLatLng(lat, lng);
+            // 4. Pasangan berlabel Lat / Lon / Lng / Lintang / Bujur
+            const latMatch = text.match(/(?:^|[^a-z])lat(?:itude|intang)?\s*[:=]?\s*([-+]?\d{1,2}(?:[.,]\d+)?)\s*(?:°|º)?\s*(LU|LS|[NS])?/i);
+            const lngMatch = text.match(/(?:^|[^a-z])(?:lon(?:g(?:itude)?)?|lng|bujur)\s*[:=]?\s*([-+]?\d{1,3}(?:[.,]\d+)?)\s*(?:°|º)?\s*(BT|BB|[EW])?/i);
+            if (latMatch && lngMatch) {
+                let lat = parseFloat(latMatch[1].replace(',', '.'));
+                let lng = parseFloat(lngMatch[1].replace(',', '.'));
+                if (latMatch[2]) lat = Math.abs(lat) * dirSign(latMatch[2]);
+                if (lngMatch[2]) lng = Math.abs(lng) * dirSign(lngMatch[2]);
+                const res = buildPair(lat, lng, true);
+                if (res) return res;
             }
 
-            // 6. Desimal dengan arah mata angin (depan atau belakang angka)
-            const dirDecimalRegex = /(LU|LS|BT|BB|[NSEW])\s*(-?\d+(?:[.,]\d+)?)\s*°?|(-?\d+(?:[.,]\d+)?)\s*°?\s*(LU|LS|BT|BB|[NSEW])(?![a-z])/gi;
-            const dirMatches = [];
-            let ddm;
-            while ((ddm = dirDecimalRegex.exec(text)) !== null) {
-                const dir = (ddm[1] || ddm[4] || '').toUpperCase();
-                const rawNum = (ddm[2] || ddm[3] || '').replace(',', '.');
-                let val = parseFloat(rawNum);
-                if (!Number.isFinite(val)) continue;
-                if (dir === 'S' || dir === 'LS' || dir === 'W' || dir === 'BB') {
-                    val = -Math.abs(val);
-                } else {
-                    val = Math.abs(val);
-                }
-                dirMatches.push({ val, dir });
-            }
-            if (dirMatches.length >= 2) {
-                let first = dirMatches[0];
-                let second = dirMatches[1];
-                if (['E', 'W', 'BT', 'BB'].includes(first.dir) && ['N', 'S', 'LU', 'LS'].includes(second.dir)) {
-                    const tmp = first;
-                    first = second;
-                    second = tmp;
-                }
-                return normalizeLatLng(first.val, second.val);
+            // 5. Desimal koma Indonesia
+            const commaPair = text.match(/([-+]?\d{1,3},\d{2,})\s*[,;\s]\s*([-+]?\d{1,3},\d{2,})/);
+            if (commaPair) {
+                const a = parseFloat(commaPair[1].replace(',', '.'));
+                const b = parseFloat(commaPair[2].replace(',', '.'));
+                const res = buildPair(a, b, false);
+                if (res) return res;
             }
 
-            // 7. Pasangan desimal koma Indonesia (mis. -3,318607, 114,594378 atau -3,318607 ; 114,594378)
-            const idCommaPair = text.match(/(-?\d+,\d+)\s*(?:[,;/]|\s+)\s*(-?\d+,\d+)/);
-            if (idCommaPair) {
-                return normalizeLatLng(
-                    idCommaPair[1].replace(',', '.'),
-                    idCommaPair[2].replace(',', '.')
-                );
+            // 6. Pasangan desimal titik
+            const dotPair = text.match(/([-+]?\d{1,3}\.\d+)\s*[,;\s]\s*([-+]?\d{1,3}\.\d+)/);
+            if (dotPair) {
+                const res = buildPair(parseFloat(dotPair[1]), parseFloat(dotPair[2]), false);
+                if (res) return res;
             }
 
-            // 8. Prioritaskan dua angka berdesimal (mengabaikan angka bulat pengganggu di teks)
-            const decimalNums = text.match(/-?\d+\.\d+/g);
-            if (decimalNums && decimalNums.length >= 2) {
-                return normalizeLatLng(decimalNums[0], decimalNums[1]);
-            }
-
-            // 9. Cadangan: dua angka bertanda dipisahkan koma/titik koma/spasi
-            const plainPair = text.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;/\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+            // 7. Cadangan pasangan angka dipisahkan koma atau titik koma
+            const plainPair = text.match(/([-+]?\d{1,3}(?:\.\d+)?)\s*[,;]\s*([-+]?\d{1,3}(?:\.\d+)?)/);
             if (plainPair) {
-                return normalizeLatLng(plainPair[1], plainPair[2]);
+                const res = buildPair(parseFloat(plainPair[1]), parseFloat(plainPair[2]), false);
+                if (res) return res;
             }
 
             return null;
         }
 
         /**
-         * Konversi koordinat (lat, lng) ke posisi ubin float Web Mercator
+         * Mengonversi koordinat geografis (lat, lng) menjadi indeks ubin Web Mercator pecahan
          */
         function latLngToTileFloat(lat, lng, zoom) {
             const clampedLat = Math.max(-85.05112878, Math.min(85.05112878, lat));
+            const latRad = (clampedLat * Math.PI) / 180;
             const n = Math.pow(2, zoom);
             const x = ((lng + 180) / 360) * n;
-            const latRad = (clampedLat * Math.PI) / 180;
             const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
             return { x, y };
         }
 
         /**
-         * Mengembalikan daftar penyedia ubin peta CORS-safe berdasarkan gaya pilihan
+         * Menyusun urutan penyedia ubin peta yang mendukung CORS dengan cadangan berlapis
          */
-        function getMapProviders(style) {
+        function getTileProviderList(style) {
             const esriStreet = {
-                label: 'Esri Street',
-                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
-                overlayUrl: null
+                name: 'Esri Street',
+                layers: [(z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`]
             };
-            const esriSatellite = {
-                label: 'Esri Satelit',
-                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
-                overlayUrl: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`
+            const esriStreetAlt = {
+                name: 'Esri Alt',
+                layers: [(z, x, y) => `https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`]
             };
             const esriTopo = {
-                label: 'Esri Topo',
-                url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`,
-                overlayUrl: null
+                name: 'Esri Topo',
+                layers: [(z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`]
+            };
+            const esriSat = {
+                name: 'Esri Satelit',
+                layers: [
+                    (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+                    (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/${z}/${y}/${x}`
+                ],
+                optionalOverlay: true
+            };
+            const esriSatAlt = {
+                name: 'Esri Satelit Alt',
+                layers: [(z, x, y) => `https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`]
             };
             const osmMain = {
-                label: 'OpenStreetMap',
-                url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`,
-                overlayUrl: null
+                name: 'OpenStreetMap',
+                layers: [(z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`]
             };
             const osmDe = {
-                label: 'OSM DE',
-                url: (z, x, y) => `https://tile.openstreetmap.de/${z}/${x}/${y}.png`,
-                overlayUrl: null
+                name: 'OSM DE',
+                layers: [(z, x, y) => `https://tile.openstreetmap.de/${z}/${x}/${y}.png`]
+            };
+            const osmFr = {
+                name: 'OSM France',
+                layers: [(z, x, y) => `https://a.tile.openstreetmap.fr/osmfr/${z}/${x}/${y}.png`]
             };
             const osmHot = {
-                label: 'OSM HOT',
-                url: (z, x, y) => `https://a.tile.openstreetmap.fr/hot/${z}/${x}/${y}.png`,
-                overlayUrl: null
-            };
-            const openTopo = {
-                label: 'OpenTopoMap',
-                url: (z, x, y) => `https://a.tile.opentopomap.org/${z}/${x}/${y}.png`,
-                overlayUrl: null
+                name: 'OSM HOT',
+                layers: [(z, x, y) => `https://a.tile.openstreetmap.fr/hot/${z}/${x}/${y}.png`]
             };
 
-            if (style === 'satellite') return [esriSatellite, esriStreet, osmMain];
-            if (style === 'topo') return [esriTopo, openTopo, esriStreet, osmMain];
-            if (style === 'osm') return [osmMain, osmDe, osmHot, esriStreet];
-            return [esriStreet, osmMain, osmDe, osmHot, esriTopo];
+            if (style === 'satellite') return [esriSat, esriSatAlt, esriStreet, osmMain];
+            if (style === 'topo') return [esriTopo, esriStreet, osmHot, osmDe, osmMain];
+            if (style === 'osm') return [osmMain, osmDe, osmFr, osmHot, esriStreet];
+            return [esriStreet, esriStreetAlt, esriTopo, osmDe, osmFr, osmMain];
         }
 
         /**
-         * Menyimpan ubin peta ke cache dengan batas ukuran agar memori tetap hemat
+         * Menyimpan ubin peta ke cache memori terbatas (FIFO)
          */
-        function cacheTile(url, asset) {
+        function setTileCache(url, bitmapOrImg) {
             if (tileCache.size >= MAX_TILE_CACHE) {
                 const oldestKey = tileCache.keys().next().value;
-                tileCache.delete(oldestKey);
+                if (oldestKey) tileCache.delete(oldestKey);
             }
-            tileCache.set(url, asset);
+            tileCache.set(url, bitmapOrImg);
         }
 
         /**
-         * Memuat 1 ubin peta secara aman untuk ekspor Canvas (CORS-clean)
-         * Prioritas: Image(crossOrigin='anonymous') -> cadangan fetch() + createImageBitmap()
+         * Memuat ubin peta secara aman untuk ekspor canvas (CORS-safe, tanpa header no-referrer)
          */
-        async function loadTileSafe(url, timeoutMs = 5200) {
-            if (tileCache.has(url)) return tileCache.get(url);
+        async function loadTileSafe(url, timeoutMs = 4500) {
+            if (tileCache.has(url)) {
+                return tileCache.get(url);
+            }
 
-            // Jalur 1: Image element langsung dengan crossOrigin anonymous
+            const tryImage = () => new Promise((resolve, reject) => {
+                const img = new Image();
+                let settled = false;
+                const timer = setTimeout(() => {
+                    if (settled) return;
+                    settled = true;
+                    img.src = '';
+                    reject(new Error('Timeout memuat ubin'));
+                }, timeoutMs);
+
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    if (img.naturalWidth > 0) {
+                        resolve(img);
+                    } else {
+                        reject(new Error('Ubin kosong'));
+                    }
+                };
+                img.onerror = () => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timer);
+                    reject(new Error('Ubin diblokir/gagal dimuat'));
+                };
+                img.src = url;
+            });
+
             try {
-                const img = await new Promise((resolve, reject) => {
-                    const el = new Image();
-                    el.crossOrigin = 'anonymous';
-                    el.decoding = 'async';
-
-                    let settled = false;
-                    const timer = setTimeout(() => {
-                        if (settled) return;
-                        settled = true;
-                        el.onload = null;
-                        el.onerror = null;
-                        reject(new Error('Timeout memuat ubin peta'));
-                    }, timeoutMs);
-
-                    el.onload = () => {
-                        if (settled) return;
-                        settled = true;
-                        clearTimeout(timer);
-                        resolve(el);
-                    };
-                    el.onerror = () => {
-                        if (settled) return;
-                        settled = true;
-                        clearTimeout(timer);
-                        reject(new Error('Gagal memuat gambar ubin'));
-                    };
-                    el.src = url;
-                });
-                cacheTile(url, img);
+                const img = await tryImage();
+                setTileCache(url, img);
                 return img;
             } catch (_imgErr) {
-                // Lanjut ke jalur fetch + createImageBitmap
-            }
+                const controller = typeof AbortController === 'function' ? new AbortController() : null;
+                const timer = setTimeout(() => {
+                    if (controller) controller.abort();
+                }, timeoutMs);
 
-            // Jalur 2: Fetch CORS + createImageBitmap (lebih tahan terhadap CSP blob:)
-            let controller = null;
-            let fetchTimer = null;
-            try {
-                controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-                if (controller) {
-                    fetchTimer = setTimeout(() => controller.abort(), timeoutMs);
-                }
-                const resp = await fetch(url, {
-                    mode: 'cors',
-                    credentials: 'omit',
-                    signal: controller ? controller.signal : undefined
-                });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const blob = await resp.blob();
-                if (!blob || blob.size === 0) throw new Error('Ubin kosong');
-
-                if (typeof createImageBitmap === 'function') {
-                    const bmp = await createImageBitmap(blob);
-                    cacheTile(url, bmp);
-                    return bmp;
-                }
-
-                // Cadangan terakhir jika createImageBitmap tidak didukung
-                const objectUrl = URL.createObjectURL(blob);
                 try {
-                    const fallbackImg = await new Promise((resolve, reject) => {
-                        const el = new Image();
-                        el.onload = () => resolve(el);
-                        el.onerror = () => reject(new Error('Decode blob gagal'));
-                        el.src = objectUrl;
+                    const res = await fetch(url, {
+                        mode: 'cors',
+                        credentials: 'omit',
+                        signal: controller ? controller.signal : undefined
                     });
-                    cacheTile(url, fallbackImg);
-                    URL.revokeObjectURL(objectUrl);
-                    return fallbackImg;
-                } catch (blobErr) {
-                    URL.revokeObjectURL(objectUrl);
-                    throw blobErr;
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    const blob = await res.blob();
+                    if (!blob.type || !blob.type.startsWith('image/')) {
+                        throw new Error('Respons bukan gambar');
+                    }
+
+                    let drawable;
+                    if (typeof createImageBitmap === 'function') {
+                        drawable = await createImageBitmap(blob);
+                    } else {
+                        drawable = await new Promise((resolve, reject) => {
+                            const objUrl = URL.createObjectURL(blob);
+                            const img = new Image();
+                            img.onload = () => {
+                                URL.revokeObjectURL(objUrl);
+                                resolve(img);
+                            };
+                            img.onerror = () => {
+                                URL.revokeObjectURL(objUrl);
+                                reject(new Error('Decode gambar gagal'));
+                            };
+                            img.src = objUrl;
+                        });
+                    }
+                    setTileCache(url, drawable);
+                    return drawable;
+                } finally {
+                    clearTimeout(timer);
                 }
-            } finally {
-                if (fetchTimer) clearTimeout(fetchTimer);
             }
         }
 
         /**
-         * Menyusun kanvas peta 512x512 tepat berpusat pada titik koordinat (lat, lng)
+         * Menyusun kanvas peta 2D persegi yang berpusat tepat pada titik koordinat (lat, lng)
          */
-        async function buildMapTileCanvas(lat, lng, zoom, provider) {
-            const outSize = 512;
+        async function buildMapTileCanvas(lat, lng, zoom, style, outW = 384, outH = 384) {
             const tileSize = 256;
-            const maxTileIdx = Math.pow(2, zoom);
+            const worldTiles = Math.pow(2, zoom);
             const center = latLngToTileFloat(lat, lng, zoom);
             const centerPxX = center.x * tileSize;
             const centerPxY = center.y * tileSize;
 
-            const startTileX = Math.floor((centerPxX - outSize / 2) / tileSize);
-            const endTileX = Math.floor((centerPxX + outSize / 2 - 1) / tileSize);
-            const startTileY = Math.floor((centerPxY - outSize / 2) / tileSize);
-            const endTileY = Math.floor((centerPxY + outSize / 2 - 1) / tileSize);
+            const leftPx = centerPxX - outW / 2;
+            const topPx = centerPxY - outH / 2;
+            const minTx = Math.floor(leftPx / tileSize);
+            const maxTx = Math.floor((leftPx + outW - 1) / tileSize);
+            const minTy = Math.floor(topPx / tileSize);
+            const maxTy = Math.floor((topPx + outH - 1) / tileSize);
 
-            const jobs = [];
-            for (let ty = startTileY; ty <= endTileY; ty++) {
-                if (ty < 0 || ty >= maxTileIdx) continue;
-                for (let tx = startTileX; tx <= endTileX; tx++) {
-                    const wrappedX = ((tx % maxTileIdx) + maxTileIdx) % maxTileIdx;
-                    const drawX = Math.floor(tx * tileSize - (centerPxX - outSize / 2));
-                    const drawY = Math.floor(ty * tileSize - (centerPxY - outSize / 2));
-                    const url = provider.url(zoom, wrappedX, ty);
-                    const overlayUrl = provider.overlayUrl ? provider.overlayUrl(zoom, wrappedX, ty) : null;
-                    jobs.push({ url, overlayUrl, drawX, drawY });
+            const coordsList = [];
+            for (let ty = minTy; ty <= maxTy; ty++) {
+                if (ty < 0 || ty >= worldTiles) continue;
+                for (let tx = minTx; tx <= maxTx; tx++) {
+                    const wrappedTx = ((tx % worldTiles) + worldTiles) % worldTiles;
+                    coordsList.push({ tx, ty, wrappedTx });
                 }
             }
 
-            if (jobs.length === 0) throw new Error('Koordinat di luar jangkauan ubin');
+            const providers = getTileProviderList(style);
+            let lastError = 'Tidak dapat terhubung ke server peta.';
 
-            const results = await Promise.all(
-                jobs.map(async (job) => {
-                    try {
-                        const baseImg = await loadTileSafe(job.url);
-                        let overlayImg = null;
-                        if (job.overlayUrl) {
-                            try {
-                                overlayImg = await loadTileSafe(job.overlayUrl, 4200);
-                            } catch (_ovErr) {
-                                overlayImg = null;
-                            }
+            for (const provider of providers) {
+                try {
+                    const baseLayerFn = provider.layers[0];
+                    const results = await Promise.allSettled(
+                        coordsList.map(async (c) => ({
+                            ...c,
+                            drawable: await loadTileSafe(baseLayerFn(zoom, c.wrappedTx, c.ty))
+                        }))
+                    );
+
+                    const okTiles = results
+                        .filter((r) => r.status === 'fulfilled' && r.value.drawable)
+                        .map((r) => r.value);
+
+                    const minNeeded = Math.max(1, Math.ceil(coordsList.length / 2));
+                    if (okTiles.length < minNeeded) {
+                        const failed = results.find((r) => r.status === 'rejected');
+                        if (failed && failed.reason?.message) {
+                            lastError = `${provider.name}: ${failed.reason.message}`;
                         }
-                        return { ...job, baseImg, overlayImg, ok: true };
-                    } catch (err) {
-                        return { ...job, ok: false, error: err };
+                        continue;
                     }
-                })
-            );
 
-            const loadedCount = results.filter((r) => r.ok).length;
-            if (loadedCount === 0) {
-                const firstErr = results.find((r) => r.error)?.error;
-                throw new Error(firstErr ? firstErr.message : 'Semua ubin gagal dimuat');
+                    const mapCanvas = document.createElement('canvas');
+                    mapCanvas.width = outW;
+                    mapCanvas.height = outH;
+                    const mctx = mapCanvas.getContext('2d');
+                    mctx.fillStyle = '#1e293b';
+                    mctx.fillRect(0, 0, outW, outH);
+
+                    okTiles.forEach(({ tx, ty, drawable }) => {
+                        const dx = Math.floor(tx * tileSize - leftPx);
+                        const dy = Math.floor(ty * tileSize - topPx);
+                        mctx.drawImage(drawable, dx, dy, tileSize + 0.8, tileSize + 0.8);
+                    });
+
+                    if (provider.layers.length > 1) {
+                        const overlayFn = provider.layers[1];
+                        const overlayResults = await Promise.allSettled(
+                            coordsList.map(async (c) => ({
+                                ...c,
+                                drawable: await loadTileSafe(overlayFn(zoom, c.wrappedTx, c.ty), 3500)
+                            }))
+                        );
+                        overlayResults.forEach((r) => {
+                            if (r.status === 'fulfilled' && r.value.drawable) {
+                                const dx = Math.floor(r.value.tx * tileSize - leftPx);
+                                const dy = Math.floor(r.value.ty * tileSize - topPx);
+                                mctx.drawImage(r.value.drawable, dx, dy, tileSize + 0.8, tileSize + 0.8);
+                            }
+                        });
+                    }
+
+                    return { mapCanvas, providerName: provider.name };
+                } catch (err) {
+                    lastError = `${provider.name}: ${err?.message || 'gagal'}`;
+                }
             }
 
-            const off = document.createElement('canvas');
-            off.width = outSize;
-            off.height = outSize;
-            const octx = off.getContext('2d');
-            octx.fillStyle = '#0f172a';
-            octx.fillRect(0, 0, outSize, outSize);
-
-            // Gambar +1 piksel overlap untuk menghilangkan garis celah tipis antar ubin
-            results.forEach((tile) => {
-                if (!tile.ok || !tile.baseImg) return;
-                octx.drawImage(tile.baseImg, tile.drawX, tile.drawY, tileSize + 1, tileSize + 1);
-                if (tile.overlayImg) {
-                    octx.drawImage(tile.overlayImg, tile.drawX, tile.drawY, tileSize + 1, tileSize + 1);
-                }
-            });
-
-            return off;
+            throw new Error(lastError);
         }
 
         /**
-         * Memperbarui teks status peta & petunjuk koordinat di panel kontrol
+         * Memperbarui indikator status peta dan petunjuk verifikasi koordinat di panel kontrol
          */
         function updateMapStatusUI() {
             const statusEl = document.getElementById('mapStatusText');
@@ -1349,127 +1481,43 @@
 
             if (statusEl) {
                 if (!appState.showMiniMap) {
-                    statusEl.textContent = 'Disembunyikan';
+                    statusEl.textContent = 'Peta disembunyikan';
                     statusEl.className = 'text-[10px] font-medium text-slate-500 shrink-0';
+                } else if (mapState.status === 'ready') {
+                    statusEl.textContent = `Aktif • ${mapState.providerName}`;
+                    statusEl.className = 'text-[10px] font-semibold text-emerald-400 shrink-0';
                 } else if (mapState.status === 'loading') {
                     statusEl.textContent = 'Memuat peta...';
                     statusEl.className = 'text-[10px] font-medium text-amber-400 shrink-0';
-                } else if (mapState.status === 'ready') {
-                    statusEl.textContent = `Aktif (${mapState.providerLabel})`;
-                    statusEl.className = 'text-[10px] font-medium text-emerald-400 shrink-0';
                 } else if (mapState.status === 'invalid') {
-                    statusEl.textContent = 'Koordinat tidak valid';
-                    statusEl.className = 'text-[10px] font-medium text-red-400 shrink-0';
-                } else if (mapState.status === 'error') {
-                    statusEl.textContent = 'Offline / diblokir';
-                    statusEl.className = 'text-[10px] font-medium text-red-400 shrink-0';
+                    statusEl.textContent = 'Koordinat tidak terbaca';
+                    statusEl.className = 'text-[10px] font-semibold text-amber-400 shrink-0';
                 } else {
-                    statusEl.textContent = 'Siap';
-                    statusEl.className = 'text-[10px] font-medium text-slate-400 shrink-0';
+                    statusEl.textContent = 'Offline / diblokir';
+                    statusEl.className = 'text-[10px] font-semibold text-red-400 shrink-0';
                 }
             }
 
             if (hintEl) {
-                if (mapState.status === 'invalid') {
-                    hintEl.textContent = mapState.errorDetail || 'Format koordinat tidak dikenali. Contoh: -0.891724, 119.870682';
-                    hintEl.className = 'text-[10px] font-mono text-red-400 break-words sm:truncate';
-                } else if (mapState.status === 'error') {
-                    hintEl.textContent = `Pin: ${mapState.lat !== null ? `${mapState.lat.toFixed(6)}, ${mapState.lng.toFixed(6)}` : '-'} • ${mapState.errorDetail || 'Koneksi ke server peta diblokir'}`;
-                    hintEl.className = 'text-[10px] font-mono text-amber-400 break-words sm:truncate';
-                } else if (mapState.lat !== null && mapState.lng !== null) {
-                    hintEl.textContent = `Pin: ${mapState.lat.toFixed(6)}, ${mapState.lng.toFixed(6)} • Mendukung desimal, DMS, LS/BT & link Maps`;
+                if (mapState.status === 'invalid' && mapState.errorDetail) {
+                    hintEl.textContent = mapState.errorDetail;
+                    hintEl.className = 'text-[10px] font-medium text-amber-300 break-words';
+                } else if (mapState.status === 'error' && mapState.errorDetail) {
+                    hintEl.textContent = `Gagal memuat: ${mapState.errorDetail}`;
+                    hintEl.className = 'text-[10px] font-medium text-red-300 break-words';
+                } else if (mapState.parsed) {
+                    const swapNote = mapState.parsed.swapped ? ' (urutan lat/lng ditukar otomatis)' : '';
+                    hintEl.textContent = `Pin: ${mapState.parsed.lat.toFixed(6)}, ${mapState.parsed.lng.toFixed(6)}${swapNote} • Desimal, DMS, LS/BT & link Maps`;
                     hintEl.className = 'text-[10px] font-mono text-slate-400 break-words sm:truncate';
                 } else {
-                    hintEl.textContent = 'Masukkan koordinat atau tempel tautan Google Maps';
-                    hintEl.className = 'text-[10px] font-mono text-slate-400 break-words sm:truncate';
+                    hintEl.textContent = 'Masukkan koordinat desimal, DMS, LS/BT, atau tempel tautan Google Maps.';
+                    hintEl.className = 'text-[10px] text-slate-400 break-words';
                 }
             }
         }
 
         /**
-         * Memicu pemuatan ulang peta sesuai koordinat, gaya, dan zoom aktif
-         */
-        async function requestMapUpdate(force = false) {
-            const parsed = parseCoordinates(appState.coords);
-
-            if (!parsed || parsed.error) {
-                mapState.reqId += 1;
-                mapState.lat = null;
-                mapState.lng = null;
-                mapState.canvas = null;
-                mapState.status = 'invalid';
-                mapState.errorDetail = parsed?.error === 'short_url'
-                    ? 'Tautan pendek maps.app.goo.gl tidak memuat angka koordinat — buka lalu salin koordinatnya.'
-                    : 'Format tidak dikenali. Coba: -0.891724, 119.870682';
-                updateMapStatusUI();
-                renderCanvas();
-                return;
-            }
-
-            const { lat, lng } = parsed;
-            const zoom = Math.max(11, Math.min(18, Number(appState.mapZoom) || 15));
-            const style = appState.mapStyle || 'street';
-
-            const coordsChanged =
-                mapState.lat === null ||
-                mapState.lng === null ||
-                Math.abs(mapState.lat - lat) > 1e-6 ||
-                Math.abs(mapState.lng - lng) > 1e-6;
-            const configChanged = mapState.zoom !== zoom || mapState.style !== style;
-
-            if (!force && !coordsChanged && !configChanged && mapState.status === 'ready' && mapState.canvas) {
-                updateMapStatusUI();
-                return;
-            }
-
-            // Segera hapus peta kota lama agar tidak pernah menampilkan lokasi yang salah
-            if (coordsChanged || configChanged || force) {
-                mapState.canvas = null;
-            }
-
-            const myReqId = ++mapState.reqId;
-            mapState.lat = lat;
-            mapState.lng = lng;
-            mapState.zoom = zoom;
-            mapState.style = style;
-            mapState.status = 'loading';
-            mapState.errorDetail = '';
-            updateMapStatusUI();
-            renderCanvas();
-
-            if (force) {
-                tileCache.clear();
-            }
-
-            const providers = getMapProviders(style);
-            let lastErr = '';
-
-            for (const provider of providers) {
-                try {
-                    const mapCanvas = await buildMapTileCanvas(lat, lng, zoom, provider);
-                    if (myReqId !== mapState.reqId) return; // Abaikan hasil request lama
-                    mapState.canvas = mapCanvas;
-                    mapState.providerLabel = provider.label;
-                    mapState.status = 'ready';
-                    mapState.errorDetail = '';
-                    updateMapStatusUI();
-                    renderCanvas();
-                    return;
-                } catch (err) {
-                    lastErr = err?.message || 'Gagal memuat';
-                }
-            }
-
-            if (myReqId !== mapState.reqId) return;
-            mapState.canvas = null;
-            mapState.status = 'error';
-            mapState.errorDetail = lastErr || 'Jaringan memblokir server peta';
-            updateMapStatusUI();
-            renderCanvas();
-        }
-
-        /**
-         * Menjadwalkan update peta dengan jeda agar tidak membebani saat mengetik
+         * Menjadwalkan pembaruan peta saat pengguna mengetik koordinat (debounce)
          */
         function scheduleMapUpdate(immediate = false) {
             if (mapDebounceTimer) {
@@ -1479,217 +1527,272 @@
             if (immediate) {
                 requestMapUpdate(false);
             } else {
-                mapDebounceTimer = setTimeout(() => requestMapUpdate(false), 380);
+                mapDebounceTimer = setTimeout(() => {
+                    requestMapUpdate(false);
+                }, 420);
             }
         }
 
         /**
-         * Mencari koordinat dari alamat menggunakan Nominatim OpenStreetMap
+         * Meminta pemuatan ulang ubin peta sesuai koordinat, gaya, dan zoom aktif
          */
-        async function geocodeAddressToMap() {
-            const query = (appState.address || '').trim();
-            if (!query) {
-                showToast('Masukkan alamat terlebih dahulu.', 'error');
+        async function requestMapUpdate(force = false) {
+            if (!appState.showMiniMap) {
+                mapState.status = 'hidden';
+                updateMapStatusUI();
                 return;
             }
 
-            const btn = document.getElementById('geocodeAddressBtn');
-            const label = document.getElementById('geocodeBtnLabel');
-            if (btn) btn.disabled = true;
-            if (label) label.textContent = 'Mencari...';
+            const parsed = parseCoordinates(appState.coords);
+            if (!parsed || parsed.isShortLink) {
+                mapState.parsed = null;
+                mapState.mapCanvas = null;
+                mapState.renderedLat = null;
+                mapState.renderedLng = null;
+                mapState.status = 'invalid';
+                mapState.errorDetail = parsed?.error || 'Format koordinat tidak dikenali. Contoh: -0.891724, 119.870682';
+                updateMapStatusUI();
+                renderCanvas();
+                return;
+            }
+
+            mapState.parsed = parsed;
+            mapState.errorDetail = '';
+
+            const style = appState.mapStyle || 'street';
+            const zoom = appState.mapZoom || 15;
+            const samePoint = mapState.renderedLat !== null
+                && mapState.renderedLng !== null
+                && Math.abs(mapState.renderedLat - parsed.lat) < 0.00001
+                && Math.abs(mapState.renderedLng - parsed.lng) < 0.00001
+                && mapState.mapZoom === zoom
+                && mapState.mapStyle === style
+                && Boolean(mapState.mapCanvas);
+
+            if (samePoint && !force) {
+                mapState.status = 'ready';
+                updateMapStatusUI();
+                return;
+            }
+
+            if (force) {
+                tileCache.clear();
+            }
+
+            const shifted = mapState.renderedLat === null
+                || Math.abs(mapState.renderedLat - parsed.lat) > 0.00025
+                || Math.abs(mapState.renderedLng - parsed.lng) > 0.00025
+                || mapState.mapStyle !== style
+                || mapState.mapZoom !== zoom;
+            if (shifted || force) {
+                mapState.mapCanvas = null;
+            }
+
+            const myReqId = ++mapState.reqId;
+            mapState.status = 'loading';
+            updateMapStatusUI();
+            renderCanvas();
 
             try {
-                const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=id&q=${encodeURIComponent(query)}`;
-                const resp = await fetch(url);
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                const data = await resp.json();
-                if (!Array.isArray(data) || data.length === 0) {
-                    showToast('Alamat tidak ditemukan. Coba tulis kota atau kecamatan.', 'error');
-                    return;
-                }
+                const result = await buildMapTileCanvas(parsed.lat, parsed.lng, zoom, style, 384, 384);
+                if (myReqId !== mapState.reqId) return;
 
-                const lat = parseFloat(data[0].lat);
-                const lng = parseFloat(data[0].lon);
-                if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                    throw new Error('Koordinat respons tidak valid');
-                }
-
-                appState.coords = formatCoordsDisplay(lat, lng);
-                const coordsInput = document.getElementById('inputCoords');
-                if (coordsInput) coordsInput.value = appState.coords;
-
-                await requestMapUpdate(false);
-                showToast('Peta diperbarui sesuai alamat.', 'success');
+                mapState.mapCanvas = result.mapCanvas;
+                mapState.providerName = result.providerName;
+                mapState.renderedLat = parsed.lat;
+                mapState.renderedLng = parsed.lng;
+                mapState.mapZoom = zoom;
+                mapState.mapStyle = style;
+                mapState.status = 'ready';
+                mapState.errorDetail = '';
+                updateMapStatusUI();
+                renderCanvas();
             } catch (err) {
-                showToast('Gagal mencari alamat (koneksi dibatasi). Masukkan koordinat manual.', 'error');
-            } finally {
-                if (btn) btn.disabled = false;
-                if (label) label.textContent = 'Cari di Peta';
+                if (myReqId !== mapState.reqId) return;
+                mapState.mapCanvas = null;
+                mapState.status = 'error';
+                mapState.errorDetail = err?.message || 'Koneksi ke server peta gagal.';
+                updateMapStatusUI();
+                renderCanvas();
             }
         }
 
         /**
-         * Mendeteksi lokasi GPS perangkat dan melakukan reverse geocoding ke alamat
+         * Mencari koordinat & peta secara otomatis berdasarkan teks alamat (Geocoding)
          */
-        function detectDeviceGPS() {
+        async function geocodeAddressToMap() {
+            const addrInput = document.getElementById('inputAddress');
+            const labelEl = document.getElementById('geocodeBtnLabel');
+            const btnEl = document.getElementById('geocodeAddressBtn');
+            const query = (addrInput ? addrInput.value : appState.address).trim();
+
+            if (!query) {
+                showToast('Masukkan alamat terlebih dahulu untuk dicari di peta.', 'error');
+                return;
+            }
+
+            if (btnEl) btnEl.disabled = true;
+            if (labelEl) labelEl.textContent = 'Mencari...';
+
+            try {
+                let lat = null;
+                let lng = null;
+                let foundName = '';
+
+                try {
+                    const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=id&q=${encodeURIComponent(query)}`, {
+                        mode: 'cors',
+                        credentials: 'omit'
+                    });
+                    if (nomRes.ok) {
+                        const list = await nomRes.json();
+                        if (Array.isArray(list) && list[0]) {
+                            lat = parseFloat(list[0].lat);
+                            lng = parseFloat(list[0].lon);
+                            foundName = list[0].display_name || '';
+                        }
+                    }
+                } catch (_nomErr) {
+                    // Lanjut ke cadangan Photon
+                }
+
+                if (lat === null || Number.isNaN(lat)) {
+                    const phRes = await fetch(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(query)}`, {
+                        mode: 'cors',
+                        credentials: 'omit'
+                    });
+                    if (phRes.ok) {
+                        const data = await phRes.json();
+                        const feat = data?.features?.[0];
+                        if (feat?.geometry?.coordinates) {
+                            lng = parseFloat(feat.geometry.coordinates[0]);
+                            lat = parseFloat(feat.geometry.coordinates[1]);
+                            const props = feat.properties || {};
+                            foundName = [props.name, props.city, props.state].filter(Boolean).join(', ');
+                        }
+                    }
+                }
+
+                if (lat === null || lng === null || Number.isNaN(lat) || Number.isNaN(lng)) {
+                    throw new Error('Alamat tidak ditemukan di peta.');
+                }
+
+                const formatted = formatCoordsDisplay(lat, lng);
+                appState.coords = formatted;
+                const coordsInput = document.getElementById('inputCoords');
+                if (coordsInput) coordsInput.value = formatted;
+
+                renderCanvas();
+                await requestMapUpdate(false);
+                showToast(foundName ? `Peta diarahkan ke: ${foundName.split(',')[0]}` : 'Koordinat ditemukan dari alamat.', 'success');
+            } catch (err) {
+                showToast(err?.message || 'Gagal mencari alamat di peta.', 'error');
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+                if (labelEl) labelEl.textContent = 'Cari di Peta';
+            }
+        }
+
+        /**
+         * Mendeteksi lokasi GPS perangkat dan mengisi alamat otomatis (reverse geocoding)
+         */
+        async function detectDeviceGPS() {
             if (!navigator.geolocation) {
-                showToast('Browser ini tidak mendukung deteksi GPS.', 'error');
+                showToast('Browser Anda tidak mendukung deteksi GPS.', 'error');
                 return;
             }
 
             const btn = document.getElementById('getGpsBtn');
-            const label = document.getElementById('gpsBtnLabel');
+            const labelEl = document.getElementById('gpsBtnLabel');
             if (btn) btn.disabled = true;
-            if (label) label.textContent = 'Mencari...';
+            if (labelEl) labelEl.textContent = 'Mencari GPS...';
 
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    try {
-                        const { latitude, longitude, altitude } = pos.coords;
-                        appState.coords = formatCoordsDisplay(latitude, longitude);
-                        const coordsInput = document.getElementById('inputCoords');
-                        if (coordsInput) coordsInput.value = appState.coords;
+            try {
+                const position = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true,
+                        timeout: 12000,
+                        maximumAge: 0
+                    });
+                });
 
-                        if (typeof altitude === 'number' && !Number.isNaN(altitude)) {
-                            const altText = `${Math.round(altitude)}m dpl`;
-                            if (appState.weather.includes('dpl')) {
-                                appState.weather = appState.weather.replace(/\d+\s*m\s*dpl/i, altText);
-                            } else {
-                                appState.weather = `${appState.weather} • ${altText}`.trim();
-                            }
-                            const weatherEl = document.getElementById('inputWeather');
-                            if (weatherEl) weatherEl.value = appState.weather;
+                const { latitude, longitude } = position.coords;
+                const formatted = formatCoordsDisplay(latitude, longitude);
+                appState.coords = formatted;
+                const coordsInput = document.getElementById('inputCoords');
+                if (coordsInput) coordsInput.value = formatted;
+
+                renderCanvas();
+                requestMapUpdate(false);
+
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&lat=${latitude}&lon=${longitude}`, {
+                        mode: 'cors',
+                        credentials: 'omit'
+                    });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.display_name) {
+                            appState.address = data.display_name;
+                            const addrInput = document.getElementById('inputAddress');
+                            if (addrInput) addrInput.value = data.display_name;
+                            renderCanvas();
                         }
-
-                        // Segera muat peta dari koordinat GPS
-                        requestMapUpdate(false);
-
-                        // Reverse geocoding ke alamat (opsional jika jaringan tersedia)
-                        try {
-                            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=id&lat=${latitude}&lon=${longitude}`);
-                            if (resp.ok) {
-                                const data = await resp.json();
-                                if (data && data.display_name) {
-                                    appState.address = data.display_name;
-                                    const addrEl = document.getElementById('inputAddress');
-                                    if (addrEl) addrEl.value = appState.address;
-                                }
-                            }
-                        } catch (_geoErr) {
-                            // Koordinat tetap berhasil terisi meski reverse geocoding gagal
-                        }
-
-                        renderCanvas();
-                        showToast('Koordinat GPS & peta berhasil diperbarui.', 'success');
-                    } finally {
-                        if (btn) btn.disabled = false;
-                        if (label) label.textContent = 'Deteksi GPS';
                     }
-                },
-                (err) => {
-                    if (btn) btn.disabled = false;
-                    if (label) label.textContent = 'Deteksi GPS';
-                    const messages = {
-                        1: 'Izin lokasi ditolak oleh browser.',
-                        2: 'Sinyal lokasi tidak tersedia.',
-                        3: 'Waktu deteksi lokasi habis.'
-                    };
-                    showToast(messages[err.code] || 'Gagal mendeteksi lokasi GPS.', 'error');
-                },
-                { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-            );
+                } catch (_geoErr) {
+                    // Alamat tetap bisa diisi manual jika reverse geocoding tidak terjangkau
+                }
+
+                showToast('Koordinat GPS berhasil terdeteksi.', 'success');
+            } catch (err) {
+                let msg = 'Gagal mendapatkan lokasi GPS.';
+                if (err && err.code === 1) msg = 'Izin akses lokasi ditolak oleh browser.';
+                else if (err && err.code === 2) msg = 'Sinyal lokasi tidak tersedia.';
+                else if (err && err.code === 3) msg = 'Waktu pencarian GPS habis.';
+                showToast(msg, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+                if (labelEl) labelEl.textContent = 'Deteksi GPS';
+            }
         }
 
         /**
-         * Menggambar pin lokasi vektor di tengah peta mini
-         */
-        function drawMapPin(cx, cy, size) {
-            ctx.save();
-            // Lingkaran radar akurasi
-            ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
-            ctx.beginPath();
-            ctx.arc(cx, cy, size * 0.92, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = 'rgba(249, 115, 22, 0.72)';
-            ctx.lineWidth = Math.max(1.2, size * 0.08);
-            ctx.beginPath();
-            ctx.arc(cx, cy, size * 0.92, 0, Math.PI * 2);
-            ctx.stroke();
-
-            // Bayangan di ujung pin
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + size * 0.05, size * 0.34, size * 0.14, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Badan teardrop pin
-            const headY = cy - size * 0.62;
-            const headR = size * 0.42;
-            ctx.fillStyle = '#ef4444';
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = Math.max(1.4, size * 0.09);
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.bezierCurveTo(cx - headR * 1.15, cy - headR * 0.7, cx - headR, headY - headR, cx, headY - headR);
-            ctx.bezierCurveTo(cx + headR, headY - headR, cx + headR * 1.15, cy - headR * 0.7, cx, cy);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Titik putih tengah pin
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(cx, headY, headR * 0.36, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        /**
-         * Menggambar Peta Koordinat asli di sudut kiri atas foto
-         * Mengembalikan tinggi total peta yang digambar (0 bila disembunyikan)
+         * Menggambar peta mini asli sesuai titik koordinat GPS di sudut kiri atas
          */
         function drawTopLeftMiniMap(cw, ch, pad, baseUnit) {
             if (!appState.showMiniMap) return 0;
 
-            const mapSize = Math.round(Math.max(108, Math.min(cw * 0.24, ch * 0.26, 178 * baseUnit)));
+            const mapSize = Math.round(Math.min(cw * 0.34, Math.max(108, 178 * baseUnit)));
             const x = pad;
             const y = pad;
             const radius = Math.round(14 * baseUnit);
+            const cx = x + mapSize / 2;
+            const cy = y + mapSize / 2;
 
             ctx.save();
-            // Bayangan luar kartu peta
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
             ctx.shadowBlur = 14 * baseUnit;
             ctx.fillStyle = '#0f172a';
             roundRectPath(ctx, x, y, mapSize, mapSize, radius);
             ctx.fill();
             ctx.restore();
 
-            // Klip sudut membulat untuk isi peta
             ctx.save();
             roundRectPath(ctx, x, y, mapSize, mapSize, radius);
             ctx.clip();
 
-            if (mapState.canvas && mapState.status === 'ready') {
-                ctx.drawImage(mapState.canvas, x, y, mapSize, mapSize);
-                // Sedikit kontras tepi bawah untuk keterbacaan label koordinat
-                const vig = ctx.createLinearGradient(x, y + mapSize * 0.65, x, y + mapSize);
-                vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
-                vig.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
-                ctx.fillStyle = vig;
-                ctx.fillRect(x, y + mapSize * 0.65, mapSize, mapSize * 0.35);
+            if (mapState.mapCanvas) {
+                ctx.drawImage(mapState.mapCanvas, x, y, mapSize, mapSize);
             } else {
-                // Latar radar/grid gelap ketika peta sedang memuat atau offline
-                const bg = ctx.createLinearGradient(x, y, x + mapSize, y + mapSize);
-                bg.addColorStop(0, '#1e293b');
-                bg.addColorStop(1, '#0f172a');
-                ctx.fillStyle = bg;
+                const bgGrad = ctx.createLinearGradient(x, y, x + mapSize, y + mapSize);
+                bgGrad.addColorStop(0, '#1e293b');
+                bgGrad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bgGrad;
                 ctx.fillRect(x, y, mapSize, mapSize);
 
                 ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-                ctx.lineWidth = Math.max(0.8, 0.9 * baseUnit);
-                const step = mapSize / 6;
+                ctx.lineWidth = Math.max(1, 0.8 * baseUnit);
+                const step = Math.max(16, mapSize / 6);
                 for (let gx = x + step; gx < x + mapSize; gx += step) {
                     ctx.beginPath();
                     ctx.moveTo(gx, y);
@@ -1703,57 +1806,82 @@
                     ctx.stroke();
                 }
 
-                // Teks status kecil di bagian atas kotak peta
-                const label = mapState.status === 'loading'
+                const statusLabel = mapState.status === 'loading'
                     ? 'Memuat peta...'
-                    : mapState.status === 'invalid'
-                        ? 'Koordinat invalid'
-                        : 'Peta offline';
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-                ctx.fillRect(x, y, mapSize, Math.round(22 * baseUnit));
-                ctx.fillStyle = mapState.status === 'loading' ? '#fbbf24' : '#fca5a5';
-                ctx.font = `600 ${Math.max(8, Math.round(10 * baseUnit))}px Inter, sans-serif`;
+                    : (mapState.status === 'invalid' ? 'Cek koordinat' : 'Peta offline');
+                ctx.font = `600 ${Math.max(8, Math.round(10.5 * baseUnit))}px ${appState.fontFamily}`;
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.82)';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(label, x + mapSize / 2, y + Math.round(11 * baseUnit));
+                ctx.fillText(statusLabel, cx, cy + mapSize * 0.19);
             }
 
-            // Gambar pin tepat di tengah koordinat
-            drawMapPin(x + mapSize / 2, y + mapSize / 2, Math.max(12, Math.round(17 * baseUnit)));
-
-            // Label koordinat tipis di tepi bawah peta
-            if (mapState.lat !== null && mapState.lng !== null) {
-                const coordStripH = Math.round(20 * baseUnit);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-                ctx.fillRect(x, y + mapSize - coordStripH, mapSize, coordStripH);
-                ctx.fillStyle = 'rgba(248, 250, 252, 0.94)';
-                ctx.font = `600 ${Math.max(7.5, Math.round(9.2 * baseUnit))}px "JetBrains Mono", monospace`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(
-                    `${mapState.lat.toFixed(4)}, ${mapState.lng.toFixed(4)}`,
-                    x + mapSize / 2,
-                    y + mapSize - coordStripH / 2 + 0.5
-                );
-            }
-
-            // Label kompas kecil "N" di pojok kanan atas peta
-            const nSize = Math.round(18 * baseUnit);
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+            // Lingkaran halo akurasi warna #ebb305 tepat di pusat koordinat
+            const haloR = Math.max(8, Math.round(14 * baseUnit));
+            ctx.fillStyle = 'rgba(235, 179, 5, 0.22)';
             ctx.beginPath();
-            ctx.arc(x + mapSize - nSize * 0.85, y + nSize * 0.85, nSize * 0.58, 0, Math.PI * 2);
+            ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#f97316';
-            ctx.font = `800 ${Math.max(8, Math.round(9.5 * baseUnit))}px Inter, sans-serif`;
+            ctx.strokeStyle = 'rgba(235, 179, 5, 0.72)';
+            ctx.lineWidth = Math.max(1, 1.3 * baseUnit);
+            ctx.stroke();
+
+            // Pin lokasi dengan ujung tepat menyentuh pusat (cx, cy)
+            const pinH = Math.max(18, Math.round(25 * baseUnit));
+            const pinR = pinH * 0.36;
+            const headY = cy - pinH * 0.62;
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = 5 * baseUnit;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.bezierCurveTo(cx - pinR * 1.15, cy - pinH * 0.3, cx - pinR, headY - pinR, cx, headY - pinR);
+            ctx.bezierCurveTo(cx + pinR, headY - pinR, cx + pinR * 1.15, cy - pinH * 0.3, cx, cy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(1.2, 1.6 * baseUnit);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(cx, headY, pinR * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Indikator arah Utara (N)
+            const badgeN = Math.max(16, Math.round(22 * baseUnit));
+            const nx = x + mapSize - badgeN - Math.round(6 * baseUnit);
+            const ny = y + Math.round(6 * baseUnit);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.76)';
+            roundRectPath(ctx, nx, ny, badgeN, badgeN, badgeN / 2);
+            ctx.fill();
+            ctx.font = `800 ${Math.max(8, Math.round(10.5 * baseUnit))}px ${appState.fontFamily}`;
+            ctx.fillStyle = '#ebb305';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('N', x + mapSize - nSize * 0.85, y + nSize * 0.88);
+            ctx.fillText('N', nx + badgeN / 2, ny + badgeN / 2 + 0.5);
+
+            // Pita bawah berisi ringkasan koordinat aktif
+            const stripH = Math.max(18, Math.round(23 * baseUnit));
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.fillRect(x, y + mapSize - stripH, mapSize, stripH);
+
+            const coordsChip = mapState.parsed
+                ? `${mapState.parsed.lat.toFixed(4)}, ${mapState.parsed.lng.toFixed(4)}`
+                : `Z${appState.mapZoom || 15}`;
+            ctx.font = `600 ${Math.max(7.5, Math.round(9.5 * baseUnit))}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(coordsChip, cx, y + mapSize - stripH / 2 + 0.5);
 
             ctx.restore();
 
-            // Bingkai putih tipis di sekeliling peta
             ctx.save();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
             ctx.lineWidth = Math.max(1.5, 2.2 * baseUnit);
             roundRectPath(ctx, x, y, mapSize, mapSize, radius);
             ctx.stroke();
@@ -1763,15 +1891,13 @@
         }
 
         /**
-         * Menggambar Cap "Timemark" ("Time" oranye #f97316, "mark" putih) + "Foto 100% akurat" di sudut kanan atas
-         * Mengembalikan tinggi total cap yang digambar (0 bila disembunyikan)
+         * Menggambar Cap "Timemark" ("Time" warna kustom, default #ebb305, "mark" putih) + "Foto 100% akurat" di sudut kanan atas
          */
         function drawTopRightBrandStamp(cw, pad, baseUnit) {
             if (!appState.showBrandStamp) return 0;
 
-            const brandRaw = (appState.brandText || '').trim();
-            const subRaw = (appState.verifyCode || '').trim();
-            if (!brandRaw && !subRaw) return 0;
+            const brandRaw = 'Timemark';
+            const subRaw = 'Foto 100% akurat';
 
             const titleFontSize = Math.max(15, Math.round(28 * baseUnit));
             const subFontSize = Math.max(9, Math.round(12.5 * baseUnit));
@@ -1779,35 +1905,26 @@
             const padY = Math.round(9 * baseUnit);
             const lineGap = Math.round(4 * baseUnit);
 
-            // Pisahkan "Time" (oranye) dan "mark" (putih) jika teks diawali "time" (tidak peka huruf besar/kecil)
-            let partOrange = '';
-            let partWhite = brandRaw;
-            if (/^time/i.test(brandRaw)) {
-                partOrange = brandRaw.slice(0, 4);
-                partWhite = brandRaw.slice(4);
-            }
+            const partTime = brandRaw.slice(0, 4);
+            const partMark = brandRaw.slice(4);
 
             ctx.save();
             ctx.font = `800 ${titleFontSize}px ${appState.fontFamily}`;
-            const orangeW = partOrange ? ctx.measureText(partOrange).width : 0;
-            const whiteW = partWhite ? ctx.measureText(partWhite).width : 0;
-            const titleW = orangeW + whiteW;
+            const timeW = ctx.measureText(partTime).width;
+            const markW = ctx.measureText(partMark).width;
+            const titleW = timeW + markW;
 
             ctx.font = `600 ${subFontSize}px ${appState.fontFamily}`;
-            const subW = subRaw ? ctx.measureText(subRaw).width + (Math.round(16 * baseUnit)) : 0;
+            const subW = ctx.measureText(subRaw).width + Math.round(16 * baseUnit);
 
             const contentW = Math.max(titleW, subW);
             const boxW = contentW + padX * 2;
-            const boxH = padY * 2
-                + (brandRaw ? titleFontSize * 1.05 : 0)
-                + (brandRaw && subRaw ? lineGap : 0)
-                + (subRaw ? subFontSize * 1.15 : 0);
+            const boxH = padY * 2 + titleFontSize * 1.05 + lineGap + subFontSize * 1.15;
 
             const boxX = cw - pad - boxW;
             const boxY = pad;
             const radius = Math.round(12 * baseUnit);
 
-            // Latar belakang kaca gelap halus agar teks selalu tajam di atas langit cerah maupun malam
             ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
             ctx.shadowBlur = 10 * baseUnit;
             ctx.fillStyle = `rgba(15, 23, 42, ${Math.min(0.58, Math.max(0.28, appState.bgOpacity * 0.56))})`;
@@ -1821,60 +1938,53 @@
             ctx.stroke();
 
             let cursorY = boxY + padY;
-            if (brandRaw) {
-                ctx.font = `800 ${titleFontSize}px ${appState.fontFamily}`;
-                ctx.textBaseline = 'top';
-                ctx.textAlign = 'left';
-                const startX = boxX + boxW - padX - titleW;
+            ctx.font = `800 ${titleFontSize}px ${appState.fontFamily}`;
+            ctx.textBaseline = 'top';
+            ctx.textAlign = 'left';
+            const startX = boxX + boxW - padX - titleW;
 
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-                ctx.shadowBlur = 6 * baseUnit;
-                ctx.shadowOffsetY = 1.5 * baseUnit;
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = 6 * baseUnit;
+            ctx.shadowOffsetY = 1.5 * baseUnit;
 
-                if (partOrange) {
-                    ctx.fillStyle = '#f97316';
-                    ctx.fillText(partOrange, startX, cursorY);
-                }
-                if (partWhite) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillText(partWhite, startX + orangeW, cursorY);
-                }
-                ctx.shadowColor = 'transparent';
-                ctx.shadowOffsetY = 0;
-                cursorY += titleFontSize * 1.05 + lineGap;
-            }
+            ctx.fillStyle = appState.brandTimeColor || '#ebb305';
+            ctx.fillText(partTime, startX, cursorY);
 
-            if (subRaw) {
-                const subCenterY = cursorY + subFontSize * 0.56;
-                const checkR = Math.max(4.5, 5.6 * baseUnit);
-                const textRightX = boxX + boxW - padX;
-                ctx.font = `600 ${subFontSize}px ${appState.fontFamily}`;
-                const justSubW = ctx.measureText(subRaw).width;
-                const checkX = textRightX - justSubW - checkR * 1.65;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(partMark, startX + timeW, cursorY);
 
-                // Ikon centang hijau kecil
-                ctx.fillStyle = '#10b981';
-                ctx.beginPath();
-                ctx.arc(checkX, subCenterY, checkR, 0, Math.PI * 2);
-                ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.shadowOffsetY = 0;
+            cursorY += titleFontSize * 1.05 + lineGap;
 
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = Math.max(1.2, 1.6 * baseUnit);
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.beginPath();
-                ctx.moveTo(checkX - checkR * 0.42, subCenterY);
-                ctx.lineTo(checkX - checkR * 0.08, subCenterY + checkR * 0.36);
-                ctx.lineTo(checkX + checkR * 0.45, subCenterY - checkR * 0.34);
-                ctx.stroke();
+            const subCenterY = cursorY + subFontSize * 0.56;
+            const checkR = Math.max(4.5, 5.6 * baseUnit);
+            const textRightX = boxX + boxW - padX;
+            ctx.font = `600 ${subFontSize}px ${appState.fontFamily}`;
+            const justSubW = ctx.measureText(subRaw).width;
+            const checkX = textRightX - justSubW - checkR * 1.65;
 
-                ctx.fillStyle = 'rgba(248, 250, 252, 0.96)';
-                ctx.textAlign = 'right';
-                ctx.textBaseline = 'middle';
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-                ctx.shadowBlur = 4 * baseUnit;
-                ctx.fillText(subRaw, textRightX, subCenterY);
-            }
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(checkX, subCenterY, checkR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = Math.max(1.2, 1.6 * baseUnit);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(checkX - checkR * 0.42, subCenterY);
+            ctx.lineTo(checkX - checkR * 0.08, subCenterY + checkR * 0.36);
+            ctx.lineTo(checkX + checkR * 0.45, subCenterY - checkR * 0.34);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.96)';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 4 * baseUnit;
+            ctx.fillText(subRaw, textRightX, subCenterY);
 
             ctx.restore();
             return boxH;
@@ -1893,7 +2003,6 @@
             const drawW = Math.round(natW * ratio);
             const drawH = Math.round(natH * ratio);
 
-            // Jika watermark di kanan bawah, taruh logo di kiri bawah; sebaliknya di kanan bawah
             const placeLeft = appState.position === 'br';
             const x = placeLeft ? pad : cw - pad - drawW;
             const baseBottom = placeLeft ? bottomOffsetLeft : bottomOffsetRight;
@@ -1907,7 +2016,7 @@
         }
 
         /**
-         * Menghasilkan metrik kotak kode verifikasi kanan bawah (otomatis mengecil bila foto sempit)
+         * Menghasilkan metrik kotak kode verifikasi kanan bawah
          */
         function measureBottomRightVerifyBox(cw, pad, baseUnit) {
             if (!appState.showBottomVerify) return null;
@@ -1947,7 +2056,7 @@
         /**
          * Menggambar teks "<16 KARAKTER ACAK> - Timemark Verified" di sudut kanan bawah
          */
-        function drawBottomRightVerifyStamp(cw, ch, pad, baseUnit, metrics, bottomEdgeOffset) {
+        function drawBottomRightVerification(cw, ch, pad, baseUnit, metrics, bottomEdgeOffset) {
             if (!metrics) return 0;
 
             const boxX = cw - pad - metrics.boxW;
@@ -1984,7 +2093,7 @@
         }
 
         /**
-         * Mengumpulkan daftar baris metadata aktif (alamat, koordinat, cuaca, proyek, petugas, catatan)
+         * Mengumpulkan daftar baris metadata aktif
          */
         function collectMetadataLines() {
             const rows = [];
@@ -2066,7 +2175,6 @@
                 ctx.lineTo(cx + r * 0.4, cy - r * 0.55);
                 ctx.stroke();
             } else {
-                // notes
                 roundRectPath(ctx, cx - r * 0.8, cy - r * 0.9, r * 1.6, r * 1.8, r * 0.22);
                 ctx.stroke();
                 ctx.beginPath();
@@ -2098,7 +2206,6 @@
                 y = ch - pad - bottomRightReserve - boxH;
             }
 
-            // Pastikan selalu berada di dalam batas canvas
             x = Math.max(pad, Math.min(cw - pad - boxW, x));
             y = Math.max(pad, Math.min(ch - pad - boxH, y));
             return { x, y };
@@ -2118,7 +2225,7 @@
 
             const timeParts = getFormattedTimeParts();
             const dateStr = getFormattedDate();
-            const badgeStr = appState.showBadge && appState.badgeText.trim() ? appState.badgeText.trim().toUpperCase() : '';
+            const badgeStr = appState.showBadge && appState.badgeText.trim() ? appState.badgeText.trim() : '';
             const rows = collectMetadataLines();
 
             const badgeFont = Math.round(11.5 * unit);
@@ -2130,7 +2237,6 @@
             const iconSize = Math.round(14 * unit);
             const iconGap = Math.round(8 * unit);
 
-            // Ukur seluruh teks
             ctx.save();
             ctx.font = `800 ${clockFont}px ${appState.fontFamily}`;
             const clockW = ctx.measureText(timeParts.clock).width;
@@ -2174,7 +2280,6 @@
             const totalH = padY * 2 + contentH;
             const { x, y } = computeWatermarkAnchor(cw, ch, boxW, totalH, pad, topLeftMapH, topRightStampH, unit, bottomRightReserve);
 
-            // Latar belakang translucent
             ctx.save();
             if (appState.bgOpacity > 0.01) {
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.36)';
@@ -2188,7 +2293,6 @@
                 ctx.stroke();
             }
 
-            // Garis aksen vertikal
             ctx.fillStyle = appState.accentColor;
             roundRectPath(ctx, x + padX, y + padY + 2, barW, contentH - 4, barW / 2);
             ctx.fill();
@@ -2196,12 +2300,11 @@
             const cx = x + contentXOffset;
             let cy = y + padY;
 
-            // Badge status opsional
             if (badgeStr) {
-                ctx.fillStyle = hexToRgba(appState.accentColor, 0.92);
+                ctx.fillStyle = hexToRgba(appState.accentColor, 1);
                 roundRectPath(ctx, cx, cy, badgeW, badgeH, Math.round(6 * unit));
                 ctx.fill();
-                ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff';
+                ctx.fillStyle = getContrastTextColor(appState.accentColor);
                 ctx.font = `800 ${badgeFont}px ${appState.fontFamily}`;
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'middle';
@@ -2209,7 +2312,6 @@
                 cy += badgeH + Math.round(8 * unit);
             }
 
-            // Jam besar + zona waktu
             ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
             ctx.shadowBlur = 5 * unit;
             ctx.textAlign = 'left';
@@ -2224,7 +2326,6 @@
             }
             cy += Math.round(clockFont * 0.96);
 
-            // Tanggal & hari
             if (dateStr) {
                 ctx.fillStyle = 'rgba(241, 245, 249, 0.95)';
                 ctx.font = `600 ${dateFont}px ${appState.fontFamily}`;
@@ -2232,7 +2333,6 @@
                 cy += Math.round(dateFont * 1.38);
             }
 
-            // Garis pemisah tipis
             if (wrappedRows.length > 0) {
                 cy += Math.round(4 * unit);
                 ctx.shadowColor = 'transparent';
@@ -2241,7 +2341,6 @@
                 cy += Math.round(8 * unit);
             }
 
-            // Baris metadata
             ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
             ctx.shadowBlur = 4 * unit;
             wrappedRows.forEach((row) => {
@@ -2274,7 +2373,7 @@
             const timeParts = getFormattedTimeParts();
             const dateStr = getFormattedDate();
             const headerTitle = (appState.showBadge && appState.badgeText.trim())
-                ? appState.badgeText.trim().toUpperCase()
+                ? appState.badgeText.trim()
                 : 'LAPORAN TIMEMARK';
             const rows = collectMetadataLines();
 
@@ -2313,26 +2412,24 @@
             ctx.fill();
             ctx.restore();
 
-            // Klip agar header berwarna mengikuti sudut kartu
             ctx.save();
             roundRectPath(ctx, x, y, boxW, totalH, radius);
             ctx.clip();
 
             ctx.fillStyle = appState.accentColor;
             ctx.fillRect(x, y, boxW, headerH);
-            ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff';
+            const headerTextColor = getContrastTextColor(appState.accentColor);
+            ctx.fillStyle = headerTextColor;
             ctx.font = `800 ${headerFont}px ${appState.fontFamily}`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(headerTitle, x + padX, y + headerH / 2 + 0.5);
 
-            // Titik indikator putih di kanan header
-            ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#10b981' : 'rgba(255,255,255,0.9)';
+            ctx.fillStyle = headerTextColor === '#000000' ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.9)';
             ctx.beginPath();
             ctx.arc(x + boxW - padX, y + headerH / 2, Math.max(3.5, 4.5 * unit), 0, Math.PI * 2);
             ctx.fill();
 
-            // Isi waktu & tanggal sejajar
             let cy = y + headerH + padY;
             const fullTime = timeParts.tz ? `${timeParts.clock} ${timeParts.tz}` : timeParts.clock;
             ctx.fillStyle = '#ffffff';
@@ -2393,7 +2490,7 @@
             const padY = Math.round(18 * unit);
 
             const badgeStr = (appState.showBadge && appState.badgeText.trim())
-                ? appState.badgeText.trim().toUpperCase()
+                ? appState.badgeText.trim()
                 : 'ABSENSI KERJA';
             const timeParts = getFormattedTimeParts();
             const dateStr = getFormattedDate();
@@ -2438,7 +2535,6 @@
             ctx.lineWidth = Math.max(1.5, 2 * unit);
             ctx.stroke();
 
-            // Pill status di tengah atas kartu
             ctx.font = `800 ${badgeFont}px ${appState.fontFamily}`;
             const pillW = Math.min(boxW - padX * 2, ctx.measureText(badgeStr).width + Math.round(30 * unit));
             const pillX = x + padX;
@@ -2446,13 +2542,12 @@
             ctx.fillStyle = appState.accentColor;
             roundRectPath(ctx, pillX, cy, pillW, pillH, pillH / 2);
             ctx.fill();
-            ctx.fillStyle = appState.accentColor.toLowerCase() === '#ffffff' ? '#0f172a' : '#ffffff';
+            ctx.fillStyle = getContrastTextColor(appState.accentColor);
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(badgeStr, pillX + Math.round(15 * unit), cy + pillH / 2 + 0.5);
             cy += pillH + Math.round(12 * unit);
 
-            // Jam digital besar
             ctx.font = `800 ${clockFont}px ${appState.fontFamily}`;
             const clockW = ctx.measureText(timeParts.clock).width;
             ctx.fillStyle = '#ffffff';
@@ -2522,11 +2617,9 @@
             ctx.fillStyle = `rgba(15, 23, 42, ${Math.max(0.32, appState.bgOpacity)})`;
             ctx.fillRect(0, barY, cw, barH);
 
-            // Garis aksen tipis di tepi dalam strip
             ctx.fillStyle = appState.accentColor;
             ctx.fillRect(0, isTop ? barY + barH - Math.max(2, 3 * unit) : barY, cw, Math.max(2, 3 * unit));
 
-            // Kiri: Jam & Tanggal
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             const clockFont = Math.round(28 * unit);
@@ -2539,7 +2632,6 @@
             ctx.fillStyle = appState.accentColor;
             ctx.fillText(dateStr, pad, barY + barH * 0.72);
 
-            // Kanan: Alamat & Koordinat (dipotong rapi bila melebihi lebar)
             const clockBlockW = Math.max(cw * 0.25, Math.round(220 * unit));
             const rightMaxW = Math.max(100, cw - pad * 2 - clockBlockW - Math.round(24 * unit));
 
@@ -2568,7 +2660,7 @@
         }
 
         /**
-         * Fungsi render utama: menggambar foto dasar + peta kiri atas + cap Timemark + watermark + logo + kode 16 karakter
+         * Fungsi render utama
          */
         function renderCanvas() {
             if (!canvas || !ctx || !appState.image) return;
@@ -2578,7 +2670,6 @@
                 const natW = img.naturalWidth || img.width || 1280;
                 const natH = img.naturalHeight || img.height || 960;
 
-                // Batasi dimensi maksimum agar tetap tajam sekaligus aman untuk memori browser HP
                 const maxDim = 2800;
                 const fitScale = Math.min(1, maxDim / Math.max(natW, natH));
                 const drawNatW = Math.max(1, Math.round(natW * fitScale));
@@ -2598,7 +2689,6 @@
 
                 ctx.clearRect(0, 0, cw, ch);
 
-                // 1. Gambar Foto Dasar (dengan rotasi bila ada)
                 ctx.save();
                 ctx.translate(cw / 2, ch / 2);
                 ctx.rotate((rot * Math.PI) / 180);
@@ -2609,13 +2699,9 @@
                 const unit = baseUnit * appState.scale;
                 const pad = Math.round(Math.max(16, 26 * baseUnit));
 
-                // 2. Peta Koordinat Asli di Sudut Kiri Atas
                 const topLeftMapH = drawTopLeftMiniMap(cw, ch, pad, baseUnit);
-
-                // 3. Cap "Timemark" (Time oranye, mark putih) + "Foto 100% akurat" di Sudut Kanan Atas
                 const topRightStampH = drawTopRightBrandStamp(cw, pad, baseUnit);
 
-                // Siapkan metrik kode verifikasi acak kanan bawah agar tidak bertabrakan dengan elemen lain
                 const gap = Math.round(10 * baseUnit);
                 const isMinimalBottom = appState.template === 'minimal' && (appState.position === 'bl' || appState.position === 'br');
                 const minimalBarH = isMinimalBottom ? Math.round(78 * unit) : 0;
@@ -2624,7 +2710,6 @@
                 const verifyBottomOffset = isMinimalBottom ? (minimalBarH + gap) : pad;
                 const watermarkBottomReserve = (!isMinimalBottom && verifyH > 0) ? (verifyH + gap) : 0;
 
-                // 4. Watermark Utama sesuai Template
                 if (appState.template === 'card') {
                     drawTemplateCard(cw, ch, pad, unit, topLeftMapH, topRightStampH, watermarkBottomReserve);
                 } else if (appState.template === 'attendance') {
@@ -2635,13 +2720,10 @@
                     drawTemplateClassic(cw, ch, pad, unit, topLeftMapH, topRightStampH, watermarkBottomReserve);
                 }
 
-                // 5. Logo Perusahaan Opsional di sudut bawah yang kosong
                 const logoBottomLeft = isMinimalBottom ? (minimalBarH + gap) : pad;
                 const logoBottomRight = verifyBottomOffset + (verifyH > 0 ? verifyH + gap : 0);
                 drawOptionalLogo(cw, ch, pad, baseUnit, logoBottomRight, logoBottomLeft);
-
-                // 6. Kode Verifikasi Acak 16 Karakter di Sudut Kanan Bawah
-                drawBottomRightVerifyStamp(cw, ch, pad, baseUnit, verifyMetrics, verifyBottomOffset);
+                drawBottomRightVerification(cw, ch, pad, baseUnit, verifyMetrics, verifyBottomOffset);
             } catch (err) {
                 console.error('Render error:', err);
                 showToast('Terjadi kendala saat menggambar pratinjau.', 'error');
@@ -2649,24 +2731,45 @@
         }
 
         /**
-         * Mengembalikan teks cap kanan atas ke default
+         * Mengubah warna teks "Time" pada cap Timemark
          */
-        function resetBrandStampText() {
-            appState.brandText = 'Timemark';
-            appState.verifyCode = 'Foto 100% akurat';
-            const brandInput = document.getElementById('inputBrandText');
-            const verifyInput = document.getElementById('inputVerifyCode');
-            if (brandInput) brandInput.value = appState.brandText;
-            if (verifyInput) verifyInput.value = appState.verifyCode;
+        function setBrandTimeColor(hex) {
+            const validHex = /^#[0-9a-fA-F]{6}$/.test(String(hex || '')) ? hex : '#ebb305';
+            appState.brandTimeColor = validHex;
+
+            const colorInput = document.getElementById('inputBrandTimeColor');
+            if (colorInput) colorInput.value = validHex;
+
+            const hexLabel = document.getElementById('brandTimeColorHex');
+            if (hexLabel) hexLabel.textContent = validHex.toUpperCase();
+
+            const previewTime = document.getElementById('brandTimePreviewPart');
+            if (previewTime) previewTime.style.color = validHex;
+
+            document.querySelectorAll('.brand-time-dot').forEach((dot) => {
+                const active = dot.getAttribute('data-color')?.toLowerCase() === validHex.toLowerCase();
+                dot.classList.toggle('ring-2', active);
+                dot.classList.toggle('ring-white', active);
+                dot.classList.toggle('ring-offset-2', active);
+                dot.classList.toggle('ring-offset-slate-950', active);
+            });
+
             renderCanvas();
-            showToast('Teks cap dikembalikan ke default.', 'info');
+        }
+
+        /**
+         * Mengembalikan warna teks "Time" pada cap kanan atas ke default #ebb305
+         */
+        function resetBrandTimeColor() {
+            setBrandTimeColor('#ebb305');
+            showToast('Warna teks "Time" dikembalikan ke #EBB305.', 'info');
         }
 
         /**
          * Menghasilkan 16 karakter acak campuran huruf besar (A-Z) dan angka (0-9)
          * yang selalu berbeda dari kode sebelumnya
          */
-        function generateVerifyHash(previousCode = '') {
+        function generateVerificationCode(previousCode = '') {
             const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
             const digits = '0123456789';
             const allChars = letters + digits;
@@ -2696,7 +2799,6 @@
                     if (digits.includes(ch)) hasDigit = true;
                     chars.push(ch);
                 }
-                // Pastikan selalu merupakan campuran huruf besar dan angka
                 if (!hasLetter) {
                     chars[randomIndex(length)] = letters[randomIndex(letters.length)];
                 }
@@ -2717,13 +2819,30 @@
          * Memperbarui kode verifikasi acak 16 karakter di state dan input panel
          */
         function refreshBottomVerifyCode(showMessage = false) {
-            const nextCode = generateVerifyHash(appState.bottomVerifyCode);
+            const nextCode = generateVerificationCode(appState.bottomVerifyCode);
             appState.bottomVerifyCode = nextCode;
             const inputEl = document.getElementById('inputBottomVerifyCode');
             if (inputEl) inputEl.value = nextCode;
             if (showMessage) {
                 renderCanvas();
                 showToast(`Kode baru: ${nextCode}`, 'info');
+            }
+        }
+
+        /**
+         * Menyinkronkan tampilan redup/aktif input Label Status
+         */
+        function syncBadgeInputUI(isActive) {
+            const badgeInput = document.getElementById('inputBadgeText');
+            const badgeHint = document.getElementById('badgeStatusHint');
+            if (badgeInput) {
+                badgeInput.classList.toggle('opacity-55', !isActive);
+            }
+            if (badgeHint) {
+                badgeHint.textContent = isActive
+                    ? 'Label status aktif dengan latar #EBB305 dan teks hitam.'
+                    : 'Default nonaktif. Centang "Aktif" untuk menampilkan label berwarna #EBB305.';
+                badgeHint.className = isActive ? 'text-[10px] text-[#ebb305] mt-1' : 'text-[10px] text-slate-500 mt-1';
             }
         }
 
@@ -2881,7 +3000,6 @@
          * Memasang seluruh event listener interaksi pengguna
          */
         function bindEventListeners() {
-            // Helper binding input & checkbox
             const bindValue = (id, key, eventName = 'input', transform = null) => {
                 const el = document.getElementById(id);
                 if (!el) return;
@@ -2900,23 +3018,20 @@
                 });
             };
 
-            // Navigasi Tab
+            // Navigasi Tab (Waktu & Lokasi, Info & Logo, Gaya & Posisi)
             document.querySelectorAll('.tab-btn').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const target = btn.getAttribute('data-tab');
                     document.querySelectorAll('.tab-btn').forEach((b) => {
                         const active = b === btn;
                         b.className = active
-                            ? 'tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation bg-orange-500 text-white shadow'
+                            ? 'tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation bg-[#ebb305] text-black shadow'
                             : 'tab-btn py-2.5 px-1.5 sm:px-2 min-h-[42px] rounded-xl text-[11px] sm:text-xs leading-tight font-semibold transition flex items-center justify-center text-center touch-manipulation text-slate-400 hover:text-white hover:bg-slate-800';
                     });
-            // Tombol Unduh & Navigasi Cepat Mobile
-            document.getElementById('headerDownloadBtn')?.addEventListener('click', downloadResultImage);
-            document.getElementById('mainDownloadBtn')?.addEventListener('click', downloadResultImage);
-            document.getElementById('mobileDownloadBtn')?.addEventListener('click', downloadResultImage);
-            document.getElementById('mobileScrollPreviewBtn')?.addEventListener('click', () => {
-                document.getElementById('previewSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
+                    document.querySelectorAll('.tab-panel').forEach((panel) => {
+                        panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+                    });
+                    updateMobileBarSpacing();
                 });
             });
 
@@ -2982,9 +3097,13 @@
                 });
             }
 
-            // Tombol Unduh
+            // Tombol Unduh & Navigasi Cepat Mobile (terpasang sekali di luar handler tab)
             document.getElementById('headerDownloadBtn')?.addEventListener('click', downloadResultImage);
             document.getElementById('mainDownloadBtn')?.addEventListener('click', downloadResultImage);
+            document.getElementById('mobileDownloadBtn')?.addEventListener('click', downloadResultImage);
+            document.getElementById('mobileScrollPreviewBtn')?.addEventListener('click', () => {
+                document.getElementById('previewSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
 
             // Kontrol Waktu
             document.getElementById('syncNowBtn')?.addEventListener('click', () => syncCurrentDateTime(true));
@@ -3046,7 +3165,7 @@
             });
 
             // Kontrol Info, Cap Kanan Atas & Logo
-            bindCheck('toggleBadge', 'showBadge');
+            bindCheck('toggleBadge', 'showBadge', (checked) => syncBadgeInputUI(checked));
             bindValue('inputBadgeText', 'badgeText', 'input');
             bindCheck('toggleProject', 'showProject');
             bindValue('inputProject', 'project', 'input');
@@ -3055,10 +3174,14 @@
             bindCheck('toggleNotes', 'showNotes');
             bindValue('inputNotes', 'notes', 'input');
 
-            document.getElementById('regenCodeBtn')?.addEventListener('click', resetBrandStampText);
+            document.getElementById('resetBrandColorBtn')?.addEventListener('click', resetBrandTimeColor);
             bindCheck('toggleBrandStamp', 'showBrandStamp');
-            bindValue('inputBrandText', 'brandText', 'input');
-            bindValue('inputVerifyCode', 'verifyCode', 'input');
+            document.querySelectorAll('.brand-time-dot').forEach((dot) => {
+                dot.addEventListener('click', () => setBrandTimeColor(dot.getAttribute('data-color')));
+            });
+            document.getElementById('inputBrandTimeColor')?.addEventListener('input', (e) => {
+                setBrandTimeColor(e.target.value);
+            });
 
             // Kontrol Kode Verifikasi Acak Kanan Bawah
             document.getElementById('regenBottomVerifyBtn')?.addEventListener('click', () => refreshBottomVerifyCode(true));
@@ -3091,8 +3214,8 @@
                     document.querySelectorAll('.template-card').forEach((c) => {
                         const active = c === card;
                         c.className = active
-                            ? 'template-card p-3 rounded-xl border-2 border-orange-500 bg-orange-500/10 text-left transition'
-                            : 'template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition';
+                            ? 'template-card p-3 rounded-xl border-2 border-[#ebb305] bg-[#ebb305]/10 text-left transition touch-manipulation'
+                            : 'template-card p-3 rounded-xl border border-slate-700 bg-slate-950 hover:border-slate-500 text-left transition touch-manipulation';
                     });
                     renderCanvas();
                 });
@@ -3105,7 +3228,7 @@
                     document.querySelectorAll('.pos-btn').forEach((b) => {
                         const active = b === btn;
                         b.className = active
-                            ? 'pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border-2 border-orange-500 bg-orange-500/15 text-xs font-semibold text-white transition touch-manipulation'
+                            ? 'pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border-2 border-[#ebb305] bg-[#ebb305]/15 text-xs font-semibold text-white transition touch-manipulation'
                             : 'pos-btn py-2.5 sm:py-2 px-3 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-700 bg-slate-950 text-xs font-medium text-slate-300 hover:border-slate-500 transition touch-manipulation';
                     });
                     renderCanvas();
@@ -3158,29 +3281,44 @@
             }
 
             bindValue('inputFontFamily', 'fontFamily', 'change');
+
+            // Pantau perubahan ukuran layar agar jarak bawah bar melayang selalu presisi
+            window.addEventListener('resize', updateMobileBarSpacing);
+            window.addEventListener('load', updateMobileBarSpacing);
+            if (typeof ResizeObserver === 'function') {
+                const mobileBar = document.getElementById('mobileBottomBar');
+                if (mobileBar) {
+                    const barObserver = new ResizeObserver(() => updateMobileBarSpacing());
+                    barObserver.observe(mobileBar);
+                }
+            }
         }
 
         /**
          * Inisialisasi aplikasi saat DOM siap
          */
         function initApp() {
-            if (isAppInitialized) return;
-            isAppInitialized = true;
+            if (isInitialized) return;
+            isInitialized = true;
 
             canvas = document.getElementById('previewCanvas');
             ctx = canvas ? canvas.getContext('2d') : null;
 
             try {
+                updateMobileBarSpacing();
                 syncCurrentDateTime(false);
                 refreshBottomVerifyCode(false);
+                syncBadgeInputUI(appState.showBadge);
                 appState.image = createSampleScene();
                 bindEventListeners();
                 renderCanvas();
                 requestMapUpdate(false);
 
-                // Gambar ulang saat font eksternal selesai dimuat agar metrik teks presisi
                 if (document.fonts && document.fonts.ready) {
-                    document.fonts.ready.then(() => renderCanvas()).catch(() => {});
+                    document.fonts.ready.then(() => {
+                        renderCanvas();
+                        updateMobileBarSpacing();
+                    }).catch(() => {});
                 }
             } catch (err) {
                 console.error('Initialization error:', err);
