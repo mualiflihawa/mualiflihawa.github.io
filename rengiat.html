@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Rencana Kegiatan Prodok</title>
+
+    <!-- Font Inter dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Konfigurasi Tailwind untuk mendukung tema gelap berbasis class dan font Inter
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Inisialisasi Tema Awal (Default: Tema Gelap) sebelum konten dirender -->
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('prodok_theme_v1');
+                if (savedTheme === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (err) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body class="min-h-screen font-sans antialiased bg-slate-100 text-slate-800 dark:bg-[#0f172a] dark:text-slate-100 transition-colors duration-300 relative overflow-x-hidden">
+
+    <!-- Efek Ambient Glow Latar Belakang -->
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-indigo-500/15 dark:bg-indigo-500/10 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-cyan-500/10 dark:bg-cyan-400/10 blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 rounded-full bg-violet-500/10 dark:bg-violet-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- Header / Navigasi Atas -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-700/80 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Judul Aplikasi -->
+            <div class="flex items-center gap-3">
+                <!-- Ganti nilai src di bawah ini dengan URL atau path file gambar spripim.jpg Anda -->
+                <img src="spripim.png" alt="Logo SPRIPIM"
+                    onerror="this.onerror=null; this.src='https://placehold.co/80x80/7f1d1d/fcd34d?text=SPRIPIM';"
+                    class="w-10 h-10 object-contain shrink-0">
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                        Rencana Kegiatan Prodok
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-300">
+                        Develop By Briptu Mu'alif Lihawa, S.Kom.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Info Tanggal & Tombol Ganti Tema -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100/90 dark:bg-slate-800 border border-slate-200 dark:border-slate-600/80 text-xs font-medium text-slate-600 dark:text-slate-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-500 dark:text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="todayDateDisplay">Memuat tanggal...</span>
+                </div>
+
+                <button type="button" id="themeToggleBtn" aria-label="Ganti Tema Gelap atau Terang"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-100 border border-slate-200 dark:border-slate-600 transition-all cursor-pointer">
+                    <!-- Ikon Matahari (Tampil saat mode gelap aktif) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <!-- Ikon Bulan (Tampil saat mode terang aktif) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <span id="themeToggleLabel">Mode Terang</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama (Layout Vertikal: Statistik -> Form Input di Atas -> Tabel di Bawah) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Kartu Ringkasan Statistik -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl p-4 border border-slate-200/90 dark:border-slate-700/90 shadow-sm transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Total Agenda</span>
+                    <span class="w-8 h-8 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="statTotal" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5">Seluruh rencana tercatat</p>
+            </div>
+
+            <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl p-4 border border-slate-200/90 dark:border-slate-700/90 shadow-sm transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Hari Ini</span>
+                    <span class="w-8 h-8 rounded-xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="statToday" class="mt-2 text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-300">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5">Berlangsung hari ini</p>
+            </div>
+
+            <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl p-4 border border-slate-200/90 dark:border-slate-700/90 shadow-sm transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Akan Datang</span>
+                    <span class="w-8 h-8 rounded-xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="statUpcoming" class="mt-2 text-2xl sm:text-3xl font-extrabold text-cyan-600 dark:text-cyan-300">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5">Jadwal mendatang</p>
+            </div>
+
+            <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl p-4 border border-slate-200/90 dark:border-slate-700/90 shadow-sm transition-colors">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Selesai</span>
+                    <span class="w-8 h-8 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                </div>
+                <p id="statPast" class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-300">0</p>
+                <p class="text-xs text-slate-500 dark:text-slate-300 mt-0.5">Kegiatan telah lewat</p>
+            </div>
+        </section>
+
+        <!-- BAGIAN 1 (ATAS): FORMULIR INPUT KEGIATAN FULL-WIDTH -->
+        <section id="formSection" class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 dark:border-slate-700/90 shadow-sm dark:shadow-xl dark:shadow-black/25 overflow-hidden transition-colors duration-300">
+            <!-- Header Kartu Form -->
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full bg-indigo-500 ring-4 ring-indigo-500/20"></span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Input Rencana Kegiatan</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-300">Lengkapi detail agenda, kebutuhan naskah, dan personel yang ditugaskan</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Isi Formulir -->
+            <form id="activityForm" class="p-5 sm:p-6 space-y-5" novalidate>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+                    <!-- Nama Kegiatan -->
+                    <div class="md:col-span-2 lg:col-span-4">
+                        <label for="namaKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Nama Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="namaKegiatan" required placeholder="Contoh: Rapat Koordinasi Pimpinan"
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Tempat Kegiatan -->
+                    <div class="lg:col-span-3">
+                        <label for="tempatKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Tempat Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="tempatKegiatan" required placeholder="Contoh: Aula Utama Lt. 2"
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Membutuhkan (Dropdown) -->
+                    <div class="lg:col-span-2">
+                        <label for="membutuhkan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Membutuhkan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <select id="membutuhkan" required
+                                class="w-full appearance-none px-4 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark]">
+                                <option value="" class="dark:bg-slate-800 dark:text-slate-200">-- Pilih --</option>
+                                <option value="Sambutan" class="dark:bg-slate-800 dark:text-white">Sambutan</option>
+                                <option value="Amanat" class="dark:bg-slate-800 dark:text-white">Amanat</option>
+                                <option value="Pointer" class="dark:bg-slate-800 dark:text-white">Pointer</option>
+                                <option value="Paparan" class="dark:bg-slate-800 dark:text-white">Paparan</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal Kegiatan -->
+                    <div class="lg:col-span-2">
+                        <label for="tanggalKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Tanggal <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="date" id="tanggalKegiatan" required
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all [color-scheme:light] dark:[color-scheme:dark]">
+                    </div>
+
+                    <!-- Waktu Kegiatan -->
+                    <div class="lg:col-span-1">
+                        <label for="waktuKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Waktu <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="time" id="waktuKegiatan" required
+                            class="w-full px-2.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all [color-scheme:light] dark:[color-scheme:dark]">
+                    </div>
+
+                    <!-- Personel yang Ditugaskan (Multi-input) -->
+                    <div class="md:col-span-2 lg:col-span-12">
+                        <label for="personelInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Personel yang Ditugaskan <span class="text-rose-500 dark:text-rose-400">*</span>
+                            <span class="normal-case font-normal text-slate-500 dark:text-slate-300 ml-1">(bisa lebih dari satu orang)</span>
+                        </label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="personelInput" autocomplete="off"
+                                placeholder="Ketik nama personel lalu klik Tambah / tekan Enter..."
+                                class="flex-1 px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400">
+                            <button type="button" id="addPersonelBtn"
+                                class="px-4 py-2.5 text-sm font-semibold text-indigo-700 dark:text-indigo-200 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/25 dark:hover:bg-indigo-500/35 border border-indigo-200 dark:border-indigo-400/40 rounded-xl transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Tambah Personel
+                            </button>
+                        </div>
+                        <!-- Pilihan Cepat Personel (Pengganti datalist agar kolom input bersih tanpa panah dropdown) -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Pilih cepat:</span>
+                            <div id="quickPickPersonel" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <!-- Wadah Chip Personel -->
+                        <div id="personelListContainer" class="flex flex-wrap gap-2 mt-3 min-h-[28px] items-center">
+                            <span class="text-xs text-slate-500 dark:text-slate-300 italic">Belum ada personel yang ditambahkan.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pesan Error Validasi Form -->
+                <div id="formErrorAlert" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/20 border border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 text-xs sm:text-sm flex items-start gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="formErrorText">Mohon lengkapi semua kolom yang wajib diisi.</span>
+                </div>
+
+                <!-- Tombol Aksi Form -->
+                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-700 flex flex-wrap justify-end gap-2.5">
+                    <button type="button" id="resetFormBtn"
+                        class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-100 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-xl transition-colors cursor-pointer">
+                        Reset Form
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition-all flex items-center gap-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Simpan Rencana Kegiatan
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- BAGIAN 2 (BAWAH): TABEL RENCANA KEGIATAN FULL-WIDTH -->
+        <section class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl rounded-2xl border border-slate-200/90 dark:border-slate-700/90 shadow-sm dark:shadow-xl dark:shadow-black/25 overflow-hidden transition-colors duration-300">
+            <!-- Header & Kontrol Filter Tabel -->
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full bg-cyan-500 ring-4 ring-cyan-500/20"></span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Daftar Rencana Kegiatan</h2>
+                        <p id="tableCountSubtitle" class="text-xs text-slate-500 dark:text-slate-300">Menampilkan 0 kegiatan</p>
+                    </div>
+                </div>
+
+                <!-- Pencarian, Filter Kebutuhan & Pengurutan -->
+                <div class="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                    <!-- Pencarian -->
+                    <div class="relative flex-1 sm:min-w-[220px] lg:w-64 lg:flex-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 dark:text-slate-300 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="Cari kegiatan / tempat / personel..."
+                            class="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400">
+                    </div>
+
+                    <!-- Filter Kebutuhan -->
+                    <div class="relative w-full sm:w-44 shrink-0">
+                        <select id="filterKebutuhan" aria-label="Filter Berdasarkan Kebutuhan"
+                            class="w-full appearance-none pl-3.5 pr-10 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark]">
+                            <option value="ALL" class="dark:bg-slate-800 dark:text-white">Semua Kebutuhan</option>
+                            <option value="Sambutan" class="dark:bg-slate-800 dark:text-white">Sambutan</option>
+                            <option value="Amanat" class="dark:bg-slate-800 dark:text-white">Amanat</option>
+                            <option value="Pointer" class="dark:bg-slate-800 dark:text-white">Pointer</option>
+                            <option value="Paparan" class="dark:bg-slate-800 dark:text-white">Paparan</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Urutkan -->
+                    <div class="relative w-full sm:w-44 shrink-0">
+                        <select id="sortOrder" aria-label="Urutkan Tanggal Kegiatan"
+                            class="w-full appearance-none pl-3.5 pr-10 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-900 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark]">
+                            <option value="asc" class="dark:bg-slate-800 dark:text-white">Tanggal Terdekat</option>
+                            <option value="desc" class="dark:bg-slate-800 dark:text-white">Tanggal Terjauh</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kontainer Tabel Responsif -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[920px]">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-200">
+                            <th class="px-5 py-3.5">Nama Kegiatan</th>
+                            <th class="px-4 py-3.5">Tempat Kegiatan</th>
+                            <th class="px-4 py-3.5">Waktu</th>
+                            <th class="px-4 py-3.5">Membutuhkan</th>
+                            <th class="px-4 py-3.5">Personel Ditugaskan</th>
+                            <th class="px-4 py-3.5">Tanggal</th>
+                            <th class="px-4 py-3.5">Status</th>
+                            <th class="px-5 py-3.5 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTableBody" class="divide-y divide-slate-200/80 dark:divide-slate-700/80 text-sm">
+                        <!-- Baris tabel akan dirender secara dinamis oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Kondisi Kosong (Empty State) -->
+            <div id="emptyState" class="hidden py-14 px-6 text-center">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-700/80 flex items-center justify-center text-slate-400 dark:text-slate-200 mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h3 class="text-sm font-bold text-slate-700 dark:text-white">Tidak ada rencana kegiatan</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-300 mt-1">Tambahkan kegiatan baru melalui formulir di atas atau ubah kata kunci pencarian Anda.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Sederhana -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-500 dark:text-slate-300">
+        Aplikasi Rencana Kegiatan Prodok &bull; Data dan preferensi tema tersimpan otomatis di peramban Anda
+    </footer>
+
+    <!-- Modal Pop-Up Edit Rencana Kegiatan -->
+    <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 dark:border-slate-700 transition-all">
+            <!-- Header Modal Edit -->
+            <div class="sticky top-0 z-10 px-5 sm:px-6 py-4 border-b border-slate-200/80 dark:border-slate-700 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-md flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Edit Rencana Kegiatan</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-300">Perbarui detail jadwal, kebutuhan, atau personel yang ditugaskan</p>
+                    </div>
+                </div>
+                <button type="button" id="closeEditModalBtn" aria-label="Tutup Pop-Up Edit"
+                    class="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Form di dalam Pop-Up Edit -->
+            <form id="editActivityForm" class="p-5 sm:p-6 space-y-4" novalidate>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Nama Kegiatan -->
+                    <div class="sm:col-span-2">
+                        <label for="editNamaKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Nama Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="editNamaKegiatan" required
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all">
+                    </div>
+
+                    <!-- Tempat Kegiatan -->
+                    <div>
+                        <label for="editTempatKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Tempat Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="text" id="editTempatKegiatan" required
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all">
+                    </div>
+
+                    <!-- Membutuhkan -->
+                    <div>
+                        <label for="editMembutuhkan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Membutuhkan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <div class="relative">
+                            <select id="editMembutuhkan" required
+                                class="w-full appearance-none px-4 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all cursor-pointer [color-scheme:light] dark:[color-scheme:dark]">
+                                <option value="Sambutan" class="dark:bg-slate-800 dark:text-white">Sambutan</option>
+                                <option value="Amanat" class="dark:bg-slate-800 dark:text-white">Amanat</option>
+                                <option value="Pointer" class="dark:bg-slate-800 dark:text-white">Pointer</option>
+                                <option value="Paparan" class="dark:bg-slate-800 dark:text-white">Paparan</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 dark:text-slate-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal Kegiatan -->
+                    <div>
+                        <label for="editTanggalKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Tanggal Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="date" id="editTanggalKegiatan" required
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all [color-scheme:light] dark:[color-scheme:dark]">
+                    </div>
+
+                    <!-- Waktu Kegiatan -->
+                    <div>
+                        <label for="editWaktuKegiatan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Waktu Kegiatan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <input type="time" id="editWaktuKegiatan" required
+                            class="w-full px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all [color-scheme:light] dark:[color-scheme:dark]">
+                    </div>
+
+                    <!-- Personel yang Ditugaskan -->
+                    <div class="sm:col-span-2">
+                        <label for="editPersonelInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-200 mb-1.5">
+                            Personel yang Ditugaskan <span class="text-rose-500 dark:text-rose-400">*</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="text" id="editPersonelInput" autocomplete="off"
+                                placeholder="Tambah nama personel baru lalu klik Tambah / Enter..."
+                                class="flex-1 px-4 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-400">
+                            <button type="button" id="editAddPersonelBtn"
+                                class="px-4 py-2.5 text-sm font-semibold text-indigo-700 dark:text-indigo-200 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/25 dark:hover:bg-indigo-500/35 border border-indigo-200 dark:border-indigo-400/40 rounded-xl transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                                </svg>
+                                Tambah
+                            </button>
+                        </div>
+                        <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">Pilih cepat:</span>
+                            <div id="editQuickPickPersonel" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div id="editPersonelListContainer" class="flex flex-wrap gap-2 mt-3 min-h-[28px] items-center"></div>
+                    </div>
+                </div>
+
+                <!-- Pesan Error Validasi Modal Edit -->
+                <div id="editFormErrorAlert" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/20 border border-rose-200 dark:border-rose-400/40 text-rose-700 dark:text-rose-200 text-xs sm:text-sm flex items-start gap-2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span id="editFormErrorText">Mohon lengkapi semua kolom yang wajib diisi.</span>
+                </div>
+
+                <!-- Tombol Aksi Modal Edit -->
+                <div class="pt-4 border-t border-slate-200/80 dark:border-slate-700 flex justify-end gap-2.5">
+                    <button type="button" id="cancelEditModalBtn"
+                        class="px-4 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-100 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 rounded-xl transition-colors cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-lg shadow-amber-500/25 transition-all flex items-center gap-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Hapus (Pengganti confirm() bawaan) -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-rose-500/15 dark:bg-rose-500/25 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Hapus Rencana Kegiatan?</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-300 mt-1">
+                        Anda akan menghapus kegiatan <strong id="deleteTargetName" class="text-slate-800 dark:text-white"></strong>. Tindakan ini tidak dapat dibatalkan.
+                    </p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button type="button" id="cancelDeleteBtn"
+                    class="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-100 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-xl transition-colors cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="confirmDeleteBtn"
+                    class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-lg shadow-rose-500/25 transition-colors cursor-pointer">
+                    Ya, Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container Notifikasi Toast -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+    <!-- Logika Aplikasi JavaScript -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Kunci penyimpanan LocalStorage
+            const STORAGE_KEY = 'prodok_rencana_kegiatan_v2';
+            const THEME_KEY = 'prodok_theme_v1';
+
+            // Daftar personel bawaan untuk tombol pilih cepat
+            const PRESET_PERSONNEL = [
+                "Mu'alif Lihawa",
+                'Michael Casilas',
+                'Fendri Simon',
+                'Aril Lamporo',
+                'Adi Prasetio',
+                'Amanda'
+            ];
+
+            // State Aplikasi
+            let activities = [];
+            let currentPersonnel = [];
+            let editPersonnel = [];
+            let editingId = null;
+            let deleteTargetId = null;
+
+            // Referensi Elemen DOM Umum & Tema
+            const htmlEl = document.documentElement;
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeToggleLabel = document.getElementById('themeToggleLabel');
+            const todayDateDisplay = document.getElementById('todayDateDisplay');
+
+            // Referensi Statistik
+            const statTotal = document.getElementById('statTotal');
+            const statToday = document.getElementById('statToday');
+            const statUpcoming = document.getElementById('statUpcoming');
+            const statPast = document.getElementById('statPast');
+
+            // Referensi Form Input Utama
+            const activityForm = document.getElementById('activityForm');
+            const resetFormBtn = document.getElementById('resetFormBtn');
+            const namaKegiatanInput = document.getElementById('namaKegiatan');
+            const tempatKegiatanInput = document.getElementById('tempatKegiatan');
+            const tanggalKegiatanInput = document.getElementById('tanggalKegiatan');
+            const waktuKegiatanInput = document.getElementById('waktuKegiatan');
+            const membutuhkanSelect = document.getElementById('membutuhkan');
+            const personelInput = document.getElementById('personelInput');
+            const addPersonelBtn = document.getElementById('addPersonelBtn');
+            const quickPickPersonel = document.getElementById('quickPickPersonel');
+            const personelListContainer = document.getElementById('personelListContainer');
+            const formErrorAlert = document.getElementById('formErrorAlert');
+            const formErrorText = document.getElementById('formErrorText');
+
+            // Referensi Pop-Up Edit
+            const editModal = document.getElementById('editModal');
+            const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+            const cancelEditModalBtn = document.getElementById('cancelEditModalBtn');
+            const editActivityForm = document.getElementById('editActivityForm');
+            const editNamaKegiatanInput = document.getElementById('editNamaKegiatan');
+            const editTempatKegiatanInput = document.getElementById('editTempatKegiatan');
+            const editTanggalKegiatanInput = document.getElementById('editTanggalKegiatan');
+            const editWaktuKegiatanInput = document.getElementById('editWaktuKegiatan');
+            const editMembutuhkanSelect = document.getElementById('editMembutuhkan');
+            const editPersonelInput = document.getElementById('editPersonelInput');
+            const editAddPersonelBtn = document.getElementById('editAddPersonelBtn');
+            const editQuickPickPersonel = document.getElementById('editQuickPickPersonel');
+            const editPersonelListContainer = document.getElementById('editPersonelListContainer');
+            const editFormErrorAlert = document.getElementById('editFormErrorAlert');
+            const editFormErrorText = document.getElementById('editFormErrorText');
+
+            // Referensi Tabel & Filter
+            const searchInput = document.getElementById('searchInput');
+            const filterKebutuhan = document.getElementById('filterKebutuhan');
+            const sortOrder = document.getElementById('sortOrder');
+            const tableCountSubtitle = document.getElementById('tableCountSubtitle');
+            const activityTableBody = document.getElementById('activityTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            // Referensi Modal Hapus & Toast
+            const deleteModal = document.getElementById('deleteModal');
+            const deleteTargetName = document.getElementById('deleteTargetName');
+            const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+            const toastContainer = document.getElementById('toastContainer');
+
+            // ========================
+            // FUNGSI UTILITAS
+            // ========================
+
+            /**
+             * Mencegah XSS saat menyisipkan teks pengguna ke HTML
+             * @param {string} str
+             * @returns {string}
+             */
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            /**
+             * Menghasilkan string tanggal format YYYY-MM-DD relatif terhadap hari ini
+             * @param {number} offsetDays
+             * @returns {string}
+             */
+            function getRelativeDateString(offsetDays) {
+                const d = new Date();
+                d.setDate(d.getDate() + offsetDays);
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+
+            /**
+             * Memformat tanggal YYYY-MM-DD ke format lokal Indonesia (contoh: Sabtu, 26 Des 2026)
+             * @param {string} dateStr
+             * @returns {string}
+             */
+            function formatTanggalIndonesia(dateStr) {
+                if (!dateStr) return '-';
+                const parts = dateStr.split('-').map(Number);
+                if (parts.length !== 3) return dateStr;
+                const dateObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                return dateObj.toLocaleDateString('id-ID', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            /**
+             * Menghitung selisih hari dan mengembalikan label serta gaya badge status
+             * @param {string} dateStr
+             * @returns {{ label: string, badgeClass: string, isToday: boolean, diffDays: number }}
+             */
+            function getStatusKegiatan(dateStr) {
+                const parts = dateStr.split('-').map(Number);
+                const target = new Date(parts[0], parts[1] - 1, parts[2]);
+                const now = new Date();
+                const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+                const diffMs = target.getTime() - today.getTime();
+                const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+                if (diffDays === 0) {
+                    return {
+                        label: 'Hari Ini',
+                        badgeClass: 'bg-rose-500/15 dark:bg-rose-500/25 text-rose-600 dark:text-rose-200 border border-rose-500/30 dark:border-rose-400/40',
+                        isToday: true,
+                        diffDays
+                    };
+                }
+                if (diffDays === 1) {
+                    return {
+                        label: 'Besok (H-1)',
+                        badgeClass: 'bg-amber-500/15 dark:bg-amber-500/25 text-amber-700 dark:text-amber-200 border border-amber-500/30 dark:border-amber-400/40',
+                        isToday: false,
+                        diffDays
+                    };
+                }
+                if (diffDays > 1 && diffDays <= 3) {
+                    return {
+                        label: `${diffDays} Hari Lagi`,
+                        badgeClass: 'bg-orange-500/15 dark:bg-orange-500/25 text-orange-700 dark:text-orange-200 border border-orange-500/30 dark:border-orange-400/40',
+                        isToday: false,
+                        diffDays
+                    };
+                }
+                if (diffDays > 3) {
+                    return {
+                        label: `${diffDays} Hari Lagi`,
+                        badgeClass: 'bg-cyan-500/15 dark:bg-cyan-500/25 text-cyan-700 dark:text-cyan-200 border border-cyan-500/30 dark:border-cyan-400/40',
+                        isToday: false,
+                        diffDays
+                    };
+                }
+
+                const passed = Math.abs(diffDays);
+                return {
+                    label: passed === 1 ? 'Selesai (Kemarin)' : `Selesai (${passed} hr lalu)`,
+                    badgeClass: 'bg-emerald-500/15 dark:bg-emerald-500/25 text-emerald-700 dark:text-emerald-200 border border-emerald-500/30 dark:border-emerald-400/40',
+                    isToday: false,
+                    diffDays
+                };
+            }
+
+            /**
+             * Menentukan warna badge untuk kolom Membutuhkan
+             * @param {string} kebutuhan
+             * @returns {string}
+             */
+            function getKebutuhanBadgeClass(kebutuhan) {
+                switch (kebutuhan) {
+                    case 'Sambutan':
+                        return 'bg-indigo-500/15 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 border border-indigo-500/30 dark:border-indigo-400/40';
+                    case 'Amanat':
+                        return 'bg-violet-500/15 dark:bg-violet-500/25 text-violet-700 dark:text-violet-200 border border-violet-500/30 dark:border-violet-400/40';
+                    case 'Pointer':
+                        return 'bg-sky-500/15 dark:bg-sky-500/25 text-sky-700 dark:text-sky-200 border border-sky-500/30 dark:border-sky-400/40';
+                    case 'Paparan':
+                        return 'bg-teal-500/15 dark:bg-teal-500/25 text-teal-700 dark:text-teal-200 border border-teal-500/30 dark:border-teal-400/40';
+                    default:
+                        return 'bg-slate-500/15 dark:bg-slate-500/25 text-slate-700 dark:text-slate-200 border border-slate-500/30 dark:border-slate-400/40';
+                }
+            }
+
+            /**
+             * Menampilkan notifikasi toast di pojok kanan bawah
+             * @param {string} message
+             * @param {'success'|'info'|'error'} type
+             */
+            function showToast(message, type = 'success') {
+                const styles = {
+                    success: 'bg-emerald-600 text-white shadow-emerald-600/25',
+                    info: 'bg-indigo-600 text-white shadow-indigo-600/25',
+                    error: 'bg-rose-600 text-white shadow-rose-600/25'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            // ========================
+            // MANAJEMEN TEMA
+            // ========================
+
+            /**
+             * Memperbarui label tombol tema sesuai kondisi aktif
+             */
+            function syncThemeUI() {
+                const isDark = htmlEl.classList.contains('dark');
+                themeToggleLabel.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+            }
+
+            /**
+             * Mengganti antara Tema Gelap dan Tema Terang
+             */
+            function toggleTheme() {
+                const willBeDark = !htmlEl.classList.contains('dark');
+                htmlEl.classList.toggle('dark', willBeDark);
+                try {
+                    localStorage.setItem(THEME_KEY, willBeDark ? 'dark' : 'light');
+                } catch (err) {
+                    console.error('Gagal menyimpan preferensi tema:', err);
+                }
+                syncThemeUI();
+            }
+
+            // ========================
+            // PENYIMPANAN DATA
+            // ========================
+
+            /**
+             * Menyimpan daftar kegiatan ke LocalStorage
+             */
+            function saveActivities() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+                } catch (err) {
+                    console.error('Gagal menyimpan data ke LocalStorage:', err);
+                }
+            }
+
+            /**
+             * Memuat data dari LocalStorage atau mengisi contoh awal dengan personel Prodok
+             */
+            function loadActivities() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved !== null) {
+                        const parsed = JSON.parse(saved);
+                        if (Array.isArray(parsed)) {
+                            activities = parsed;
+                            return;
+                        }
+                    }
+
+                    activities = [
+                        {
+                            id: 'sample-1',
+                            nama: 'Upacara Peringatan Hari Besar',
+                            tempat: 'Lapangan Utama Kantor',
+                            waktu: '08:00',
+                            membutuhkan: 'Amanat',
+                            personel: ["Mu'alif Lihawa", 'Michael Casilas'],
+                            tanggal: getRelativeDateString(0)
+                        },
+                        {
+                            id: 'sample-2',
+                            nama: 'Rapat Evaluasi Kinerja Triwulan',
+                            tempat: 'Ruang Rapat Pimpinan Lt. 3',
+                            waktu: '10:30',
+                            membutuhkan: 'Paparan',
+                            personel: ['Fendri Simon', 'Aril Lamporo'],
+                            tanggal: getRelativeDateString(2)
+                        },
+                        {
+                            id: 'sample-3',
+                            nama: 'Pembukaan Pelatihan Teknis Daerah',
+                            tempat: 'Ballroom Hotel Claro',
+                            waktu: '09:00',
+                            membutuhkan: 'Sambutan',
+                            personel: ['Adi Prasetio', 'Amanda'],
+                            tanggal: getRelativeDateString(5)
+                        }
+                    ];
+                    saveActivities();
+                } catch (err) {
+                    console.error('Gagal memuat data dari LocalStorage:', err);
+                    activities = [];
+                }
+            }
+
+            // ========================
+            // LOGIKA FORM INPUT UTAMA
+            // ========================
+
+            function showFormError(message) {
+                formErrorText.textContent = message;
+                formErrorAlert.classList.remove('hidden');
+            }
+
+            function hideFormError() {
+                formErrorAlert.classList.add('hidden');
+            }
+
+            /**
+             * Merender tombol pilih cepat personel dan menandai yang sudah dipilih
+             * @param {HTMLElement} container
+             * @param {string[]} selectedList
+             * @param {string} dataAttr
+             */
+            function renderQuickPickButtons(container, selectedList, dataAttr) {
+                container.innerHTML = PRESET_PERSONNEL.map((name, idx) => {
+                    const isSelected = selectedList.some(p => p.toLowerCase() === name.toLowerCase());
+                    const btnStyle = isSelected
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/40'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-600';
+
+                    return `
+                        <button type="button" ${dataAttr}="${idx}"
+                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors cursor-pointer ${btnStyle}">
+                            <span>${isSelected ? '✓' : '+'}</span>
+                            <span>${escapeHtml(name)}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            /**
+             * Merender chip personel pada formulir input utama
+             */
+            function renderPersonnelChips() {
+                renderQuickPickButtons(quickPickPersonel, currentPersonnel, 'data-quick-index');
+
+                if (currentPersonnel.length === 0) {
+                    personelListContainer.innerHTML = '<span class="text-xs text-slate-500 dark:text-slate-300 italic">Belum ada personel yang ditambahkan.</span>';
+                    return;
+                }
+
+                personelListContainer.innerHTML = currentPersonnel.map((person, index) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 dark:bg-indigo-500/25 dark:text-indigo-100 dark:border-indigo-400/40">
+                        <span>${escapeHtml(person)}</span>
+                        <button type="button" data-remove-index="${index}" aria-label="Hapus ${escapeHtml(person)}"
+                            class="w-4 h-4 rounded-full hover:bg-indigo-200 dark:hover:bg-indigo-400/40 text-indigo-700 dark:text-indigo-100 flex items-center justify-center transition-colors cursor-pointer">
+                            &times;
+                        </button>
+                    </span>
+                `).join('');
+            }
+
+            /**
+             * Menambahkan satu atau beberapa nama personel (dipisah koma) ke daftar input utama
+             */
+            function addPersonelFromInput() {
+                const rawValue = personelInput.value.trim();
+                if (!rawValue) return;
+
+                const names = rawValue.split(',').map(n => n.trim()).filter(Boolean);
+                let addedCount = 0;
+
+                names.forEach(name => {
+                    const exists = currentPersonnel.some(p => p.toLowerCase() === name.toLowerCase());
+                    if (!exists) {
+                        currentPersonnel.push(name);
+                        addedCount++;
+                    }
+                });
+
+                personelInput.value = '';
+                personelInput.focus();
+
+                if (addedCount > 0) {
+                    hideFormError();
+                    renderPersonnelChips();
+                } else {
+                    showToast('Personel tersebut sudah ada dalam daftar.', 'info');
+                }
+            }
+
+            /**
+             * Mereset formulir tambah kegiatan ke kondisi awal
+             */
+            function resetForm() {
+                activityForm.reset();
+                currentPersonnel = [];
+                renderPersonnelChips();
+                hideFormError();
+                tanggalKegiatanInput.value = getRelativeDateString(0);
+            }
+
+            // ========================
+            // LOGIKA POP-UP EDIT DATA
+            // ========================
+
+            function showEditFormError(message) {
+                editFormErrorText.textContent = message;
+                editFormErrorAlert.classList.remove('hidden');
+            }
+
+            function hideEditFormError() {
+                editFormErrorAlert.classList.add('hidden');
+            }
+
+            /**
+             * Merender chip personel yang sedang diedit di dalam Pop-Up
+             */
+            function renderEditPersonnelChips() {
+                renderQuickPickButtons(editQuickPickPersonel, editPersonnel, 'data-edit-quick-index');
+
+                if (editPersonnel.length === 0) {
+                    editPersonelListContainer.innerHTML = '<span class="text-xs text-slate-500 dark:text-slate-300 italic">Belum ada personel yang ditambahkan.</span>';
+                    return;
+                }
+
+                editPersonelListContainer.innerHTML = editPersonnel.map((person, index) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/25 dark:text-amber-100 dark:border-amber-400/40">
+                        <span>${escapeHtml(person)}</span>
+                        <button type="button" data-edit-remove-index="${index}" aria-label="Hapus ${escapeHtml(person)}"
+                            class="w-4 h-4 rounded-full hover:bg-amber-200 dark:hover:bg-amber-400/40 text-amber-700 dark:text-amber-100 flex items-center justify-center transition-colors cursor-pointer">
+                            &times;
+                        </button>
+                    </span>
+                `).join('');
+            }
+
+            /**
+             * Menambahkan personel baru ke dalam daftar personel di Pop-Up Edit
+             */
+            function addEditPersonelFromInput() {
+                const rawValue = editPersonelInput.value.trim();
+                if (!rawValue) return;
+
+                const names = rawValue.split(',').map(n => n.trim()).filter(Boolean);
+                let addedCount = 0;
+
+                names.forEach(name => {
+                    const exists = editPersonnel.some(p => p.toLowerCase() === name.toLowerCase());
+                    if (!exists) {
+                        editPersonnel.push(name);
+                        addedCount++;
+                    }
+                });
+
+                editPersonelInput.value = '';
+                editPersonelInput.focus();
+
+                if (addedCount > 0) {
+                    hideEditFormError();
+                    renderEditPersonnelChips();
+                } else {
+                    showToast('Personel tersebut sudah ada dalam daftar.', 'info');
+                }
+            }
+
+            /**
+             * Membuka Pop-Up Edit dan mengisi seluruh data kegiatan yang dipilih
+             * @param {string} id
+             */
+            function openEditModal(id) {
+                const item = activities.find(a => a.id === id);
+                if (!item) return;
+
+                editingId = id;
+                editNamaKegiatanInput.value = item.nama;
+                editTempatKegiatanInput.value = item.tempat;
+                editTanggalKegiatanInput.value = item.tanggal;
+                editWaktuKegiatanInput.value = item.waktu;
+                editMembutuhkanSelect.value = item.membutuhkan;
+                editPersonnel = Array.isArray(item.personel) ? [...item.personel] : [];
+                editPersonelInput.value = '';
+
+                renderEditPersonnelChips();
+                hideEditFormError();
+
+                editModal.classList.remove('hidden');
+                editNamaKegiatanInput.focus();
+            }
+
+            /**
+             * Menutup Pop-Up Edit dan mereset state edit
+             */
+            function closeEditModal() {
+                editingId = null;
+                editPersonnel = [];
+                editActivityForm.reset();
+                hideEditFormError();
+                editModal.classList.add('hidden');
+            }
+
+            // ========================
+            // LOGIKA MODAL HAPUS
+            // ========================
+
+            function openDeleteModal(id) {
+                const item = activities.find(a => a.id === id);
+                if (!item) return;
+                deleteTargetId = id;
+                deleteTargetName.textContent = `"${item.nama}"`;
+                deleteModal.classList.remove('hidden');
+            }
+
+            function closeDeleteModal() {
+                deleteTargetId = null;
+                deleteModal.classList.add('hidden');
+            }
+
+            // ========================
+            // RENDER STATISTIK & TABEL
+            // ========================
+
+            /**
+             * Memperbarui angka statistik di bagian atas halaman
+             */
+            function updateStats() {
+                let todayCount = 0;
+                let upcomingCount = 0;
+                let pastCount = 0;
+
+                activities.forEach(item => {
+                    const status = getStatusKegiatan(item.tanggal);
+                    if (status.diffDays === 0) {
+                        todayCount++;
+                    } else if (status.diffDays > 0) {
+                        upcomingCount++;
+                    } else {
+                        pastCount++;
+                    }
+                });
+
+                statTotal.textContent = String(activities.length);
+                statToday.textContent = String(todayCount);
+                statUpcoming.textContent = String(upcomingCount);
+                statPast.textContent = String(pastCount);
+            }
+
+            /**
+             * Memfilter, mengurutkan, dan merender tabel rencana kegiatan
+             */
+            function renderTable() {
+                updateStats();
+
+                const keyword = searchInput.value.trim().toLowerCase();
+                const kebutuhanFilter = filterKebutuhan.value;
+                const order = sortOrder.value;
+
+                const filtered = activities
+                    .filter(item => {
+                        const matchKebutuhan = kebutuhanFilter === 'ALL' || item.membutuhkan === kebutuhanFilter;
+                        if (!matchKebutuhan) return false;
+
+                        if (!keyword) return true;
+                        const personelJoined = (item.personel || []).join(' ').toLowerCase();
+                        return (
+                            item.nama.toLowerCase().includes(keyword) ||
+                            item.tempat.toLowerCase().includes(keyword) ||
+                            item.membutuhkan.toLowerCase().includes(keyword) ||
+                            personelJoined.includes(keyword)
+                        );
+                    })
+                    .sort((a, b) => {
+                        const keyA = `${a.tanggal}T${a.waktu || '00:00'}`;
+                        const keyB = `${b.tanggal}T${b.waktu || '00:00'}`;
+                        return order === 'asc' ? keyA.localeCompare(keyB) : keyB.localeCompare(keyA);
+                    });
+
+                tableCountSubtitle.textContent = `Menampilkan ${filtered.length} dari ${activities.length} kegiatan`;
+
+                if (filtered.length === 0) {
+                    activityTableBody.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+
+                activityTableBody.innerHTML = filtered.map(item => {
+                    const status = getStatusKegiatan(item.tanggal);
+                    const kebutuhanClass = getKebutuhanBadgeClass(item.membutuhkan);
+
+                    const personelHtml = (item.personel || []).map(person => `
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-700/90 dark:text-slate-100 dark:border-slate-600">
+                            ${escapeHtml(person)}
+                        </span>
+                    `).join('');
+
+                    const pulseDot = status.isToday
+                        ? '<span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span></span>'
+                        : '';
+
+                    return `
+                        <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-700/50 transition-colors align-middle">
+                            <!-- Nama Kegiatan -->
+                            <td class="px-5 py-4">
+                                <div class="font-semibold text-slate-900 dark:text-white leading-snug">${escapeHtml(item.nama)}</div>
+                            </td>
+
+                            <!-- Tempat Kegiatan -->
+                            <td class="px-4 py-4">
+                                <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 dark:text-slate-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    <span>${escapeHtml(item.tempat)}</span>
+                                </div>
+                            </td>
+
+                            <!-- Waktu Kegiatan -->
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-100 dark:border dark:border-slate-600">
+                                    ${escapeHtml(item.waktu)} WITA
+                                </span>
+                            </td>
+
+                            <!-- Membutuhkan -->
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${kebutuhanClass}">
+                                    ${escapeHtml(item.membutuhkan)}
+                                </span>
+                            </td>
+
+                            <!-- Personel yang Ditugaskan -->
+                            <td class="px-4 py-4">
+                                <div class="flex flex-wrap gap-1.5 max-w-xs">
+                                    ${personelHtml}
+                                </div>
+                            </td>
+
+                            <!-- Tanggal Kegiatan -->
+                            <td class="px-4 py-4 whitespace-nowrap text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">
+                                ${escapeHtml(formatTanggalIndonesia(item.tanggal))}
+                            </td>
+
+                            <!-- Status Hitung Mundur -->
+                            <td class="px-4 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold ${status.badgeClass}">
+                                    ${pulseDot}
+                                    <span>${escapeHtml(status.label)}</span>
+                                </span>
+                            </td>
+
+                            <!-- Aksi -->
+                            <td class="px-5 py-4 whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button type="button" data-edit-id="${escapeHtml(item.id)}" title="Edit Kegiatan" aria-label="Edit Kegiatan"
+                                        class="p-2 rounded-xl text-amber-600 dark:text-amber-300 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/20 dark:hover:bg-amber-500/30 border border-amber-200/80 dark:border-amber-400/35 transition-colors cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                    </button>
+                                    <button type="button" data-delete-id="${escapeHtml(item.id)}" title="Hapus Kegiatan" aria-label="Hapus Kegiatan"
+                                        class="p-2 rounded-xl text-rose-600 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 border border-rose-200/80 dark:border-rose-400/35 transition-colors cursor-pointer">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // ========================
+            // EVENT LISTENERS
+            // ========================
+
+            // Ganti Tema Gelap / Terang
+            themeToggleBtn.addEventListener('click', toggleTheme);
+
+            // Tambah & Hapus Personel pada Form Utama
+            addPersonelBtn.addEventListener('click', addPersonelFromInput);
+            personelInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addPersonelFromInput();
+                }
+            });
+            personelListContainer.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-remove-index]');
+                if (!btn) return;
+                const index = Number(btn.getAttribute('data-remove-index'));
+                currentPersonnel.splice(index, 1);
+                renderPersonnelChips();
+            });
+            quickPickPersonel.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-quick-index]');
+                if (!btn) return;
+                const name = PRESET_PERSONNEL[Number(btn.getAttribute('data-quick-index'))];
+                if (!name) return;
+
+                const existingIdx = currentPersonnel.findIndex(p => p.toLowerCase() === name.toLowerCase());
+                if (existingIdx !== -1) {
+                    currentPersonnel.splice(existingIdx, 1);
+                } else {
+                    currentPersonnel.push(name);
+                    hideFormError();
+                }
+                renderPersonnelChips();
+            });
+
+            // Submit Formulir Tambah Kegiatan Baru
+            activityForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                hideFormError();
+
+                // Masukkan otomatis jika pengguna mengetik nama tapi belum klik tombol Tambah
+                if (personelInput.value.trim() !== '') {
+                    addPersonelFromInput();
+                }
+
+                const nama = namaKegiatanInput.value.trim();
+                const tempat = tempatKegiatanInput.value.trim();
+                const tanggal = tanggalKegiatanInput.value;
+                const waktu = waktuKegiatanInput.value;
+                const membutuhkan = membutuhkanSelect.value;
+
+                if (!nama) {
+                    showFormError('Nama kegiatan wajib diisi.');
+                    namaKegiatanInput.focus();
+                    return;
+                }
+                if (!tempat) {
+                    showFormError('Tempat kegiatan wajib diisi.');
+                    tempatKegiatanInput.focus();
+                    return;
+                }
+                if (!membutuhkan) {
+                    showFormError('Silakan pilih jenis kebutuhan (Sambutan, Amanat, Pointer, atau Paparan).');
+                    membutuhkanSelect.focus();
+                    return;
+                }
+                if (!tanggal) {
+                    showFormError('Tanggal kegiatan wajib dipilih.');
+                    tanggalKegiatanInput.focus();
+                    return;
+                }
+                if (!waktu) {
+                    showFormError('Waktu kegiatan wajib diisi.');
+                    waktuKegiatanInput.focus();
+                    return;
+                }
+                if (currentPersonnel.length === 0) {
+                    showFormError('Minimal harus ada 1 personel yang ditugaskan.');
+                    personelInput.focus();
+                    return;
+                }
+
+                const newActivity = {
+                    id: 'keg-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    nama,
+                    tempat,
+                    waktu,
+                    membutuhkan,
+                    personel: [...currentPersonnel],
+                    tanggal
+                };
+
+                activities.push(newActivity);
+                saveActivities();
+                resetForm();
+                renderTable();
+                showToast('Rencana kegiatan baru berhasil disimpan!', 'success');
+            });
+
+            // Tombol Reset Formulir Utama
+            resetFormBtn.addEventListener('click', resetForm);
+
+            // Event Listener Pop-Up Edit
+            editAddPersonelBtn.addEventListener('click', addEditPersonelFromInput);
+            editPersonelInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addEditPersonelFromInput();
+                }
+            });
+            editPersonelListContainer.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-edit-remove-index]');
+                if (!btn) return;
+                const index = Number(btn.getAttribute('data-edit-remove-index'));
+                editPersonnel.splice(index, 1);
+                renderEditPersonnelChips();
+            });
+            editQuickPickPersonel.addEventListener('click', function (e) {
+                const btn = e.target.closest('[data-edit-quick-index]');
+                if (!btn) return;
+                const name = PRESET_PERSONNEL[Number(btn.getAttribute('data-edit-quick-index'))];
+                if (!name) return;
+
+                const existingIdx = editPersonnel.findIndex(p => p.toLowerCase() === name.toLowerCase());
+                if (existingIdx !== -1) {
+                    editPersonnel.splice(existingIdx, 1);
+                } else {
+                    editPersonnel.push(name);
+                    hideEditFormError();
+                }
+                renderEditPersonnelChips();
+            });
+            closeEditModalBtn.addEventListener('click', closeEditModal);
+            cancelEditModalBtn.addEventListener('click', closeEditModal);
+            editModal.addEventListener('click', function (e) {
+                if (e.target === editModal) closeEditModal();
+            });
+
+            // Submit Perubahan dari Pop-Up Edit
+            editActivityForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                hideEditFormError();
+
+                if (editPersonelInput.value.trim() !== '') {
+                    addEditPersonelFromInput();
+                }
+
+                const nama = editNamaKegiatanInput.value.trim();
+                const tempat = editTempatKegiatanInput.value.trim();
+                const tanggal = editTanggalKegiatanInput.value;
+                const waktu = editWaktuKegiatanInput.value;
+                const membutuhkan = editMembutuhkanSelect.value;
+
+                if (!nama) {
+                    showEditFormError('Nama kegiatan wajib diisi.');
+                    editNamaKegiatanInput.focus();
+                    return;
+                }
+                if (!tempat) {
+                    showEditFormError('Tempat kegiatan wajib diisi.');
+                    editTempatKegiatanInput.focus();
+                    return;
+                }
+                if (!membutuhkan) {
+                    showEditFormError('Silakan pilih jenis kebutuhan.');
+                    editMembutuhkanSelect.focus();
+                    return;
+                }
+                if (!tanggal) {
+                    showEditFormError('Tanggal kegiatan wajib dipilih.');
+                    editTanggalKegiatanInput.focus();
+                    return;
+                }
+                if (!waktu) {
+                    showEditFormError('Waktu kegiatan wajib diisi.');
+                    editWaktuKegiatanInput.focus();
+                    return;
+                }
+                if (editPersonnel.length === 0) {
+                    showEditFormError('Minimal harus ada 1 personel yang ditugaskan.');
+                    editPersonelInput.focus();
+                    return;
+                }
+
+                const idx = activities.findIndex(a => a.id === editingId);
+                if (idx !== -1) {
+                    activities[idx] = {
+                        id: editingId,
+                        nama,
+                        tempat,
+                        waktu,
+                        membutuhkan,
+                        personel: [...editPersonnel],
+                        tanggal
+                    };
+                    saveActivities();
+                    renderTable();
+                    closeEditModal();
+                    showToast('Rencana kegiatan berhasil diperbarui!', 'info');
+                }
+            });
+
+            // Aksi Edit (Buka Pop-Up) dan Hapus pada Tabel (Event Delegation)
+            activityTableBody.addEventListener('click', function (e) {
+                const editBtn = e.target.closest('[data-edit-id]');
+                if (editBtn) {
+                    openEditModal(editBtn.getAttribute('data-edit-id'));
+                    return;
+                }
+
+                const deleteBtn = e.target.closest('[data-delete-id]');
+                if (deleteBtn) {
+                    openDeleteModal(deleteBtn.getAttribute('data-delete-id'));
+                }
+            });
+
+            // Tutup Modal Aktif dengan Tombol Escape
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (!editModal.classList.contains('hidden')) closeEditModal();
+                    if (!deleteModal.classList.contains('hidden')) closeDeleteModal();
+                }
+            });
+
+            // Filter, Pencarian, dan Pengurutan Tabel
+            searchInput.addEventListener('input', renderTable);
+            filterKebutuhan.addEventListener('change', renderTable);
+            sortOrder.addEventListener('change', renderTable);
+
+            // Aksi Modal Hapus
+            cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+            deleteModal.addEventListener('click', function (e) {
+                if (e.target === deleteModal) closeDeleteModal();
+            });
+            confirmDeleteBtn.addEventListener('click', function () {
+                if (!deleteTargetId) return;
+                activities = activities.filter(a => a.id !== deleteTargetId);
+                saveActivities();
+                renderTable();
+                closeDeleteModal();
+                showToast('Kegiatan berhasil dihapus.', 'error');
+            });
+
+            // ========================
+            // INISIALISASI APLIKASI
+            // ========================
+            function init() {
+                syncThemeUI();
+
+                // Tampilkan tanggal hari ini di header
+                const now = new Date();
+                todayDateDisplay.textContent = now.toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                // Set tanggal default input ke hari ini
+                tanggalKegiatanInput.value = getRelativeDateString(0);
+
+                // Muat data dan tampilkan tabel
+                loadActivities();
+                renderPersonnelChips();
+                renderTable();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
